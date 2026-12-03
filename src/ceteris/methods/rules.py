@@ -69,9 +69,9 @@ def choose_method(
             return Refusal(
                 reason=(
                     f"{who}, and nothing says what decided it. Without that, Ceteris can't tell "
-                    "the change's effect apart from the kind of people who got it. Say what decided "
-                    "who got it (for example heavy users, a plan, a region); if it is a column in "
-                    "the data, Ceteris adjusts for it"
+                    "the change's effect apart from the kind of people who got it. "
+                    "Say what decided who got it (for example heavy users, a plan, a region); "
+                    "if it is a column in the data, Ceteris adjusts for it"
                 ),
                 proposed_experiment=propose_experiment(q),
             )

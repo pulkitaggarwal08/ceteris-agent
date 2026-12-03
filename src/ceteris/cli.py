@@ -317,7 +317,8 @@ def agent(
 
     typer.echo(
         "Experimental: agent mode finds the launch itself and is often wrong on unfamiliar data "
-        "(11-14 of 20 in testing). For a trustworthy answer use `ceteris ask` and give the launch date.",
+        "(11-14 of 20 in testing). For a trustworthy answer use `ceteris ask` and give the "
+        "launch date.",
         err=True,
     )
     cfg = load_config(config_path()).llm
