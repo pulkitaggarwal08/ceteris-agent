@@ -1,0 +1,12 @@
+# Never in an image: secrets, local runs, caches.
+.env
+.env.*
+.git
+.venv
+.claude
+ceteris-runs/
+runs/
+data/raw/
+**/__pycache__
+.pytest_cache
+.ruff_cache

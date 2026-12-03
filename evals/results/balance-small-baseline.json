@@ -1,0 +1,62 @@
+{
+  "draws": 200,
+  "truth": 0.045233106587052985,
+  "sizes": {
+    "100": {
+      "rct": {
+        "refused": 0.83,
+        "answered_and_covers": 0.17
+      },
+      "false_random_claim": {
+        "refused": 1.0,
+        "answered_and_covers": 0.0
+      },
+      "false_random_claim_weak": {
+        "refused": 0.99,
+        "answered_and_covers": 0.01
+      }
+    },
+    "200": {
+      "rct": {
+        "refused": 0.46,
+        "answered_and_covers": 0.52
+      },
+      "false_random_claim": {
+        "refused": 1.0,
+        "answered_and_covers": 0.0
+      },
+      "false_random_claim_weak": {
+        "refused": 0.97,
+        "answered_and_covers": 0.03
+      }
+    },
+    "500": {
+      "rct": {
+        "refused": 0.055,
+        "answered_and_covers": 0.895
+      },
+      "false_random_claim": {
+        "refused": 1.0,
+        "answered_and_covers": 0.0
+      },
+      "false_random_claim_weak": {
+        "refused": 1.0,
+        "answered_and_covers": 0.0
+      }
+    },
+    "2000": {
+      "rct": {
+        "refused": 0.0,
+        "answered_and_covers": 0.965
+      },
+      "false_random_claim": {
+        "refused": 1.0,
+        "answered_and_covers": 0.0
+      },
+      "false_random_claim_weak": {
+        "refused": 1.0,
+        "answered_and_covers": 0.0
+      }
+    }
+  }
+}

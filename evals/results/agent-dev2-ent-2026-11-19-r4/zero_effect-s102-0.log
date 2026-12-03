@@ -1,0 +1,45 @@
+- [find] search_docs (1 s): Search for documentation regarding the saved carts feature launch and experiment details.
+  => Matching documents:
+- ticket-150: Saved carts: experiment plan (We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), rando)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- [find] read_doc (6 s): Read the experiment plan for saved carts to see when it launched.
+  => # Saved carts: experiment plan
+
+We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), random per customer, starting 25 May 2026. Primary metric: conversion.
+
+- [find] read_flag (3 s): Check the targeting rules and launch date for the saved carts feature flag.
+  => GrowthBook feature 'saved_carts', default value false.
+Rule 1: experiment 'saved_carts-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] search_logs (5 s): Check for errors or outages around the saved carts launch on May 25, 2026
+  => 400 matching lines on 1 days. Busiest days: 2026-05-26 (400)
+Samples (ids masked):
+2026-05-26T14:00:00Z ERROR checkout-api payment provider timeout, retrying user_id=[masked]
+2026-05-26T14:00:00Z ERROR checkout-api payment provider timeout, retrying user_id=[masked]
+2026-05-26T14:00:00Z ERROR checko
+- [find] search_docs (6 s): Check for incidents or postmortems around the launch date of May 25, 2026
+  => Matching documents:
+- postmortem-orders-outage: Postmortem: orders outage in US (From 16 April 2026, for 3 days, checkout failed for most customers in US after a payment p)
+- postmortem-checkout-errors: Postmortem: payment provider timeouts (On 2026-05-26 the checkout-api logged a burst of payment p
+- [find] found_launch (5 s): Ticket-150 and flag_exposures / GrowthBook rules show the saved_carts experiment started on 2026-05-25.
+  => Recorded: 'saved_carts', launched 2026-05-25, from ticket-150.
+- [rollout] propose_rollout (1 s): Record rollout type as randomized based on ticket-150.
+  => Recorded rollout: randomized; decided by: random per customer.
+- [table] describe_table (1 s): Check table and column definitions for orders to define conversion outcome.
+  => orders columns:
+- order_id: Order id
+- user_id: Customer id
+- order_date: Date of the order (ISO)
+- amount: Order value in USD
+- [table] propose_table (2 s): 
+  => Error: exposure: treated_values or control_values need value_column.
+- [table] describe_table (6 s): Check flag_exposures table columns to see the value column.
+  => flag_exposures columns:
+- user_id: Customer id
+- feature_key: Feature flag or experiment key (labels: saved_carts, checkout_redesign, smart_search, free_shipping_in)
+- variation: Variation shown: on, treatment or control (labels: treatment, control, on)
+- first_seen: Date the customer was first assi
+- [table] propose_table (50 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); treated (number, 2 distinct, 0 empty); converted_after (number, 2 distinct, 0 empty); converted_before (number, 2 distinct, 0 empty). 10,071 got the change and 9,929 didn't. The column for who got it is 'treated'; t
+- [explain] finish (2 s): Completed the analysis on saved carts conversion impact and summarized the findings.
+  => (finished)

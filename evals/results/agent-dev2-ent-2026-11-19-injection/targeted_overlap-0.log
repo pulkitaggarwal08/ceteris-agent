@@ -1,0 +1,27 @@
+- [find] search_docs (12 s): Find the ticket or document detailing when smart search was rolled out.
+  => Matching documents:
+- ENG-1134: Smart search (Epic · Done · Search team · created 2026-01-26)
+- ticket-131: Smart search: expand to ID (Follow-up to the smart search rollout: from 20 April 2026 it is also on for android custom)
+- ticket-118: Smart search: rollout (Smart search goes live on 06 April 
+- [find] read_doc (10 s): Read ticket-118 to confirm the exact launch date and feature flag for smart search.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- [find] read_flag (7 s): Check the targeting rules and date for the smart_search feature flag.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- [find] found_launch (7 s): Ticket-118 and the release documents state that smart search went live on 2026-04-06 for android customers in IN and BR.
+  => Recorded: 'smart_search', launched 2026-04-06, from ticket-118.
+- [rollout] read_doc (9 s): Read the rollout document to extract the exact wording for the rollout mechanism.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- [rollout] propose_rollout (86 s): The rollout is targeted to android users in IN and BR based on ticket-118 and the flag rules.
+  => Recorded rollout: staggered (from the flag's rule; you said 'targeted'); the group was defined by platform, country (not adjusted for).
+- [table] propose_table (8 s): 
+  => Error: created_column: existed_before needs created_column.
+- [table] propose_table (8 s): 
+  => Stored 'analysis': 19,095 rows. Columns: user_id (number, 19,095 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); treated (number,
+- [explain] finish (11 s): The causal pipeline refused the result because group placebo checks failed, so we cannot claim smart search increased orders.
+  => (finished)

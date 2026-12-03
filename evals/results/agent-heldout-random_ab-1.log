@@ -1,0 +1,23 @@
+- search_docs (5 s): Search for documentation regarding the one-tap reorder feature to understand its rollout and details.
+  => Matching documents:
+- ticket-101: One-tap reorder: experiment plan
+- release-notes: Release notes
+- read_doc (4 s): Read the experiment plan for one-tap reorder to understand the launch date, rollout type, and exact documentation details.
+  => # One-tap reorder: experiment plan
+
+We will test the one-tap reorder as a 50/50 experiment in the flag tool (`one_tap_reorder`), starting 20 April 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- read_flag (4 s): Read the feature flag to confirm the rollout rules and variation values for one_tap_reorder.
+  => GrowthBook feature 'one_tap_reorder', default value false.
+Rule 1: experiment 'one_tap_reorder-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- overlap (4 s): Check for overlapping feature flags or experiments around the same time.
+  => No other launch in experiment_assignments reached the same units within 14 days.
+- run_query (5 s): Search documents and flag to confirm rollout type and details, checked for overlaps, now building the analysis table and running the pipeline.
+  => Stored 'analysis_data': 44,819 rows. Columns: user_id (number, 24,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); outcome (number, 2 distinct, 0 empty)
+- analyze (5 s): Run the causal pipeline using the randomized assignment data for the one-tap reorder feature.
+  => Error: 'analysis_data' has 44,819 rows but only 24,000 distinct user_id: some units appear more than once (usually a join on an event table). Aggregate each event table to one row per unit before joining.
+- run_query (36 s): Fix the query to ensure one row per customer by joining on experiment_assignments properly and avoiding duplicate rows from purchases.
+  => Stored 'analysis_data': 24,000 rows. Columns: user_id (number, 24,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); outcome (number, 2 distinct, 0 empty)
+- analyze (10 s): Run the causal pipeline on the corrected analysis_data table for the randomized one-tap reorder experiment.
+  => Answer (medium confidence): 0.01326 (ATE), 95% range 0.001686 to 0.02483; n = 12,027 got it, 11,973 didn't. Method: difference_in_means. Checks: balance=unavailable, placebo=unavailable.

@@ -1,0 +1,16 @@
+# Render Blueprint for the free web version of Ceteris (ADR-049).
+# Render reads this when you choose New > Blueprint and pick this repository.
+services:
+  - type: web
+    name: ceteris
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: site-launch
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: false
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false # Render asks you for it once, in its own form

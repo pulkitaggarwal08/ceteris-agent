@@ -1,0 +1,22 @@
+- [find] search_docs (4 s): Search for documents related to the checkout redesign to find its launch date and feature flag key.
+  => Matching documents:
+- ENG-1130: Checkout redesign (Epic · Done · Payments team · created 2026-03-05)
+- ticket-101: Checkout redesign: experiment plan (We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redes)
+- ENG-1131: Build new checkout redesign UI (Story · Done 
+- [find] read_flag (4 s): Read the feature flag for checkout redesign to check its rules and status.
+  => GrowthBook feature 'checkout_redesign', default value false.
+Rule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] read_doc (3 s): Read the experiment plan ticket to get more specifics on the launch date and details.
+  => # Checkout redesign: experiment plan
+
+We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redesign`), starting 04 May 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- [find] found_launch (4 s): I have found the launch date (2026-05-04) and feature flag key (checkout_redesign) from the release notes, experiment plan ticket, and flag rules.
+  => Recorded: 'checkout_redesign', launched 2026-05-04, from flag:checkout_redesign.
+- [rollout] propose_rollout (4 s): Propose the rollout type as randomized based on the feature flag rules and experiment plan document stating it is a 50/50 random assignment per customer.
+  => Recorded rollout: randomized.
+- [table] propose_table (4 s): Describe the analysis table for the checkout redesign experiment matching the 4-week post-launch window and metrics specified in the experiment plan.
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); platform (text, 3 distinct, 0 empty; labels: android, ios, web); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 dis
+- [explain] finish (4 s): Explain the analysis results to the product manager based on the executed pipeline.
+  => (finished)

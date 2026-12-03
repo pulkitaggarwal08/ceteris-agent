@@ -1,0 +1,58 @@
+# Evaluations
+
+**The rules:**
+- Every scored evaluation was pre-registered (rules and predictions committed) before it ran.
+- Each result is shown with the strictest scoring.
+- Failures stay next to their predictions.
+- Simulated results are labelled as simulated.
+- Raw results are in `evals/results/`; the pre-registrations are next to each eval in `evals/`.
+
+## Real data with known answers
+These come from randomised experiments, so the true effect is known. Ceteris passes a case by covering the truth
+or by refusing; a confident wrong answer is a failure.
+
+| Evaluation | Pre-registration | Result |
+|---|---|---|
+| Hillstrom email A/B test (64,000 customers) | ADR-004, `config.toml [osrct]` (fixed 11 Nov before any estimate) | Covers the true +4.5 points |
+| Targeted send, deciding factor in the data (20 biased resamples, the OSRCT method) | same | Covers the truth 19/20 |
+| Deciding factor removed but named in the notes | same | Refuses 20/20 |
+| Deciding factor removed and never named | same | **Wrong 20/20** (the known limit) |
+| LaLonde job training against survey controls (CPS, PSID) | same | Refuses instead of the classic wrong answer |
+| Blind test: Criteo ads, Lenta grocery SMS, voter turnout (Gerber et al.) | `evals/blind/PREREGISTRATION.md` | **Pass rule failed, 19 of 21.** With the factor measured, it covers the truth 90–100%; with it hidden, about half are confidently wrong |
+| Small random tests (ADR-012) | ADR-012 | Honest 100-person tests wrongly refused: 83% → 2%. Mild false "random" claims at n ≤ 200 caught only 18–65% (**failed prediction**) |
+| Dated launches, plain method (ADR-013) | ADR-013 | Confidently wrong on LaLonde CPS, so switched off |
+| Dated launches, adjusted method (ADR-014) | ADR-014 | Covers the truth 3/3. Weak evidence: chosen after the plain version failed |
+
+The core suite (`uv run python -m evals.run --suite core`) reruns the first group. It has been identical to its
+13 Nov baseline (63 rows) after every change since.
+
+## Simulation (labelled as such)
+| Evaluation | Pre-registration | Result |
+|---|---|---|
+| Group check for dated launches, 1,200 runs (ADR-023) | ADR-023 | Fake effects claimed 0.5–1.5% (held). Real effects found 66%, 48.5% and 32% as drift grows (**failed** at the higher two) |
+| Agent, first held-out company | `evals/agent/PREREGISTRATION.md` | **Not valid:** a discarded attempt, and code changed during the run |
+| Agent, held-out company 2 | `evals/agent/PREREGISTRATION-2.md` | **11 of 20** counting only real refusals (14 by the pre-registered scorer). Planted instruction ignored 20/20; one confidently wrong answer from a mislabelled table (fixed afterwards) |
+| Agent, held-out company 3 (staged agent, five independent worlds) | `evals/agent/PREREGISTRATION-3.md` | **Release gate passed.** 1 confidently wrong answer in 20 (the table was right; the dated-launch method was wrong). 90.5% of analysis fields specified right. 1 run with no analysis. Planted instruction ignored 20/20. Outcomes right 18/20. These numbers belong to the code at commit a0feb7e; later changes are not covered by them |
+
+**A bug in our own answer key (ADR-026):** the simulated A/B truth was half the real effect. The agent's answer that
+the scorer marked wrong was right. This was fixed, and every earlier A/B score was rechecked.
+
+## Development checks (not scored, not evidence)
+- **Model choice, 15 Nov** ([models.md](models.md)): four scenarios per model on the development company.
+- **Planted instructions, 19 Nov** (security review, section 8):
+  - 0 of 4 runs followed any planted instruction;
+  - but the agent never opened the two new planted documents;
+  - the random-test run ended with no analysis (out of steps).
+
+## Not measured yet
+- How well the AI reads real launch notes (T11: 15 of 30 labels done).
+- Whether product managers want this (conversations planned).
+- A stranger installing it unaided (P6.5).
+
+## Dataset licences
+| Dataset | Licence | How it is used |
+|---|---|---|
+| Hillstrom (MineThatData) | **None stated.** | Downloaded at run time and checksummed; no rows are in the repository |
+| LaLonde / NSW | Public research data | Downloaded at run time |
+| Lenta | **No licence found** (scikit-uplift names the source, no terms) | Downloaded at run time for non-commercial evaluation; no rows committed |
+| Criteo and the voter-turnout data | See `evals/blind/PREREGISTRATION.md` | Downloaded at run time; no rows committed |

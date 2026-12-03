@@ -1,0 +1,34 @@
+- search_docs (5 s): Search for documentation regarding saved carts to find the launch date, outcome window, and definition of conversion.
+  => Matching documents:
+- ticket-150: Saved carts: experiment plan (We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), rando)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- read_doc (5 s): Read the saved carts experiment plan document to get the exact launch date, outcome window, and experiment details.
+  => # Saved carts: experiment plan
+
+We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), random per customer, starting 25 May 2026. Primary metric: conversion.
+
+- read_flag (5 s): Read the flag configuration to confirm targeting rules for saved_carts.
+  => GrowthBook feature 'saved_carts', default value false.
+Rule 1: experiment 'saved_carts-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- read_doc (5 s): Read dashboard-growth-kpis to find the definition of conversion.
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Smart sea
+- run_query (37 s): We have found the launch details, verified it is a randomized experiment from ticket-150 and read_flag, and located the definition of conversion in dashboard-growth-kpis. Now we run the query to construct the analysis dataset.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.
+- run_query (6 s): Fix the query by aggregating orders into a subquery before joining to avoid row multiplication.
+  => Stored 'saved_carts_data': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); outcome (number, 2 distinct, 0 empty)
+- overlap (37 s): Check for overlapping feature flags that reached the same users around the same time.
+  => Error: Give the exposure table and its unit, feature and date column names.
+- overlap (5 s): Fix overlap tool arguments by specifying the exposure table and its columns.
+  => No other launch in flag_exposures reached the same units within 14 days.
+- analyze (1034 s): Run the causal analysis using the prepared saved_carts_data dataset for the randomized saved carts experiment.
+  => Answer: -0.004999 (ATE), 95% range -0.01787 to 0.007873; n = 9,973 got it, 10,027 didn't. Method: difference_in_means. Checks: balance=unavailable, placebo=unavailable.

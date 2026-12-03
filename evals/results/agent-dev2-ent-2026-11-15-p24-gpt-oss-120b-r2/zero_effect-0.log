@@ -1,0 +1,36 @@
+- [find] search_docs (14 s): Find documents describing the saved carts change and its launch date
+  => Matching documents:
+- ticket-150: Saved carts: experiment plan (We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), rando)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- ticket-101: Checkout redesign: experiment plan (We will test the checkout
+- [find] read_doc (12 s): Get details of saved carts experiment launch date and flag
+  => # Saved carts: experiment plan
+
+We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), random per customer, starting 25 May 2026. Primary metric: conversion.
+
+- [find] read_flag (4 s): Confirm launch date and targeting rules
+  => GrowthBook feature 'saved_carts', default value false.
+Rule 1: experiment 'saved_carts-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] found_launch (14 s): Identify the saved carts experiment launch details
+  => Recorded: 'saved_carts', launched 2026-05-25, from ticket-150.
+- [rollout] propose_rollout (9 s): Determine rollout type for saved_carts experiment
+  => Recorded rollout: randomized.
+- [table] describe_table (29 s): Need to understand conversion metric definition in company docs
+  => Error: No table 'dashboard-growth-kpis'. Tables: users, orders, flag_exposures, email_events
+- [table] search_docs (30 s): 
+  => Error: 'search_docs' isn't available while trying to define the analysis table. Use one of: describe_table, propose_table.
+- [table] describe_table (38 s): Need to confirm orders table columns for outcome definition
+  => orders columns:
+- order_id: Order id
+- user_id: Customer id
+- order_date: Date of the order (ISO)
+- amount: Order value in USD
+- [table] read_doc (9 s): 
+  => Error: 'read_doc' isn't available while trying to define the analysis table. Use one of: describe_table, propose_table.
+- [table] propose_table (39 s): Define analysis table for saved carts experiment conversion
+  => Error: exposure: treated_values or control_values need value_column.
+- [table] propose_table (22 s): Define analysis table for saved carts experiment conversion
+  => Stored 'saved_carts_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); platform (text, 3 distinct, 0 empty; labels: android, ios, web); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); acquisition_channel 
+- [explain] finish (23 s): Provide concise product‑manager summary of the saved_carts experiment findings
+  => (finished)

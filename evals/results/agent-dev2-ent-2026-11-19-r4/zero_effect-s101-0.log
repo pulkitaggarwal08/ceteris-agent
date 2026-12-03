@@ -1,0 +1,44 @@
+- [find] search_docs (10 s): Find documents related to the saved carts feature launch
+  => Matching documents:
+- ticket-150: Saved carts: experiment plan (We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), rando)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- [find] read_doc (1 s): Read the saved carts experiment plan to find launch details.
+  => # Saved carts: experiment plan
+
+We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), random per customer, starting 25 May 2026. Primary metric: conversion.
+
+- [find] read_flag (7 s): Check the feature flag rules and rollout date to verify when saved_carts actually launched.
+  => GrowthBook feature 'saved_carts', default value false.
+Rule 1: experiment 'saved_carts-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] search_logs (1 s): Check for errors or outages around the saved carts launch on May 25, 2026
+  => 400 matching lines on 1 days. Busiest days: 2026-05-26 (400)
+Samples (ids masked):
+2026-05-26T14:00:00Z ERROR checkout-api payment provider timeout, retrying user_id=[masked]
+2026-05-26T14:00:00Z ERROR checkout-api payment provider timeout, retrying user_id=[masked]
+2026-05-26T14:00:00Z ERROR checko
+- [find] search_docs (3 s): Check details of the checkout errors on 2026-05-26
+  => Matching documents:
+- postmortem-orders-outage: Postmortem: orders outage in US (From 16 April 2026, for 3 days, checkout failed for most customers in US after a payment p)
+- postmortem-checkout-errors: Postmortem: payment provider timeouts (On 2026-05-26 the checkout-api logged a burst of payment p
+- [find] read_doc (2 s): Understand the impact of the checkout error incident on May 26.
+  => # Postmortem: payment provider timeouts
+
+On 2026-05-26 the checkout-api logged a burst of payment provider timeouts for about two hours. Retries succeeded; no orders were lost. No feature launch was involved.
+
+- [find] found_launch (1 s): The saved carts experiment launched on 25 May 2026 according to ticket-150 and the flag rules.
+  => Recorded: 'saved_carts', launched 2026-05-25, from ticket-150.
+- [rollout] propose_rollout (1 s): Record rollout method as randomized based on ticket-150
+  => Recorded rollout: randomized; decided by: random per customer.
+- [table] describe_table (1 s): Check orders table structure to define conversion outcome.
+  => orders columns:
+- order_id: Order id
+- user_id: Customer id
+- order_date: Date of the order (ISO)
+- amount: Order value in USD
+- [table] propose_table (2 s): 
+  => Error: The table was built but can't be analysed: everybody in the table got the change, so there is no comparison group.
+- [table] propose_table (2 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); treated (number, 2 distinct, 0 empty); conversion_after (number, 2 distinct, 0 empty); conversion_before (number, 2 distinct, 0 empty). 9,973 got the change and 10,027 didn't. The column for who got it is 'treated';
+- [explain] finish (1 s): Successfully analyzed the saved carts experiment using the causal pipeline and summarized findings.
+  => (finished)

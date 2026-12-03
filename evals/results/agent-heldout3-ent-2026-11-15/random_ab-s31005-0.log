@@ -1,0 +1,17 @@
+- [find] search_docs (3 s): Search for documentation about the one-tap reorder feature launch date and details.
+  => Matching documents:
+- ENG-1130: One-tap reorder (Epic · Done · Payments team · created 2026-03-12)
+- ticket-101: One-tap reorder: experiment plan (We will test the one-tap reorder as a 50/50 experiment in the flag tool (`one_tap_reorder`)
+- ENG-1131: Build new one-tap reorder UI (Story · Done · Paym
+- [find] read_flag (4 s): Read the flag rules to confirm the exact feature key and targeting mechanism for the one-tap reorder experiment.
+  => GrowthBook feature 'one_tap_reorder', default value false.
+Rule 1: experiment 'one_tap_reorder-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] found_launch (4 s): I have found the feature flag key, the launch date, and the source documenting the start of the one-tap reorder experiment.
+  => Recorded: 'one_tap_reorder', launched 2026-05-11, from flag:one_tap_reorder.
+- [rollout] propose_rollout (4 s): Propose rollout type as randomized based on the feature flag rules and launch messages.
+  => Recorded rollout: randomized.
+- [table] propose_table (4 s): Propose the analysis table for the one-tap reorder experiment using the specified schema, metrics, and covariates.
+  => Stored 'analysis': 21,000 rows. Columns: user_id (number, 21,000 distinct, 0 empty); market (text, 5 distinct, 0 empty; labels: CL, DE, NG, NZ, TH); device (text, 3 distinct, 0 empty; labels: phone_app, tablet_app, website); membership (text, 2 distinct, 0 empty; labels: basic, plus); source (text, 
+- [explain] finish (4 s): Explain the analysis findings for the one-tap reorder launch.
+  => (finished)

@@ -1,0 +1,23 @@
+- [find] search_docs (8 s): Find documents related to smart search launch and rollout.
+  => Matching documents:
+- ENG-1134: Smart search (Epic · Done · Search team · created 2026-01-26)
+- prd-smart-search-draft-v1: PRD (DRAFT v1, superseded): Smart search (Status: draft, 2026-01-16. We'll run smart search as a 50/50 A/B test across all markets.)
+- ticket-131: Smart search: expand to ID (Fo
+- [find] read_doc (1 s): Read the rollout ticket for smart search to get exact launch date and details.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- [find] found_launch (1 s): Ticket-118 confirms that smart_search launched on 06 April 2026 for android customers in IN and BR.
+  => Recorded: 'smart_search', launched 2026-04-06, from ticket-118.
+- [rollout] read_doc (2 s): Read the feature flag targeting rules for smart_search.
+  => Error: No document 'flag:smart_search'. Use search_docs first.
+- [rollout] read_flag (3 s): Read targeting rules for smart_search flag.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- [rollout] propose_rollout (5 s): Rollout is targeted by platform and country according to ticket-118.
+  => Recorded rollout: staggered (from the flag's rule; you said 'targeted'); the group was defined by platform, country (not adjusted for).
+- [table] propose_table (3 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); treated (number,
+- [explain] finish (4 s): Explained the analysis pipeline refusal due to the group placebo check failing for smart search.
+  => (finished)

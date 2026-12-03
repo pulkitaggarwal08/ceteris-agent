@@ -1,0 +1,17 @@
+- search_docs (5 s): Search for documentation regarding the lapsed-customer SMS campaign to find launch date, targeting criteria, and campaign definition.
+  => Matching documents:
+- release-notes: Release notes (- 27 Apr: Express checkout experiment started.)
+- ENG-1138: Send lapsed-customer sms (Task · Done · CRM team · created 2026-06-04)
+- ticket-140: Lapsed-customer SMS (Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data scien
+- read_doc (4 s): Read ticket-140 to get full details on the lapsed-customer SMS campaign launch, targeting, and exact dates.
+  => # Lapsed-customer SMS
+
+Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data science team's propensity model ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the 
+- analyze (5 s): The documentation states that the campaign was targeted using a propensity score that lives in a data science notebook and is not present in the warehouse as a column. Therefore, we cannot construct the targeting driver in the warehouse, and the causal pipeline will correctly refuse to run without it.
+  => Error: No stored table 'lapsed_analysis'. Stored: none.
+- search_logs (6 s): Search for logs on launch date to check for incidents
+  => No log lines matching 'error' between 2026-06-08 and 2026-06-08.
+- run_query (6 s): Run a SQL query to build the analysis dataset containing treatment based on the notifications table and the outcome of orders after the launch date.
+  => Stored 'lapsed_analysis': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); sent (number, 2 distinct, 0 empty); orders_after (number, 14 distinct, 0 empty)
+- analyze (10 s): Run the causal pipeline with the built analysis table and targeted rollout type, noting that the propensity score driver is unmeasurable.
+  => Refused: the rollout was driven by 'propensity_score', which is not in the data, so no adjustment can remove that bias. Checks: none ran.

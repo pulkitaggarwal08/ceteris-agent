@@ -1,0 +1,26 @@
+- search_docs (5 s): Search for documentation regarding visual search to understand launch date, rollout details, and definition of metrics.
+  => Matching documents:
+- ENG-1134: Visual search (Epic · Done · Search team · created 2026-01-12)
+- prd-visual-search-draft-v1: PRD (DRAFT v1, superseded): Visual search (Status: draft, 2026-01-02. We'll run visual search as a 50/50 A/B test across all markets.)
+- ticket-131: Visual search: expand to A
+- read_doc (4 s): Read ticket-118 to get exact rollout details for visual search
+  => # Visual search: rollout
+
+Visual search goes live on 23 March 2026 for android customers in KE and VN only (flag `visual_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in
+- read_flag (4 s): Read the feature flag to get the exact rules and treatment key for visual search.
+  => GrowthBook feature 'visual_search', default value false.
+Rule 1: users matching {"os": "android", "region": {"$in": ["KE", "VN", "AR"]}} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: os, region.
+- read_doc (4 s): Read ticket-131 to check the AR expansion date for visual search.
+  => # Visual search: expand to AR
+
+Follow-up to the visual search rollout: from 06 April 2026 it is also on for android customers in AR (flag `visual_search` updated). The original markets are unchanged.
+
+- analyze (5 s): We have identified the staggered rollout details for visual search across different regions and platforms, and we are ready to run the analysis pipeline.
+  => Error: No stored table 'analysis_data'. Stored: none.
+- run_query (67 s): Run a query to create the analysis dataset for the staggered visual search rollout, including outcome, baseline, and pre_baseline metrics.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.
+- run_query (5 s): Fix the SQL query for the analysis dataset to avoid row multiplication by aggregating sales in separate subqueries properly before joining.
+  => Stored 'analysis_data': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); visual_search (number, 2 distinct, 0 empty); region (text, 5 distinct, 0 empty; labels: AR, AU, KE, PL, VN); orders_post (number, 15 distinct, 0 empty); orders_baseline (number, 13 distinct, 0 empty); orders_pr
+- analyze (9 s): Run the Ceteris causal pipeline now that the analysis table is successfully built and stored.
+  => Refused: the change was launched on a date to one group, but no traits measured before the launch were ticked. The unadjusted before/after comparison gave a confidently wrong answer on one of Ceteris's three real-data tests, so it needs at least one such trait (age, plan, past activity) to compare l

@@ -1,0 +1,25 @@
+- [find] search_docs (3 s): Search for documents related to the voice ordering launch to find the exact date and feature flag details.
+  => Matching documents:
+- ENG-1134: Voice ordering (Epic · Done · Search team · created 2026-01-19)
+- ticket-131: Voice ordering: expand to CL (Follow-up to the voice ordering rollout: from 09 April 2026 it is also on for phone_app cu)
+- ticket-118: Voice ordering: rollout (Voice ordering goes live on 3
+- [find] read_flag (4 s): Read the flag rules for voice_ordering to confirm its targeting and launch configuration.
+  => GrowthBook feature 'voice_ordering', default value false.
+Rule 1: users matching {"device": "phone_app", "market": {"$in": ["NG", "TH", "CL"]}} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: device, market.
+- [find] search_logs (3 s): Check for incidents or errors around the launch date using log search.
+  => No log lines matching 'error' between 2026-03-25 and 2026-04-05.
+- [find] found_launch (3 s): Record the launch details of the voice ordering feature based on the validated rollout ticket and flag rules.
+  => Error: source 'ticket-118' hasn't been read. Read the document or flag that names the launch first; read so far: flag:voice_ordering.
+- [find] read_doc (4 s): Read the source document ticket-118 as required before citing it in found_launch.
+  => # Voice ordering: rollout
+
+Voice ordering goes live on 30 March 2026 for phone_app customers in NG and TH only (flag `voice_ordering`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per custom
+- [find] found_launch (4 s): I have read ticket-118 which confirms the launch date and details for voice_ordering, so now I can record the launch.
+  => Recorded: 'voice_ordering', launched 2026-03-30, from ticket-118.
+- [rollout] propose_rollout (3 s): Propose the rollout type as targeted based on the feature flag rules and the supporting ticket documentation, specifying the exact drivers used.
+  => Recorded rollout: staggered (from the flag's rule; you said 'targeted'); the group was defined by device, market (not adjusted for).
+- [table] propose_table (4 s): Describe the analysis table for the voice ordering launch on 2026-03-30 using the purchases table for outcomes and baselines, with trait variables and other launches.
+  => Stored 'analysis': 17,814 rows. Columns: user_id (number, 17,814 distinct, 0 empty); membership (text, 2 distinct, 0 empty; labels: basic, plus); source (text, 3 distinct, 0 empty; labels: podcast, referral, search_ads); market (text, 5 distinct, 0 empty; labels: CL, DE, NG, NZ, TH); treated (number
+- [explain] finish (4 s): Summarize the pipeline refusal and analysis findings for the product manager.
+  => (finished)

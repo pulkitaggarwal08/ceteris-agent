@@ -1,0 +1,43 @@
+- search_docs (5 s): Search for documentation regarding visual search to find launch details, dates, and rollout type.
+  => Matching documents:
+- ENG-1134: Visual search (Epic · Done · Search team · created 2026-01-12)
+- prd-visual-search-draft-v1: PRD (DRAFT v1, superseded): Visual search (Status: draft, 2026-01-02. We'll run visual search as a 50/50 A/B test across all markets.)
+- ticket-131: Visual search: expand to A
+- read_doc (7 s): Read ticket-118 to get exact rollout details for visual search.
+  => # Visual search: rollout
+
+Visual search goes live on 23 March 2026 for android customers in KE and VN only (flag `visual_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in
+- read_flag (4 s): Read the feature flag to get exact targeting rules and rollout details.
+  => GrowthBook feature 'visual_search', default value false.
+Rule 1: users matching {"os": "android", "region": {"$in": ["KE", "VN", "AR"]}} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: os, region.
+- read_doc (4 s): Read the flag rules and ticket 131 to understand the staggered expansion to AR and read ticket 118 for the initial rollout details. Now read ticket-131 to confirm the date AR was added.
+  => # Visual search: expand to AR
+
+Follow-up to the visual search rollout: from 06 April 2026 it is also on for android customers in AR (flag `visual_search` updated). The original markets are unchanged.
+
+- search_logs (7 s): We have identified the rollout type as staggered/targeted based on the ticket and flag details. Now we search for logs or other launches and run the query.
+  => 900 matching lines on 3 days. Busiest days: 2026-04-01 (300), 2026-04-02 (300), 2026-04-03 (300)
+Samples (ids masked):
+2026-04-01T00:00:00Z ERROR checkout-api payment declined market=AU, order not created user_id=[masked]
+2026-04-01T00:00:00Z ERROR checkout-api payment declined market=AU, order not 
+- search_docs (5 s): Search logs for postmortem-orders-outage or details about AU checkout errors
+  => Matching documents:
+- ticket-097: Data: orders table backfill (Orders before 2026 were archived; the orders table starts on 1 January 2026.)
+- postmortem-orders-outage: Postmortem: orders outage in AU (From 01 April 2026, for 3 days, checkout failed for most customers in AU after a payment p)
+- dash
+- overlap (6 s): Run overlap to check if other launches reached the same units around the same time.
+  => Overlapping launches for 'visual_search':
+- 'flash_sale_ke' started 0 days apart and reached 30% of the units exposed to 'visual_search'
+An overlapping launch can be mistaken for this one's effect. If its exposure isn't caused by this launch, add an indicator for it as a covariate.
+- read_doc (5 s): Check for flash sale launch overlap and read ticket-121 regarding flash_sale_ke to see if it targets the same units independently.
+  => # Marketing: Flash sale
+
+Marketing is running flash sale for every customer in KE, starting 23 March 2026 (flag `flash_sale_ke`). Expected to lift order volume noticeably for the month.
+
+- analyze (5 s): Run the causal pipeline for the visual search staggered rollout with the flash_sale_ke covariate.
+  => Error: No stored table 'analysis_visual_search'. Stored: none.
+- run_query (6 s): Run a SQL query to create the analysis dataset for the staggered rollout of visual search, incorporating historical baseline periods and the flash sale covariate.
+  => Stored 'analysis_visual_search': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); visual_search_treatment (number, 2 distinct, 0 empty); orders_post (number, 15 distinct, 0 empty); orders_baseline (number, 13 distinct, 0 empty); orders_pre_baseline (number, 15 distinct, 0 empty); fl
+- analyze (11 s): Run the Ceteris causal pipeline with the stored analysis dataset containing treatment, outcomes, group, and flash_sale_ke covariate.
+  => Answer: 0.6926 (ATT), 95% range 0.6183 to 0.7668; n = 728 got it, 21,272 didn't. Method: adjusted_difference_in_differences. Checks: overlap=pass, balance=pass, pre_trend=pass, sensitivity=pass, group_placebo=pass, parallel_after=unavailable.

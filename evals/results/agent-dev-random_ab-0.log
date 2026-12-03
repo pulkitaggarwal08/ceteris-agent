@@ -1,0 +1,25 @@
+- search_docs (45 s): Search for documents related to the checkout redesign to find launch details, rollout type, and evidence quote.
+  => Matching documents:
+- ticket-101: Checkout redesign: experiment plan
+- release-notes: Release notes
+- read_doc (12 s): Read the experiment plan document for the checkout redesign to understand how people were assigned and the launch date.
+  => # Checkout redesign: experiment plan
+
+We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redesign`), starting 04 May 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- read_flag (87 s): Read the feature flag to check the targeting and variation rules for the checkout redesign experiment.
+  => GrowthBook feature 'checkout_redesign', default value false.
+Rule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- read_flag (9 s): Check the feature flag configuration for checkout_redesign
+  => GrowthBook feature 'checkout_redesign', default value false.
+Rule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- overlap (19 s): Check for overlapping feature flags around the same units and dates.
+  => No other launch in flag_exposures reached the same units within 14 days.
+- run_query (45 s): Run a SQL query to build the analysis table for the checkout redesign randomized experiment, capturing whether each user was exposed, their treatment status, and whether they placed an order within 4 weeks after the launch date of 2026-05-04.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.
+- run_query (49 s): Fix the query to use a subquery to avoid row multiplication when joining orders.
+  => Stored 'analysis_data': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); exposed (number, 1 distinct, 0 empty); ordered_within_4w (number, 2 distinct, 0 empty)
+- analyze (21 s): Run the causal pipeline using the analysis dataset for the randomized checkout redesign experiment.
+  => Answer (medium confidence): 0.02762 (ATE), 95% range 0.01444 to 0.0408; n = 9,902 got it, 10,098 didn't. Method: difference_in_means. Checks: balance=unavailable, placebo=unavailable.

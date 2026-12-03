@@ -1,0 +1,23 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# data and run output (downloaded datasets are fetched by script, not committed)
+data/raw/
+runs/
+
+.DS_Store
+
+# Per-run traces (ADR-011): local only
+ceteris-runs/

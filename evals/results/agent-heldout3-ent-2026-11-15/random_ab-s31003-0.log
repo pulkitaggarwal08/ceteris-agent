@@ -1,0 +1,37 @@
+- [find] search_docs (3 s): Search for documents related to the one-tap reorder feature to find its launch date and details.
+  => Matching documents:
+- ENG-1130: One-tap reorder (Epic · Done · Payments team · created 2026-03-12)
+- ticket-101: One-tap reorder: experiment plan (We will test the one-tap reorder as a 50/50 experiment in the flag tool (`one_tap_reorder`)
+- ENG-1131: Build new one-tap reorder UI (Story · Done · Paym
+- [find] read_flag (4 s): Read the flag configuration for one_tap_reorder to confirm its targeting and start details.
+  => GrowthBook feature 'one_tap_reorder', default value false.
+Rule 1: experiment 'one_tap_reorder-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] search_docs (4 s): Search for conversion definition or dashboard to understand the metric mentioned in the question.
+  => Matching documents:
+- slack-data-team-1: data-team message, 2026-01-21 (Analyst: Reminder: use the Growth KPIs dashboard definitions for conversion and orders.)
+- ticket-150: Price badges: experiment plan (We will test the price badges as a 50/50 experiment in the flag tool (`price_badges`), ran)
+- 
+- [find] read_doc (4 s): Read the Growth KPIs dashboard to find the exact definition of conversion as instructed.
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Voice ord
+- [find] search_logs (4 s): Search logs for any errors or outages around the launch date of 2026-05-11 for the one_tap_reorder feature.
+  => No log lines matching 'error' between 2026-05-04 and 2026-05-18.
+- [find] found_launch (4 s): We have found the launch date (2026-05-11), the flag key (one_tap_reorder), and the metric definition for conversion (share of customers who place at least one order in the 28 days after a given date) from the growth dashboard and release notes.
+  => Recorded: 'one_tap_reorder', launched 2026-05-11, from flag:one_tap_reorder.
+- [rollout] propose_rollout (3 s): Propose the rollout type as randomized based on the feature flag rules and launch documentation.
+  => Error: evidence_quote must be copied word for word from evidence_source.
+- [rollout] propose_rollout (4 s): Correct the evidence_quote to be an exact verbatim match from the feature flag read result.
+  => Recorded rollout: randomized.
+- [table] propose_table (6 s): Propose the analysis table with unit table, exposure to one_tap_reorder, outcome using conversion definition (any purchase in 28 days), baseline, pre_baseline, traits, and other_launches for price_badges.
+  => Stored 'analysis': 21,000 rows. Columns: user_id (number, 21,000 distinct, 0 empty); market (text, 5 distinct, 0 empty; labels: CL, DE, NG, NZ, TH); device (text, 3 distinct, 0 empty; labels: phone_app, tablet_app, website); membership (text, 2 distinct, 0 empty; labels: basic, plus); source (text, 
+- [explain] finish (4 s): Finish the analysis and explain the findings to the product manager.
+  => (finished)

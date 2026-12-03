@@ -1,0 +1,21 @@
+- [find] search_docs (3 s): Search for documentation regarding the price badges launch to find the exact launch date and feature key.
+  => Matching documents:
+- ticket-150: Price badges: experiment plan (We will test the price badges as a 50/50 experiment in the flag tool (`price_badges`), ran)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- [find] read_doc (3 s): Read ticket-150 to find the launch date and details for the price badges feature flag.
+  => # Price badges: experiment plan
+
+We will test the price badges as a 50/50 experiment in the flag tool (`price_badges`), random per customer, starting 04 May 2026. Primary metric: conversion.
+
+- [find] read_flag (3 s): Check the feature flag configuration for price_badges to verify its targeting rules and exact launch state.
+  => GrowthBook feature 'price_badges', default value false.
+Rule 1: experiment 'price_badges-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] found_launch (5 s): We have found the feature flag key (price_badges), the launch date (2026-05-04), and verified it using the flag rules and ticket-150.
+  => Recorded: 'price_badges', launched 2026-05-04, from ticket-150.
+- [rollout] propose_rollout (3 s): Propose the rollout type as randomized based on ticket-150 and the feature flag rules.
+  => Recorded rollout: randomized.
+- [table] propose_table (5 s): Describe the analysis table for the price badges experiment following the 28-day window and requirements.
+  => Stored 'analysis': 21,000 rows. Columns: user_id (number, 21,000 distinct, 0 empty); market (text, 5 distinct, 0 empty; labels: CL, DE, NG, NZ, TH); device (text, 3 distinct, 0 empty; labels: phone_app, tablet_app, website); membership (text, 2 distinct, 0 empty; labels: basic, plus); source (text, 
+- [explain] finish (4 s): Explain the final analysis results for the price badges feature.
+  => (finished)

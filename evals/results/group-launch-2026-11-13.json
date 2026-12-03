@@ -1,0 +1,29 @@
+{
+  "seeds": 200,
+  "cells": {
+    "drift=0.1 zero": {
+      "refused": 0.985,
+      "false_claim": 0.015
+    },
+    "drift=0.1 true": {
+      "refused": 0.34,
+      "detected": 0.66
+    },
+    "drift=0.3 zero": {
+      "refused": 0.995,
+      "false_claim": 0.005
+    },
+    "drift=0.3 true": {
+      "refused": 0.515,
+      "detected": 0.485
+    },
+    "drift=0.5 zero": {
+      "refused": 0.995,
+      "false_claim": 0.005
+    },
+    "drift=0.5 true": {
+      "refused": 0.68,
+      "detected": 0.32
+    }
+  }
+}

@@ -1,0 +1,26 @@
+- [find] search_docs (1 s): Search for documents related to the win-back email campaign launch date.
+  => Matching documents:
+- release-notes: Release notes (- 04 May: Checkout redesign experiment started.)
+- ENG-1138: Send win-back email (Task · Done · CRM team · created 2026-05-14)
+- ticket-140: Win-back email (Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's ch)
+- [find] read_doc (1 s): Read ticket-140 to get the exact launch date and details of the win-back email campaign.
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [find] found_launch (1 s): Ticket-140 states that the win-back email campaign winback_may was sent on 18 May 2026.
+  => Recorded: 'winback_may', launched 2026-05-18, from ticket-140.
+- [rollout] propose_rollout (2 s): The rollout was targeted based on a churn-risk score.
+  => Recorded rollout: targeted; decided by: churn-risk score.
+- [table] describe_table (55 s): Check email_events table structure to build exposure source
+  => email_events columns:
+- user_id: Customer id
+- campaign: Campaign name (labels: winback_may)
+- event: sent, opened or clicked (labels: sent, opened, clicked)
+- event_date: Date of the event (ISO) (labels: 2026-05-18, 2026-05-19)
+- [table] propose_table (2 s): 
+  => Error: exposure: an event-table exposure needs a filter that picks the sends, e.g. campaign = ....
+- [table] propose_table (67 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); platform (text, 3 distinct, 0 empty; labels: android, ios, web); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); treated (number,
+- [explain] finish (2 s): Explain the pipeline refusal due to unrecorded churn-risk score assignment mechanism.
+  => (finished)

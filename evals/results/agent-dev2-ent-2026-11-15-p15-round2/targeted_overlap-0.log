@@ -1,0 +1,25 @@
+- [find] search_docs (3 s): Search for documentation regarding smart search rollout to find the launch date and source.
+  => Matching documents:
+- ENG-1134: Smart search (Epic · Done · Search team · created 2026-01-26)
+- ticket-131: Smart search: expand to ID (Follow-up to the smart search rollout: from 20 April 2026 it is also on for android custom)
+- ticket-118: Smart search: rollout (Smart search goes live on 06 April 
+- [find] read_doc (4 s): Read ticket-118 to get exact launch details and flag key for smart search.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- [find] read_flag (4 s): Read the feature flag to check its targeting rules and confirm the exact launch date and variation configuration.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- [find] found_launch (4 s): I have identified the feature flag key (smart_search), the launch date (2026-04-06), and verified the launch and targeting details via ticket-118 and the feature flag rules.
+  => Recorded: 'smart_search', launched 2026-04-06, from ticket-118.
+- [rollout] propose_rollout (4 s): Record the rollout type as targeted based on the flag rules and ticket evidence, including platform and country as drivers.
+  => Error: evidence_quote must be copied word for word from evidence_source.
+- [rollout] propose_rollout (5 s): Correct the evidence_quote to match the exact wording from the flag rules in read_flag.
+  => Error: evidence_quote must be copied word for word from evidence_source.
+- [rollout] propose_rollout (4 s): Propose the rollout with the exact quote from the feature flag rule
+  => Recorded rollout: staggered (from the flag's rule; you said 'targeted'); the group was defined by platform, country (not adjusted for).
+- [table] propose_table (5 s): Propose the analysis table matching the smart search launch on 2026-04-06 with 4-week outcome, baseline, and pre-baseline windows, adjusting for traits and accounting for the overlapping free shipping promo.
+  => Stored 'analysis': 17,032 rows. Columns: user_id (number, 17,032 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); treated (number,
+- [explain] finish (4 s): Explain the pipeline refusal and summarize the findings for the product manager.
+  => (finished)

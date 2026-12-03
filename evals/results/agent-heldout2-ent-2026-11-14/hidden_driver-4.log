@@ -1,0 +1,21 @@
+- search_docs (5 s): Search for documentation regarding the lapsed-customer SMS campaign to find the launch date, targeting rules, and campaign definition.
+  => Matching documents:
+- release-notes: Release notes (- 27 Apr: Express checkout experiment started.)
+- ENG-1138: Send lapsed-customer sms (Task · Done · CRM team · created 2026-06-04)
+- ticket-140: Lapsed-customer SMS (Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data scien
+- read_doc (4 s): Read ticket-140 to understand the launch date, target audience, and details of the lapsed-customer SMS campaign.
+  => # Lapsed-customer SMS
+
+Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data science team's propensity model ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the 
+- analyze (6 s): The documentation for the lapsed-customer SMS campaign indicates it was targeted using a propensity model score that is not present in the data warehouse. Therefore, the pipeline cannot adjust for the targeting driver, resulting in a refusal.
+  => Error: No stored table 'analysis_dataset'. Stored: none.
+- list_tables (4 s): List tables to see available data structures and inspect where customer notification and sales data reside.
+  => Tables:
+accounts (22,000 rows): user_id, region, os, tier, origin, signup_date
+sales (177,887 rows): order_id, user_id, order_date, amount
+assignments (53,880 rows): user_id, feature_key, variation, first_seen
+notifications (8,902 rows): user_id, campaign, event, event_date
+- run_query (5 s): Run a query to build the analysis table for the lapsed-customer SMS campaign based on the notifications and sales tables.
+  => Stored 'analysis_dataset': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); got_sms (number, 2 distinct, 0 empty); orders_after (number, 9 distinct, 0 empty)
+- analyze (8 s): Run the analyze pipeline with the targeted rollout and unrecorded driver as per guidelines.
+  => Refused: the rollout was driven by 'propensity model score', which is not in the data, so no adjustment can remove that bias. Checks: none ran.

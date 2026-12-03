@@ -1,0 +1,34 @@
+- [find] search_docs (1 s): Search for documents related to the win-back email campaign and launch date
+  => Matching documents:
+- release-notes: Release notes (- 04 May: Checkout redesign experiment started.)
+- ENG-1138: Send win-back email (Task · Done · CRM team · created 2026-05-14)
+- team-crm: CRM team (Owns lifecycle email and push campaigns.)
+- ticket-140: Win-back email (Campaign `winback_may` was 
+- [find] read_doc (4 s): Read the details of the win-back email campaign launch.
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [find] search_logs (4 s): Check for errors or incidents around the win-back email launch date of May 18 2026
+  => No log lines matching 'error' between 2026-05-15 and 2026-05-25.
+- [find] found_launch (1 s): Ticket-140 states that the win-back email campaign winback_may was sent on 18 May 2026.
+  => Recorded: 'winback_may', launched 2026-05-18, from ticket-140.
+- [rollout] read_doc (5 s): Read ticket-140 to get the exact rollout description and quote for how customers got the win-back email
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [rollout] propose_rollout (2 s): Targeted based on a churn-risk score that is not in the warehouse.
+  => Recorded rollout: targeted; decided by: churn-risk score ranked as most likely to stop ordering.
+- [table] describe_table (36 s): Check columns of email_events table for the win-back campaign exposure
+  => email_events columns:
+- user_id: Customer id
+- campaign: Campaign name (labels: winback_may)
+- event: sent, opened or clicked (labels: sent, opened, clicked)
+- event_date: Date of the event (ISO) (labels: 2026-05-18, 2026-05-19)
+- [table] propose_table (2 s): 
+  => Error: created_column: existed_before needs created_column.
+- [table] propose_table (2 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); treated (number, 2 distinct, 0 empty); orders_after (number, 11 distinct, 0 empty); orders_before (number, 10 distinct, 0 empty); orders_before2 (number, 11 distinct, 0 empty). 5,259 got the change and 14,741 didn't
+- [explain] finish (8 s): Explain the refusal result clearly to the product manager.
+  => (finished)

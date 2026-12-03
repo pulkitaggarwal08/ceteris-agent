@@ -1,0 +1,1 @@
+Women's spring email - send plan. This is a win-back send: budget only covers about half the list, so it goes mostly to customers who haven't bought from us in a while. Recent buyers are already engaged, so most of them are skipped. Everyone else gets the summer newsletter instead. Success metric: site visits within two weeks.

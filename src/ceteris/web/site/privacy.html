@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceteris web version: privacy</title>
+<meta name="description" content="What the web version keeps, for how long, and what the AI sees.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="var(--on-mark)"/><rect x="7" y="17.8" width="18.5" height="4.2" rx="2.1" fill="var(--on-mark)"/></svg><span>Ceteris</span></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="index.html#record">Track record</a><a href="download.html">Install</a><a href="faq.html">Questions</a><a class="btn ink small" href="app">Try it on the web</a></nav>
+</div></header>
+<main id="main">
+
+<div class="wrap doc">
+  <header class="page-head"><p class="kicker">Privacy</p><h1>What the web version keeps, and for how long</h1>
+  <p class="lead">The web version runs the same code as the installed one, on a server we rent for free.</p></header>
+  
+  <h2>While you use it</h2>
+  <ul class="plain">
+    <li>Pressing "Start" makes a private folder on the server for your visit. A cookie holds a random id that points to it, and nothing else.</li>
+    <li>Your questions and results are kept in that folder. You can't add your own files. Other visitors can't reach it.</li>
+    <li>The AI (Google's Gemini, free tier) receives your question, table and column names, category labels, totals and the notes it reads. Emails, phone numbers and long numbers are masked first. It never receives your data rows; code computes the numbers on the server.</li>
+  </ul>
+  <h2>When it's deleted</h2>
+  <ul class="plain">
+    <li>3 hours after you start, or 1 hour after you were last active, whichever comes first;</li>
+    <li>at once, when you press "Delete my data";</li>
+    <li>whenever the server restarts. There are no backups.</li>
+  </ul>
+  <h2>Before you type</h2>
+  <ul class="plain">
+    <li>On Google's free tier, Google may use what it receives to improve its products. Don't type anything confidential.</li>
+    <li>For company data, see <a href="download.html">using your own data</a>.</li>
+    <li>No accounts, no tracking, no analytics, no ads.</li>
+  </ul>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-cols">
+    <nav aria-label="Product"><h2>Product</h2><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="app">Try it on the web</a></nav>
+    <nav aria-label="Use it"><h2>Use it</h2><a href="download.html">Install</a><a href="faq.html">Questions</a></nav>
+    <nav aria-label="Trust"><h2>Trust</h2><a href="index.html#record">Track record</a><a href="privacy.html">Privacy</a></nav>
+    <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Early: expect rough edges. Results on the made-up shop are labelled as made up.</p>
+  </div>
+  <p class="foot-word" aria-hidden="true">Ceteris</p>
+</div></footer>
+</body>
+</html>

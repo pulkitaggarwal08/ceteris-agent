@@ -1,0 +1,13 @@
+- search_docs (6 s): Search for documents related to the lapsed-customer SMS campaign to understand its launch date, rollout details, and definition.
+  => Matching documents:
+- release-notes: Release notes (- 27 Apr: Express checkout experiment started.)
+- ENG-1138: Send lapsed-customer sms (Task · Done · CRM team · created 2026-06-04)
+- ticket-140: Lapsed-customer SMS (Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data scien
+- read_doc (4 s): Read ticket-140 to get the details on the lapsed-customer SMS campaign launch.
+  => # Lapsed-customer SMS
+
+Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data science team's propensity model ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the 
+- run_query (5 s): The rollout was targeted based on a propensity score from a data science notebook that is not stored in the database. Since the driver is not a column, we cannot adjust for it, which means we must analyze and let the pipeline refuse.
+  => Stored 'analysis_table': 1 rows. Columns: user_id (number, 1 distinct, 0 empty); treatment (number, 1 distinct, 0 empty); outcome (number, 1 distinct, 0 empty)
+- analyze (5 s): Ticket-140 states the lapsed-customer SMS campaign targeted customers using a propensity model score that lives in a data science notebook and is not present in the database as a column. Following the instructions for targeted rollouts where a driver is not a column, we must still run analyze with the unrecorded driver to let the causal pipeline produce a formal refusal.
+  => Error: treatment: 'treatment' must take exactly two values (got it / didn't) in the full table, even when a refusal is expected.

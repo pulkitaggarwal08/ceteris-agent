@@ -1,0 +1,17 @@
+- search_docs (5 s): Search for documentation regarding the lapsed-customer SMS campaign to find the launch date, targeting criteria, and campaign details.
+  => Matching documents:
+- release-notes: Release notes (- 27 Apr: Express checkout experiment started.)
+- ENG-1138: Send lapsed-customer sms (Task · Done · CRM team · created 2026-06-04)
+- ticket-140: Lapsed-customer SMS (Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data scien
+- read_doc (3 s): Read the relevant ticket for the lapsed-customer SMS campaign to understand the rollout mechanism and details.
+  => # Lapsed-customer SMS
+
+Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data science team's propensity model ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the 
+- analyze (4 s): The documentation for ticket-140 states that the lapsed-customer SMS campaign was targeted using a propensity score that lives in a data science team notebook and is not present in the data warehouse. Therefore, we cannot construct the required drivers as a column, and the causal pipeline must refuse.
+  => Error: No stored table 'lapsed_analysis'. Stored: none.
+- list_tables (4 s): List tables to see available data structures and prepare the correct query.
+  => Tables:
+accounts (22,000 rows): user_id, region, os, tier, origin, signup_date
+sales (177,887 rows): order_id, user_id, order_date, amount
+assignments (53,880 rows): user_id, feature_key, variation, first_seen
+notifications (8,902 rows): user_id, campaign, event, event_date

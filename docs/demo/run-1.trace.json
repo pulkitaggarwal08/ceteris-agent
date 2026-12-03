@@ -1,0 +1,680 @@
+{
+  "run_id": "d6cfd6e8c9e3",
+  "started": "2026-11-14T06:44:19+00:00",
+  "seconds": 66.13,
+  "input_tokens": 36681,
+  "output_tokens": 2054,
+  "cost_usd": 0.016139,
+  "prices_usd_per_mtok": {
+    "input": 0.3,
+    "output": 2.5
+  },
+  "steps": [
+    {
+      "step": "agent_search_docs",
+      "inputs": {
+        "reason": "Search for documentation regarding smart search launch and rollout.",
+        "args": "{\"query\": \"smart search\"}"
+      },
+      "outputs": {
+        "observation": "Matching documents:\n- ENG-1134: Smart search (Epic \u00b7 Done \u00b7 Search team \u00b7 created 2026-01-26)\n- prd-smart-search-draft-v1: PRD (DRAFT v1, superseded): Smart search (Status: draft, 2026-01-16. We'll run smart search as a 50/50 A/B test across all markets.)\n- team-search: Search team (Owns search ranking and the search API.)\n- ticket-118: Smart search: rollout (Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `sma)\n- ENG-1135: Smart search: ranking model v2 (Story \u00b7 Done \u00b7 Search team \u00b7 created 2026-02-20 \u00b7 epic ENG-1134)\n- slack-launches-2: launches message, 2026-04-05 (PM, Search: Heads up: smart search goes to android in IN and BR only tomorrow. We dropped )\n- ENG-1051: Rotate credentials for search-api (Task \u00b7 In progress \u00b7 Search team \u00b7 created 2026-03-12)\n- ENG-1066: Rotate credentials for search-api (Story \u00b7 Done \u00b7 Search team \u00b7 created 2026-04-19)"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2182,
+      "output_tokens": 45,
+      "cost_usd": 0.000767,
+      "note": ""
+    },
+    {
+      "step": "agent_read_doc",
+      "inputs": {
+        "reason": "Read the feature flag details and ticket-118 to confirm the rollout date, rules, and variation details.",
+        "args": "{\"doc_id\": \"ticket-118\"}"
+      },
+      "outputs": {
+        "observation": "# Smart search: rollout\n\nSmart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in the 4 weeks after launch.\n"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2514,
+      "output_tokens": 63,
+      "cost_usd": 0.000912,
+      "note": ""
+    },
+    {
+      "step": "agent_read_doc",
+      "inputs": {
+        "reason": "Read the Slack launch message to confirm the rollout details and quote the exact evidence.",
+        "args": "{\"doc_id\": \"slack-launches-2\"}"
+      },
+      "outputs": {
+        "observation": "# #launches message, 2026-04-05\n\nPM, Search: Heads up: smart search goes to android in IN and BR only tomorrow. We dropped the A/B idea from the first draft; the team wants it fully on there.\n"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2609,
+      "output_tokens": 57,
+      "cost_usd": 0.000925,
+      "note": ""
+    },
+    {
+      "step": "agent_read_flag",
+      "inputs": {
+        "reason": "Read the flag configuration for smart_search to verify its rollout mechanism and rules.",
+        "args": "{\"feature\": \"smart_search\"}"
+      },
+      "outputs": {
+        "observation": "GrowthBook feature 'smart_search', default value false.\nRule 1: users matching {\"country\": {\"$in\": [\"IN\", \"BR\"]}, \"platform\": \"android\"} get the value true.\nRead from the flag's rules (no LLM): targeted. Targeted on: platform, country."
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2688,
+      "output_tokens": 52,
+      "cost_usd": 0.000936,
+      "note": ""
+    },
+    {
+      "step": "agent_search_logs",
+      "inputs": {
+        "reason": "Search the logs for any incidents or errors around the smart search launch date (2026-04-06) to check if any outages affect our analysis window.",
+        "args": "{\"pattern\": \"error\", \"start\": \"2026-04-01\", \"end\": \"2026-04-15\"}"
+      },
+      "outputs": {
+        "observation": "No log lines matching 'error' between 2026-04-01 and 2026-04-15."
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2769,
+      "output_tokens": 100,
+      "cost_usd": 0.001081,
+      "note": ""
+    },
+    {
+      "step": "agent_overlap",
+      "inputs": {
+        "reason": "Check for overlapping feature exposures around the launch date using the overlap tool.",
+        "args": "{\"table\": \"flag_exposures\", \"unit_column\": \"user_id\", \"feature_column\": \"feature_key\", \"date_column\": \"first_seen\", \"feature\": \"smart_search\"}"
+      },
+      "outputs": {
+        "observation": "Overlapping launches for 'smart_search':\n- 'free_shipping_in' started 0 days apart and reached 32% of the units exposed to 'smart_search'\nAn overlapping launch can be mistaken for this one's effect. If its exposure isn't caused by this launch, add an indicator for it as a covariate."
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2846,
+      "output_tokens": 88,
+      "cost_usd": 0.001074,
+      "note": ""
+    },
+    {
+      "step": "agent_read_flag",
+      "inputs": {
+        "reason": "Check free_shipping_in flag rules to see if it overlaps with smart search exposure.",
+        "args": "{\"feature\": \"free_shipping_in\"}"
+      },
+      "outputs": {
+        "observation": "GrowthBook feature 'free_shipping_in', default value false.\nRule 1: users matching {\"country\": \"IN\"} get the value true.\nRead from the flag's rules (no LLM): targeted. Targeted on: country."
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2974,
+      "output_tokens": 56,
+      "cost_usd": 0.001032,
+      "note": ""
+    },
+    {
+      "step": "agent_read_doc",
+      "inputs": {
+        "reason": "Read the flag rules for free_shipping_in to confirm it is an independent targeted rollout, making it a required covariate to avoid confounding the smart search effect in India.",
+        "args": "{\"doc_id\": \"ticket-121\"}"
+      },
+      "outputs": {
+        "observation": "# Marketing: Free shipping promo\n\nMarketing is running free shipping promo for every customer in IN, starting 06 April 2026 (flag `free_shipping_in`). Expected to lift order volume noticeably for the month.\n"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 3045,
+      "output_tokens": 74,
+      "cost_usd": 0.001099,
+      "note": ""
+    },
+    {
+      "step": "agent_run_query",
+      "inputs": {
+        "reason": "Run query to build the analysis table including treatment, outcome, traits, group, and the overlapping launch covariate for the staggered smart search launch.",
+        "args": "{\"name\": \"analysis_data\", \"sql\": \"select u.user_id, case when f.feature_key is not null and f.variation in ('on', 'treatment') then 1 else 0 end as smart_search, coalesce(o.orders_count, 0) as orders, case when fs.feature_key is not null and fs.variation in ('on', 'treatment') then 1 else 0 end as free_shipping_in, u.country, u.platform, u.plan, u.acquisition_channel from users u left join (select user_id, feature_key, variation from flag_exposures where feature_key = 'smart_search') f on u.user_id = f.user_id left join (select user_id, count(order_id) as orders_count from orders where order_date >= '2026-04-06' and order_date <= '2026-05-04' group by user_id) o on u.user_id = o.user_id left join (select user_id, feature_key, variation from flag_exposures where feature_key = 'free_shipping_in') fs on u.user_id = fs.user_id where u.signup_date < '2026-04-06'\"}"
+      },
+      "outputs": {
+        "observation": "Stored 'analysis_data': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); smart_search (number, 2 distinct, 0 empty); orders (number, 13 distinct, 0 empty); free_shipping_in (number, 2 distinct, 0 empty); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); platform (text, 3 distinct, 0 empty; labels: android, ios, web); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral)"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 3115,
+      "output_tokens": 356,
+      "cost_usd": 0.001824,
+      "note": ""
+    },
+    {
+      "step": "agent_analyze",
+      "inputs": {
+        "reason": "Run the causal pipeline for the smart search staggered launch, including free_shipping_in as a covariate.",
+        "args": "{\"dataset\": \"analysis_data\", \"feature\": \"smart_search\", \"unit\": \"user_id\", \"treatment\": \"smart_search\", \"outcome\": \"orders\", \"estimand\": \"ATT\", \"rollout_type\": \"staggered\", \"evidence_source\": \"ticket-118\", \"evidence_quote\": \"Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`).\", \"drivers\": [\"platform\", \"country\"], \"covariates\": [\"free_shipping_in\"], \"group\": \"country\", \"launch_date\": \"2026-04-06\", \"outcome_window\": [\"2026-04-06\", \"2026-05-03\"]}"
+      },
+      "outputs": {
+        "observation": "Error: baseline: a launch to one group on a date needs the outcome measured before the launch (baseline) and in an earlier window of the same length (pre_baseline)."
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 3474,
+      "output_tokens": 229,
+      "cost_usd": 0.001615,
+      "note": ""
+    },
+    {
+      "step": "agent_run_query",
+      "inputs": {
+        "reason": "Run query with baseline and pre_baseline metrics for the staggered rollout analysis.",
+        "args": "{\"name\": \"analysis_data\", \"sql\": \"select u.user_id, case when f.feature_key is not null and f.variation in ('on', 'treatment') then 1 else 0 end as smart_search, coalesce(o.orders_count, 0) as orders, coalesce(o_base.orders_count, 0) as baseline, coalesce(o_pre.orders_count, 0) as pre_baseline, case when fs.feature_key is not null and fs.variation in ('on', 'treatment') then 1 else 0 end as free_shipping_in, u.country, u.platform, u.plan, u.acquisition_channel from users u left join (select user_id, feature_key, variation from flag_exposures where feature_key = 'smart_search') f on u.user_id = f.user_id left join (select user_id, count(order_id) as orders_count from orders where order_date between '2026-04-06' and '2026-05-03' group by user_id) o on u.user_id = o.user_id left join (select user_id, count(order_id) as orders_count from orders where order_date between '2026-03-09' and '2026-04-05' group by user_id) o_base on u.user_id = o_base.user_id left join (select user_id, count(order_id) as orders_count from orders where order_date between '2026-02-09' and '2026-03-08' group by user_id) o_pre on u.user_id = o_pre.user_id left join (select user_id, feature_key, variation from flag_exposures where feature_key = 'free_shipping_in') fs on u.user_id = fs.user_id\"}"
+      },
+      "outputs": {
+        "observation": "Stored 'analysis_data': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); smart_search (number, 2 distinct, 0 empty); orders (number, 13 distinct, 0 empty); baseline (number, 16 distinct, 0 empty); pre_baseline (number, 16 distinct, 0 empty); free_shipping_in (number, 2 distinct, 0 empty); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); platform (text, 3 distinct, 0 empty; labels: android, ios, web); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral)"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 3695,
+      "output_tokens": 500,
+      "cost_usd": 0.002358,
+      "note": ""
+    },
+    {
+      "step": "inputs",
+      "inputs": {
+        "question": "Did smart search increase orders per customer?",
+        "data": {
+          "sha256": "d2c2f1f570296c820cd88665cd693315c3880cff135e1fd22ce44fd64d10e225",
+          "rows": 20000,
+          "columns": [
+            "user_id",
+            "smart_search",
+            "orders",
+            "baseline",
+            "pre_baseline",
+            "free_shipping_in",
+            "country",
+            "platform",
+            "plan",
+            "acquisition_channel"
+          ]
+        },
+        "notes": [
+          {
+            "source": "text",
+            "url": "ticket-118",
+            "sha256": "7f7fc597cf8bbbf1606488f120f3c0471192707b71d3cb6f894f626fdd6d03b2",
+            "chars": 324
+          },
+          {
+            "source": "text",
+            "url": "slack-launches-2",
+            "sha256": "a33f945184e1161ac8678ece0742d7f9ca870751983c72bf823603e8029dd37d",
+            "chars": 192
+          },
+          {
+            "source": "flags",
+            "url": "flag:smart_search",
+            "sha256": "0c660532fea4488205e9b5cd1fcffae7f8dcd0e2a3ef2f1717f5cee07abb0027",
+            "chars": 156
+          },
+          {
+            "source": "flags",
+            "url": "flag:free_shipping_in",
+            "sha256": "820ddfe375df5297b22a1d56cf27b8140fe9c3acb87b0b96dcfc61ab94c6afe0",
+            "chars": 120
+          },
+          {
+            "source": "text",
+            "url": "ticket-121",
+            "sha256": "34c463ac79b6da7af9e0db862df2b263fa828cd5b2e590b337fa93e12218d41b",
+            "chars": 207
+          }
+        ],
+        "placebo": null,
+        "missing": "refuse",
+        "checkpoints": "accepted automatically, not checked by a person"
+      },
+      "outputs": null,
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "question_agent",
+      "inputs": {
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "integer",
+            "distinct": 20000
+          },
+          {
+            "name": "smart_search",
+            "type": "integer",
+            "distinct": 2
+          },
+          {
+            "name": "orders",
+            "type": "integer",
+            "distinct": 13
+          },
+          {
+            "name": "baseline",
+            "type": "integer",
+            "distinct": 16
+          },
+          {
+            "name": "pre_baseline",
+            "type": "integer",
+            "distinct": 16
+          },
+          {
+            "name": "free_shipping_in",
+            "type": "integer",
+            "distinct": 2
+          },
+          {
+            "name": "country",
+            "type": "text",
+            "distinct": 5
+          },
+          {
+            "name": "platform",
+            "type": "text",
+            "distinct": 3
+          },
+          {
+            "name": "plan",
+            "type": "text",
+            "distinct": 2
+          },
+          {
+            "name": "acquisition_channel",
+            "type": "text",
+            "distinct": 3
+          }
+        ]
+      },
+      "outputs": {
+        "treatment": "smart_search",
+        "outcome": "orders",
+        "unit": "customer",
+        "estimand": "ATT",
+        "population": "",
+        "window": "",
+        "baseline": "baseline",
+        "pre_baseline": "pre_baseline",
+        "group": "country"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "checkpoint_question",
+      "inputs": {},
+      "outputs": {
+        "treatment": "smart_search",
+        "outcome": "orders",
+        "unit": "customer",
+        "estimand": "ATT",
+        "population": "",
+        "window": "",
+        "baseline": "baseline",
+        "pre_baseline": "pre_baseline",
+        "group": "country"
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": "accepted automatically, not checked by a person"
+    },
+    {
+      "step": "rollout_agent",
+      "inputs": {
+        "documents": [
+          "ticket-118",
+          "slack-launches-2",
+          "flag:smart_search",
+          "flag:free_shipping_in",
+          "ticket-121"
+        ]
+      },
+      "outputs": {
+        "story": {
+          "assignment_type": "staggered",
+          "evidence": [
+            {
+              "source": "text",
+              "url_or_path": "ticket-118",
+              "quote": "Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`)."
+            }
+          ],
+          "selection_on": [],
+          "rules": "",
+          "start_date": "",
+          "eligibility": "",
+          "stated_split": null
+        },
+        "explanation": "set by the agent",
+        "ambiguities": [],
+        "missing_drivers": []
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "checkpoint_rollout",
+      "inputs": {},
+      "outputs": {
+        "assignment_type": "staggered",
+        "evidence": [
+          {
+            "source": "text",
+            "url_or_path": "ticket-118",
+            "quote": "Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`)."
+          }
+        ],
+        "selection_on": [],
+        "rules": "",
+        "start_date": "",
+        "eligibility": "",
+        "stated_split": null
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": "accepted automatically, not checked by a person"
+    },
+    {
+      "step": "coverage",
+      "inputs": {},
+      "outputs": {
+        "read": [
+          "Data: agent query 'analysis_data', 20,000 rows and 10 columns.",
+          "Rollout evidence from your notes: ticket-118",
+          "Rollout evidence from your notes: slack-launches-2",
+          "Rollout evidence from the feature flag: flag:smart_search",
+          "Rollout evidence from the feature flag: flag:free_shipping_in",
+          "Rollout evidence from your notes: ticket-121"
+        ],
+        "missing": [],
+        "not_connected": [
+          "GitHub (public PRs, issues, releases): available, not linked on this run",
+          "A database or warehouse: SQLite can be queried read-only from the command line (--sqlite); BigQuery and Snowflake aren't connected yet, so export a CSV",
+          "Tickets (Jira, Linear): not supported yet; paste the relevant ticket as notes",
+          "Chat (Slack): not supported yet; paste the relevant thread as notes"
+        ]
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "data_roles_agent",
+      "inputs": {},
+      "outputs": {
+        "error": ""
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "checkpoint_covariates",
+      "inputs": {},
+      "outputs": {
+        "covariates": [
+          "free_shipping_in"
+        ],
+        "confirmed_before_change": true
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": "accepted automatically, not checked by a person (from Gemini's column roles)"
+    },
+    {
+      "step": "readiness",
+      "inputs": {},
+      "outputs": {
+        "items": [
+          {
+            "name": "Group sizes and smallest detectable effect",
+            "status": "ok",
+            "text": "3,001 got the change and 16,999 didn't. With groups this size, even a fair random split would only reliably detect (80% of the time) an effect of about 0.07715 or more on 'orders'. Adjusted comparisons of non-random rollouts usually need more."
+          },
+          {
+            "name": "What decided who got it",
+            "status": "n/a",
+            "text": "Not needed for this kind of rollout."
+          },
+          {
+            "name": "Before-launch measurement",
+            "status": "ok",
+            "text": "'baseline' and the earlier 'pre_baseline' measure the outcome before the launch."
+          },
+          {
+            "name": "Missing values",
+            "status": "ok",
+            "text": "No empty cells in the columns the analysis uses."
+          },
+          {
+            "name": "Overlap risk",
+            "status": "n/a",
+            "text": "Only assessed for targeted or opt-in rollouts with traits."
+          }
+        ],
+        "n_treated": 3001,
+        "n_control": 16999,
+        "mde": 0.07714563793069032,
+        "sd": 1.390712070848312,
+        "binary_outcome": false
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "prepare",
+      "inputs": {},
+      "outputs": {
+        "covariates": [
+          "free_shipping_in"
+        ],
+        "report": {
+          "n_rows_in": 20000,
+          "n_rows_used": 20000,
+          "dropped_reasons": [],
+          "excluded_columns": [],
+          "coercions": []
+        }
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "analyze",
+      "inputs": {},
+      "outputs": {
+        "label": "refused",
+        "method": {
+          "method": "adjusted_difference_in_differences",
+          "estimand": "ATT",
+          "covariates": [
+            "free_shipping_in"
+          ],
+          "reason": "launched on a date to one group with a comparison group that never got it; comparing how 'orders' changed from 'baseline' in each group, adjusting for traits measured before the launch"
+        },
+        "estimate": {
+          "estimand": "ATT",
+          "value": 0.1850535333038013,
+          "ci_low": 0.12073465247513877,
+          "ci_high": 0.24937241413246386,
+          "n_treated": 3001,
+          "n_control": 16999,
+          "method": "adjusted_difference_in_differences",
+          "seed_low": null,
+          "seed_high": null
+        },
+        "checks": [
+          {
+            "name": "overlap",
+            "status": "pass",
+            "detail": "0.0% of treated units have propensity > 0.95; effective number of comparison controls is 7846",
+            "metric": 0.0
+          },
+          {
+            "name": "balance",
+            "status": "pass",
+            "detail": "largest weighted |SMD| is 0.000 (free_shipping_in)",
+            "metric": 8.927425722754145e-07
+          },
+          {
+            "name": "pre_trend",
+            "status": "pass",
+            "detail": "before the launch, after adjusting, the gap moved by -0.0005091 from 'pre_baseline' to 'baseline' (95% range -0.0613 to 0.06029); should be 0",
+            "metric": -0.0005091214130822476
+          },
+          {
+            "name": "sensitivity",
+            "status": "pass",
+            "detail": "robustness value 0.039; strongest observed covariate 'free_shipping_in' has strength 0.011 (could not explain the effect away)",
+            "metric": 0.03916192507396577
+          },
+          {
+            "name": "group_placebo",
+            "status": "fail",
+            "detail": "pretending each of 5 untreated groups launched gives estimates whose middle 90% runs from -0.04522 to 0.5131; the real estimate 0.1851 is inside that band",
+            "metric": 0.1850535333038013
+          },
+          {
+            "name": "parallel_after",
+            "status": "unavailable",
+            "detail": "whether both groups would have changed alike after the launch can't be tested",
+            "metric": null
+          }
+        ],
+        "refusal": {
+          "reason": "checks failed: group_placebo (pretending each of 5 untreated groups launched gives estimates whose middle 90% runs from -0.04522 to 0.5131; the real estimate 0.1851 is inside that band)",
+          "proposed_experiment": "Run a randomised rollout: give 'smart_search' to a random 50% of eligible customers, hold out the rest, and compare 'orders' over the same window."
+        }
+      },
+      "seconds": 0.18,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "refusal_explanation",
+      "inputs": {},
+      "outputs": {
+        "can_say": [
+          "How strong a hidden factor would need to be: one explaining at least 3.9% of the remaining differences in both who got the change and 'orders' would be enough to erase the estimate Ceteris held back. No measured trait is that strong, so it would have to matter more than anything in the data. This is about hidden factors only; it doesn't undo the failed check.",
+          "Checks that did pass: overlap, balance, pre trend, sensitivity.",
+          "The data has 3,001 people who got the change and 16,999 who didn't. If they had been split at random, a difference of about 0.07715 or more in 'orders' would have been detectable. Smaller effects can't be ruled in or out from 20,000 people even with a perfect design."
+        ],
+        "likely": [
+          "The rollout notes say: \"Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`).\" (ticket-118)."
+        ],
+        "settle": [
+          "Run a randomised 50/50 holdout among customers eligible for the change: about 10,000 per group (20,000 in total) for 4 weeks would detect an effect of 0.0551 on 'orders' (the smallest effect a 50/50 split of these people could detect; 80% power, 5% level)."
+        ]
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "report_agent",
+      "inputs": {},
+      "outputs": {
+        "used_llm": false,
+        "violations": [
+          "mentions the vetoed estimate"
+        ],
+        "rejected_text": "You asked whether smart search increased orders per customer. The analysis had to refuse to give an answer because it could not be told apart from normal group-to-group drift, meaning groups that never got the change differ from each other by as much as this.\n\nWe cannot be sure of the result because one of the key checks failed. Specifically, the placebo check showed that pretending untreated groups launched gives estimates whose middle 90% runs from -0.04522 to 0.5131, and the real estimate 0.1851 falls inside that band.\n\nTo settle this and make the answer stronger, you would need to run a randomised rollout: give 'smart_search' to a random 50% of eligible customers, hold out the rest, and compare 'orders' over the same window."
+      },
+      "seconds": 4.25,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 681,
+      "output_tokens": 188,
+      "cost_usd": 0.000674,
+      "note": "fence rejected the text; template used"
+    },
+    {
+      "step": "report",
+      "inputs": {},
+      "outputs": {
+        "markdown": {
+          "sha256": "59f51f7bc605889dfea78e60b23953573b9431d822bd3e151075c21b57aa771e",
+          "chars": 5099
+        }
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "agent_analyze",
+      "inputs": {
+        "reason": "Run the causal pipeline for the staggered smart search launch using the updated dataset with baseline and pre_baseline columns.",
+        "args": "{\"dataset\": \"analysis_data\", \"feature\": \"smart_search\", \"unit\": \"user_id\", \"treatment\": \"smart_search\", \"outcome\": \"orders\", \"estimand\": \"ATT\", \"rollout_type\": \"staggered\", \"evidence_source\": \"ticket-118\", \"evidence_quote\": \"Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`).\", \"drivers\": [\"platform\", \"country\"], \"covariates\": [\"free_shipping_in\"], \"baseline\": \"baseline\", \"pre_baseline\": \"pre_baseline\", \"group\": \"country\", \"launch_date\": \"2026-04-06\", \"outcome_window\": [\"2026-04-06\", \"2026-05-03\"]}"
+      },
+      "outputs": {
+        "observation": "Refused: checks failed: group_placebo (pretending each of 5 untreated groups launched gives estimates whose middle 90% runs from -0.04522 to 0.5131; the real estimate 0.1851 is inside that band). Checks: overlap=pass, balance=pass, pre_trend=pass, sensitivity=pass, group_placebo=fail, parallel_after=unavailable."
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 4089,
+      "output_tokens": 246,
+      "cost_usd": 0.001842,
+      "note": ""
+    }
+  ]
+}

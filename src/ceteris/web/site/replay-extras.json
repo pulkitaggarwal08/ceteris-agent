@@ -1,0 +1,168 @@
+{
+ "docs": {
+  "ENG-1130": {
+   "id": "ENG-1130",
+   "title": "Checkout redesign",
+   "source": "Tickets",
+   "text": "# Checkout redesign\n\nEpic · Done · Payments team · created 2026-03-05\n\nRedesign of the checkout redesign flow.\n"
+  },
+  "ENG-1131": {
+   "id": "ENG-1131",
+   "title": "Build new checkout redesign UI",
+   "source": "Tickets",
+   "text": "# Build new checkout redesign UI\n\nStory · Done · Payments team · created 2026-03-25 · epic ENG-1130\n\nImplementation behind the flag.\n"
+  },
+  "ENG-1132": {
+   "id": "ENG-1132",
+   "title": "Set up checkout redesign experiment",
+   "source": "Tickets",
+   "text": "# Set up checkout redesign experiment\n\nTask · Done · Growth team · created 2026-04-27 · epic ENG-1130\n\nConfigure `checkout_redesign` in the flag tool as a 50/50 experiment, random per customer, starting 04 May 2026. Primary metric: conversion (see the Growth KPIs dashboard for the definition).\n"
+  },
+  "ENG-1133": {
+   "id": "ENG-1133",
+   "title": "Checkout redesign: button misaligned on small screens",
+   "source": "Tickets",
+   "text": "# Checkout redesign: button misaligned on small screens\n\nBug · Done · Payments team · created 2026-05-01 · epic ENG-1130\n\nFixed before launch.\n"
+  },
+  "ENG-1134": {
+   "id": "ENG-1134",
+   "title": "Smart search",
+   "source": "Tickets",
+   "text": "# Smart search\n\nEpic · Done · Search team · created 2026-01-26\n\nSmart search for faster product discovery.\n"
+  },
+  "ENG-1135": {
+   "id": "ENG-1135",
+   "title": "Smart search: ranking model v2",
+   "source": "Tickets",
+   "text": "# Smart search: ranking model v2\n\nStory · Done · Search team · created 2026-02-20 · epic ENG-1134\n\nModel and API work.\n"
+  },
+  "ENG-1138": {
+   "id": "ENG-1138",
+   "title": "Send win-back email",
+   "source": "Tickets",
+   "text": "# Send win-back email\n\nTask · Done · CRM team · created 2026-05-14\n\nSend `winback_may` on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The list comes from the data science notebook; the score is not in the warehouse.\n"
+  },
+  "dashboard-crm-campaigns": {
+   "id": "dashboard-crm-campaigns",
+   "title": "Dashboard: CRM campaigns",
+   "source": "Dashboards",
+   "text": "# Dashboard: CRM campaigns\n\nOwner: CRM team\n\nMetrics:\n- open rate: Opens / sends per campaign.\n\nTiles:\n- winback_may: open rate 45% (From email events.)\n"
+  },
+  "dashboard-growth-kpis": {
+   "id": "dashboard-growth-kpis",
+   "title": "Dashboard: Growth KPIs",
+   "source": "Dashboards",
+   "text": "# Dashboard: Growth KPIs\n\nOwner: Growth team\n\nMetrics:\n- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).\n- orders per customer: Number of orders a customer places in the 28 days after a given date.\n\nTiles:\n- Smart search: orders up 22% since launch (Orders in IN, BR in the 4 weeks after launch vs the 4 weeks before. Not adjusted for anything.)\n\nAlso charts weekly orders by country (aggregates).\n"
+  },
+  "flag:checkout_redesign": {
+   "id": "flag:checkout_redesign",
+   "title": "GrowthBook feature 'checkout_redesign', default value false.",
+   "source": "Feature flags",
+   "text": "GrowthBook feature 'checkout_redesign', default value false.\nRule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'."
+  },
+  "flag:free_shipping_in": {
+   "id": "flag:free_shipping_in",
+   "title": "GrowthBook feature 'free_shipping_in', default value false.",
+   "source": "Feature flags",
+   "text": "GrowthBook feature 'free_shipping_in', default value false.\nRule 1: users matching {\"country\": \"IN\"} get the value true."
+  },
+  "flag:smart_search": {
+   "id": "flag:smart_search",
+   "title": "GrowthBook feature 'smart_search', default value false.",
+   "source": "Feature flags",
+   "text": "GrowthBook feature 'smart_search', default value false.\nRule 1: users matching {\"country\": {\"$in\": [\"IN\", \"BR\"]}, \"platform\": \"android\"} get the value true."
+  },
+  "prd-smart-search-draft-v1": {
+   "id": "prd-smart-search-draft-v1",
+   "title": "PRD (DRAFT v1, superseded): Smart search",
+   "source": "Notes and wiki",
+   "text": "# PRD (DRAFT v1, superseded): Smart search\n\nStatus: draft, 2026-01-16. We'll run smart search as a 50/50 A/B test across all markets.\n"
+  },
+  "release-notes": {
+   "id": "release-notes",
+   "title": "Release notes",
+   "source": "Notes and wiki",
+   "text": "# Release notes\n\n- 04 May: Checkout redesign experiment started.\n- 06 Apr: Smart search launched (android, IN and BR).\n- 18 May: Win-back email sent.\n"
+  },
+  "slack-data-team-1": {
+   "id": "slack-data-team-1",
+   "title": "data-team message, 2026-01-21",
+   "source": "Slack messages",
+   "text": "# #data-team message, 2026-01-21\n\nAnalyst: Reminder: use the Growth KPIs dashboard definitions for conversion and orders.\n"
+  },
+  "slack-launches-1": {
+   "id": "slack-launches-1",
+   "title": "launches message, 2026-05-03",
+   "source": "Slack messages",
+   "text": "# #launches message, 2026-05-03\n\nPM, Payments: Checkout redesign experiment starts tomorrow. 50/50, random per customer.\n"
+  },
+  "team-crm": {
+   "id": "team-crm",
+   "title": "CRM team",
+   "source": "Notes and wiki",
+   "text": "# CRM team\n\nOwns lifecycle email and push campaigns.\n"
+  },
+  "team-search": {
+   "id": "team-search",
+   "title": "Search team",
+   "source": "Notes and wiki",
+   "text": "# Search team\n\nOwns search ranking and the search API.\n"
+  },
+  "ticket-101": {
+   "id": "ticket-101",
+   "title": "Checkout redesign: experiment plan",
+   "source": "Tickets",
+   "text": "# Checkout redesign: experiment plan\n\nWe will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redesign`), starting 04 May 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.\n"
+  },
+  "ticket-118": {
+   "id": "ticket-118",
+   "title": "Smart search: rollout",
+   "source": "Tickets",
+   "text": "# Smart search: rollout\n\nSmart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in the 4 weeks after launch.\n"
+  },
+  "ticket-140": {
+   "id": "ticket-140",
+   "title": "Win-back email",
+   "source": "Tickets",
+   "text": "# Win-back email\n\nCampaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.\n"
+  }
+ },
+ "searched": 164,
+ "groups": {
+  "random_ab": [
+   {
+    "arm": "control",
+    "n": 10098,
+    "per100": 64.0
+   },
+   {
+    "arm": "treatment",
+    "n": 9902,
+    "per100": 66.8
+   }
+  ]
+ },
+ "claims": {
+  "targeted_overlap": {
+   "key": "smart_search",
+   "claim": "“Orders +22% since smart search”",
+   "says": "The Growth KPIs dashboard",
+   "why": "Split it by country: India +71%, Brazil +2%. India also got free shipping on the same day. The dashboard can't tell the two apart.",
+   "question": "Did smart search increase orders per customer?"
+  },
+  "hidden_driver": {
+   "key": "winback",
+   "claim": "“Emailed customers ordered less: 0.59 orders each, against 0.71”",
+   "says": "A quick count of the two weeks after the email",
+   "why": "They already ordered less before it (0.39 against 0.70). The team emailed the customers most likely to leave.",
+   "question": "Did the win-back email bring customers back?"
+  },
+  "random_ab": {
+   "key": "checkout",
+   "claim": "“The new checkout was a 50/50 test, so just read the test”",
+   "says": "The easy case, so you can check Ceteris against something simple",
+   "why": "Customers were split at random. An A/B tool can answer this one too.",
+   "question": "Did the checkout redesign increase the share of customers who order within 4 weeks?"
+  }
+ }
+}

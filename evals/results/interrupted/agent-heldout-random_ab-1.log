@@ -1,0 +1,21 @@
+- search_docs (5 s): Search for documentation regarding the one-tap reorder feature to find the launch date and rollout details.
+  => Matching documents:
+- ticket-101: One-tap reorder: experiment plan
+- release-notes: Release notes
+- read_doc (37 s): Read the experiment plan document for one-tap reorder to understand the launch date, rollout mechanism, and exact details.
+  => # One-tap reorder: experiment plan
+
+We will test the one-tap reorder as a 50/50 experiment in the flag tool (`one_tap_reorder`), starting 20 April 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- read_flag (6 s): Read the feature flag to check assignment mechanism and launch date details.
+  => GrowthBook feature 'one_tap_reorder', default value false.
+Rule 1: experiment 'one_tap_reorder-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- overlap (70 s): Check for any overlapping feature flags or experiments running around the same time using the overlap tool.
+  => No other launch in experiment_assignments reached the same units within 14 days.
+- overlap (38 s): Run overlap tool to check for other overlapping features in push_events
+  => No other launch in push_events reached the same units within 14 days.
+- run_query (6 s): Run the causal pipeline to check if one-tap reorder increased the 4-week reorder rate using randomized experiment assignments.
+  => Stored 'analysis_table': 24,000 rows. Columns: unit (number, 24,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); outcome (number, 1 distinct, 0 empty); market_jp (number, 2 distinct, 0 empty); market_ng (number, 2 distinct, 0 empty); market_fr (number, 2 distinct, 0 empty); market_ca
+- analyze (87 s): Run the causal pipeline to estimate the effect of the one-tap reorder experiment on 4-week reordering.
+  => Answer (medium confidence): 0 (ATE), 95% range 0 to 0; n = 12,027 got it, 11,973 didn't. Method: difference_in_means. Checks: balance=unavailable, placebo=unavailable.

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Ceteris works</title>
+<meta name="description" content="What Ceteris needs, what it does, and how to read an answer.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="var(--on-mark)"/><rect x="7" y="17.8" width="18.5" height="4.2" rx="2.1" fill="var(--on-mark)"/></svg><span>Ceteris</span></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html" aria-current="page">How it works</a><a href="replay.html">Examples</a><a href="index.html#record">Track record</a><a href="download.html">Install</a><a href="faq.html">Questions</a><a class="btn ink small" href="app">Try it on the web</a></nav>
+</div></header>
+<main id="main">
+
+<div class="wrap doc">
+  <header class="page-head"><p class="kicker">How it works</p><h1>From a question to an answer you can defend</h1>
+  <p class="lead">Ceteris answers one kind of question: did a change you made to your product move a number you care about? Here is what it does, and what you need.</p></header>
+
+  <h2>What you give it</h2>
+  <ul class="plain">
+    <li><strong>A table of customers</strong> (or accounts), one row each, with things like plan, country and signup date.</li>
+    <li><strong>What they did</strong>, such as orders or sessions: one row per event, with the customer and a date.</li>
+    <li><strong>Who saw the feature</strong>, if you have it. An export from your feature-flag tool is exactly this.</li>
+    <li><strong>Launch notes</strong>: tickets, release notes, Slack messages. These say how people got the change.</li>
+  </ul>
+  <p>Exports as CSV files are enough. It doesn't connect to your systems.</p>
+
+  <h2>What it does</h2>
+  <ol class="how">
+    <li><span class="n">1</span><div><h3>Finds the launch</h3><p>It searches the notes for the feature and its launch date, then checks the date against the list of who saw it.</p></div></li>
+    <li><span class="n">2</span><div><h3>Finds out who got it, and why</h3><p>A random test, a send to chosen customers, or a launch in some markets on a date. It quotes the sentence that says so. If nothing says, it stops and asks.</p></div></li>
+    <li><span class="n">3</span><div><h3>Builds a fair comparison</h3><p>For a random test, it compares the two groups directly. When customers were chosen, it compares people who were alike before the launch. For a launch in some markets, it compares how each market changed.</p></div></li>
+    <li><span class="n">4</span><div><h3>Checks itself</h3><p>Would it find an effect where there can't be one? Were the groups alike before? Is there anyone like the chosen customers in the other group? Any failed check means no number.</p></div></li>
+    <li><span class="n">5</span><div><h3>Answers, or says it can't</h3><p>You get the effect with a likely range, or the reason it can't tell and the smallest random holdout that would settle it next time.</p></div></li>
+  </ol>
+
+  <h2>Reading an answer</h2>
+  <dl class="defs">
+    <div><dt>The answer</dt><dd>How much the launch changed the number, and the range it most likely falls in.</dd></div>
+    <div><dt>This rests on</dt><dd>What has to be true for the answer to hold, in one sentence. If you know it isn't true, don't use the answer.</dd></div>
+    <div><dt>Checks</dt><dd>Each one passed, failed, or couldn't run, in plain words.</dd></div>
+    <div><dt>Other launches</dt><dd>Anything else that reached the same customers at the same time.</dd></div>
+    <div><dt>Next time</dt><dd>How many customers to hold back at random, and for how long, to get a clear answer.</dd></div>
+  </dl>
+
+  <h2>Planning a launch</h2>
+  <p>Before you ship, "Plan a launch" tells you whether the result will be measurable and how small a random holdout can be. It uses no AI.</p>
+
+  <h2>Where to start</h2>
+  <p>Try the made-up shop first. Three claims to check: a dashboard that misleads, an email sent to a chosen list, and a plain A/B test.</p>
+  <p><a class="btn ink" href="app">Try it on the web</a></p>
+</div>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-cols">
+    <nav aria-label="Product"><h2>Product</h2><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="app">Try it on the web</a></nav>
+    <nav aria-label="Use it"><h2>Use it</h2><a href="download.html">Install</a><a href="faq.html">Questions</a></nav>
+    <nav aria-label="Trust"><h2>Trust</h2><a href="index.html#record">Track record</a><a href="privacy.html">Privacy</a></nav>
+    <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Early: expect rough edges. Results on the made-up shop are labelled as made up.</p>
+  </div>
+  <p class="foot-word" aria-hidden="true">Ceteris</p>
+</div></footer>
+</body>
+</html>

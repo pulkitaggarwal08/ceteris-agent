@@ -1,0 +1,21 @@
+- [find] search_docs (3 s): Search for documents related to voice ordering launch to find the exact launch date and source.
+  => Matching documents:
+- ENG-1134: Voice ordering (Epic · Done · Search team · created 2026-01-19)
+- ticket-131: Voice ordering: expand to CL (Follow-up to the voice ordering rollout: from 09 April 2026 it is also on for phone_app cu)
+- ticket-118: Voice ordering: rollout (Voice ordering goes live on 3
+- [find] read_flag (3 s): Read the flag targeting rules for voice_ordering to confirm its configuration and launch parameters.
+  => GrowthBook feature 'voice_ordering', default value false.
+Rule 1: users matching {"device": "phone_app", "market": {"$in": ["NG", "TH", "CL"]}} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: device, market.
+- [find] read_doc (4 s): Check the exact launch date from the rollout ticket to confirm when voice ordering went live.
+  => # Voice ordering: rollout
+
+Voice ordering goes live on 30 March 2026 for phone_app customers in NG and TH only (flag `voice_ordering`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per custom
+- [find] found_launch (4 s): I have found the feature flag key (voice_ordering), the launch date (2026-03-30), and the confirming source (ticket-118).
+  => Recorded: 'voice_ordering', launched 2026-03-30, from ticket-118.
+- [rollout] propose_rollout (4 s): Propose the rollout type as targeted based on the flag rules and ticket-118 which specify device and market criteria.
+  => Recorded rollout: staggered (from the flag's rule; you said 'targeted'); the group was defined by device, market (not adjusted for).
+- [table] propose_table (4 s): Propose the analysis table for the voice ordering launch on 2026-03-30 using the members and purchases tables, incorporating the correct outcome window of 4 weeks, baselines, traits, group column, and other launches.
+  => Stored 'analysis': 18,570 rows. Columns: user_id (number, 18,570 distinct, 0 empty); membership (text, 2 distinct, 0 empty; labels: basic, plus); source (text, 3 distinct, 0 empty; labels: podcast, referral, search_ads); market (text, 5 distinct, 0 empty; labels: CL, DE, NG, NZ, TH); treated (number
+- [explain] finish (4 s): Explain the analysis pipeline refusal due to pre-trend and placebo check failures, summarizing the rollout context.
+  => (finished)

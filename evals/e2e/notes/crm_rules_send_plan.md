@@ -1,0 +1,1 @@
+Women's spring email - send plan. Budget only covers about half the list, so the CRM team built the send list with their usual targeting rules in the campaign tool. Everyone else gets the summer newsletter instead. Success metric: site visits within two weeks.

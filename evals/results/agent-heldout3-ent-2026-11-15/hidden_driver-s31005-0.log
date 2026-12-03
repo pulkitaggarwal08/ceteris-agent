@@ -1,0 +1,19 @@
+- [find] search_docs (3 s): Search for documents related to the dormant-member push to find the launch date and details.
+  => Matching documents:
+- release-notes: Release notes (- 11 May: One-tap reorder experiment started.)
+- ENG-1138: Send dormant-member push (Task · Done · CRM team · created 2026-06-11)
+- ticket-140: Dormant-member push (Campaign `dormant_push_jun` was sent on 15 June 2026 to the customers our data scie
+- [find] read_doc (3 s): Read ticket-140 to get the details of the dormant-member push campaign launch date and source.
+  => # Dormant-member push
+
+Campaign `dormant_push_jun` was sent on 15 June 2026 to the customers our data science team's reactivation score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after 
+- [find] found_launch (4 s): I have found the launch date and campaign name from ticket-140.
+  => Recorded: 'dormant_push_jun', launched 2026-06-15, from ticket-140.
+- [rollout] propose_rollout (4 s): Read ticket-140 to determine how people got the change; it says it was sent to customers ranked by a reactivation score in the data science team's notebook, making it targeted based on the reactivation score.
+  => Recorded rollout: targeted; decided by: reactivation score.
+- [table] propose_table (6 s): Propose the analysis table for the dormant-member push campaign using the outreach send log as exposure.
+  => Error: The table request doesn't fit the form: exposure.event_column: Extra inputs are not permitted; exposure.event: Extra inputs are not permitted
+- [table] propose_table (4 s): Fix exposure source fields for event_table by removing unauthorized extra inputs event_column and event
+  => Stored 'analysis': 21,000 rows. Columns: user_id (number, 21,000 distinct, 0 empty); market (text, 5 distinct, 0 empty; labels: CL, DE, NG, NZ, TH); device (text, 3 distinct, 0 empty; labels: phone_app, tablet_app, website); membership (text, 2 distinct, 0 empty; labels: basic, plus); source (text, 
+- [explain] finish (4 s): Summarize the findings and the refusal of the pipeline due to unrecorded targeting drivers.
+  => (finished)

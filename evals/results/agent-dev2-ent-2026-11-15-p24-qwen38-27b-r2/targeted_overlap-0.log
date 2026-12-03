@@ -1,0 +1,42 @@
+- [find] read_doc (18 s): Read the smart search rollout ticket to find what changed and when it reached people.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- [find] read_flag (17 s): Confirm the flag's actual targeting rules and rollout date for smart search.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- [find] read_doc (20 s): Check the ID expansion ticket for a later rollout date that may have changed the launch window.
+  => # Smart search: expand to ID
+
+Follow-up to the smart search rollout: from 20 April 2026 it is also on for android customers in ID (flag `smart_search` updated). The original markets are unchanged.
+
+- [find] read_flag (20 s): Re-reading the flag to confirm the current targeting rules after the ID expansion.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- [find] read_doc (20 s): 
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Smart sea
+- [find] search_logs (22 s): Check for incidents around the smart search launch on 06 April 2026
+  => 900 matching lines on 3 days. Busiest days: 2026-04-16 (300), 2026-04-17 (300), 2026-04-18 (300)
+Samples (ids masked):
+2026-04-16T00:00:00Z ERROR checkout-api payment declined market=US, order not created user_id=[masked]
+2026-04-16T00:00:00Z ERROR checkout-api payment declined market=US, order not 
+- [find] read_doc (24 s): Check whether the mid-April errors relate to an orders outage that could confound the launch window.
+  => # Postmortem: orders outage in US
+
+From 16 April 2026, for 3 days, checkout failed for most customers in US after a payment provider change. Order volume there dropped sharply and recovered once fixed. No other market was affected.
+
+- [find] found_launch (25 s): Rollout ticket 118 states smart search went live 06 April 2026 for android customers in IN and BR (flag smart_search), later expanded to ID on 20 April per ticket 131; the US outage 16-18 April is unrelated to these markets.
+  => Recorded: 'smart_search', launched 2026-04-06, from ticket-118.
+- [rollout] propose_rollout (153 s): The flag's rule decides who got smart search: android customers in IN, BR, ID — a targeted rollout by platform and country.
+  => Recorded rollout: staggered (from the flag's rule; you said 'targeted'); the group was defined by platform, country (not adjusted for).

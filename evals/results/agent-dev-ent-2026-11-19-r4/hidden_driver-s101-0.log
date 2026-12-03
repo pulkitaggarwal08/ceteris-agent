@@ -1,0 +1,21 @@
+- [find] read_doc (1 s): Read the ticket about the win-back email to find the launch details.
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [find] search_logs (1 s): Check if there are any error logs or incidents related to the winback_may campaign around launch date
+  => No log lines matching 'winback_may' between 2026-05-15 and 2026-05-25.
+- [find] found_launch (1 s): Ticket-140 states that the win-back email campaign winback_may was sent on 18 May 2026.
+  => Recorded: 'winback_may', launched 2026-05-18, from ticket-140.
+- [rollout] propose_rollout (2 s): The team chose who got the email based on a churn-risk score rule.
+  => Recorded rollout: targeted; decided by: churn-risk score.
+- [table] describe_table (1 s): Understand email_events columns to set up exposure correctly.
+  => email_events columns:
+- user_id: Customer id
+- campaign: Campaign name (labels: winback_may)
+- event: sent, opened or clicked (labels: sent, opened, clicked)
+- event_date: Date of the event (ISO) (labels: 2026-05-18, 2026-05-19)
+- [table] propose_table (34 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); platform (text, 3 distinct, 0 empty; labels: android, ios, web); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); plan
+- [explain] finish (32 s): Summarize the pipeline refusal because the rollout rule relied on a churn-risk score not available in warehouse data.
+  => (finished)

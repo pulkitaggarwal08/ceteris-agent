@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ceteris</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%23000d10%27/%3E%3Crect x=%277%27 y=%2710%27 width=%2713%27 height=%274.2%27 rx=%272.1%27 fill=%27white%27/%3E%3Crect x=%277%27 y=%2717.8%27 width=%2718.5%27 height=%274.2%27 rx=%272.1%27 fill=%27white%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Ceteris home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="#fff"/><rect x="7" y="17.8" width="18.5" height="4.2" rx="2.1" fill="#fff"/></svg>
+      <span class="name">Ceteris</span>
+    </a>
+    <nav class="tabs" aria-label="Main">
+      <button class="tab active" data-view="ask">Ask</button>
+      <button class="tab" data-view="shop">The shop</button>
+      <button class="tab" data-view="data">Your data</button>
+      <button class="tab" data-view="plan">Plan a launch</button>
+      <button class="tab" data-view="log">Past results</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-ask" class="view active">
+      <div class="panel" id="ask"></div>
+    </section>
+
+    <section id="view-shop" class="view">
+      <div class="panel" id="shop"></div>
+    </section>
+
+    <section id="view-data" class="view">
+      <div class="panel" id="data"></div>
+    </section>
+
+    <section id="view-plan" class="view">
+      <div class="panel" id="plan"></div>
+    </section>
+
+    <section id="view-log" class="view">
+      <div class="panel" id="log"></div>
+    </section>
+
+    <section id="view-analyze" class="view">
+      <nav aria-label="Steps">
+        <ol class="steps" id="steps">
+          <li><button data-step="1"><span class="num">1</span><span><b>Data</b><small>What to analyse</small></span></button></li>
+          <li><button data-step="2"><span class="num">2</span><span><b>Question</b><small>What changed what?</small></span></button></li>
+          <li><button data-step="3"><span class="num">3</span><span><b>Who got it</b><small>And why?</small></span></button></li>
+          <li><button data-step="4"><span class="num">4</span><span><b>Answer</b><small>A number, or "can't tell"</small></span></button></li>
+        </ol>
+      </nav>
+      <div class="panel" id="panel"></div>
+    </section>
+
+    <section id="view-record" class="view">
+      <div class="prose">
+        <h1>Track record</h1>
+        <p class="lead">Each test below uses a real experiment, so the true answer is known. Getting it right, or saying
+          the data can't tell, counts as a pass. A confident wrong answer counts as a failure.</p>
+      </div>
+      <div id="record"></div>
+    </section>
+
+    <section id="view-how" class="view">
+      <div class="prose">
+        <h1>How Ceteris works</h1>
+        <p class="lead">Comparing people who got a feature with people who didn't is usually misleading, because they were
+          different to begin with. So Ceteris first finds out <em>how</em> customers got the change. That decides which
+          comparison is fair.</p>
+        <div class="how-grid">
+          <div class="how"><span class="num">1</span><h3>Find the launch</h3><p>It reads your notes, tickets and feature flags for the feature and its launch date.</p></div>
+          <div class="how"><span class="num">2</span><h3>Who got it, and why</h3><p>A random test, chosen customers, or some markets first. It quotes the line that says so. If customers were chosen by something that isn't in your data, it stops.</p></div>
+          <div class="how"><span class="num">3</span><h3>Compare fairly</h3><p>Ordinary code builds the comparison and computes every number. The AI never sees your data rows.</p></div>
+          <div class="how"><span class="num">4</span><h3>Try to break it</h3><p>Would it find an effect where there can't be one? Were the groups alike before? Any failed check means no number.</p></div>
+        </div>
+        <h2>Privacy</h2>
+        <p>Installed, Ceteris runs only on this computer. The AI sees your question, table and column names, the meanings you write and the notes it reads, never data rows.</p>
+        <h2>The main limit</h2>
+        <p>Say the notes read "free delivery for pro customers in Delhi". In truth, managers picked only the keenest ones, and nobody wrote that down. Keen customers buy more anyway, so Ceteris would credit free delivery, with every check passing.</p>
+        <p>When the notes give no reason at all, Ceteris asks for one instead of answering. When they give a reason that isn't the real one, as here, no check can see it. A random test fixes this, because keen customers land evenly in both groups.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <button class="tab" data-view="how">How it works</button>
+    <button class="tab" data-view="record">Track record</button>
+    <button class="tab" data-view="analyze">For analysts: one file, step by step</button>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

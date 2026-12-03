@@ -1,0 +1,21 @@
+- [find] search_docs (3 s): Search for documentation regarding smart search rollout and feature flag configuration.
+  => Matching documents:
+- ENG-1134: Smart search (Epic · Done · Search team · created 2026-01-26)
+- prd-smart-search-draft-v1: PRD (DRAFT v1, superseded): Smart search (Status: draft, 2026-01-16. We'll run smart search as a 50/50 A/B test across all markets.)
+- ticket-131: Smart search: expand to ID (Fo
+- [find] read_doc (4 s): Read ticket-118 to get exact launch details for smart search.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- [find] read_flag (3 s): Read the flag targeting rules for smart_search to verify its configuration and status.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- [find] found_launch (4 s): I have found the launch details, date, and source ticket and feature flag for smart_search.
+  => Recorded: 'smart_search', launched 2026-04-06, from ticket-118.
+- [rollout] propose_rollout (4 s): Record that smart search rollout was targeted based on platform and country, supported by both ticket-118 and the feature flag rules.
+  => Recorded rollout: staggered (from the flag's rule; you said 'targeted'); the group was defined by platform, country (not adjusted for).
+- [table] propose_table (5 s): Propose the analysis table for the smart search launch.
+  => Stored 'analysis': 17,032 rows. Columns: user_id (number, 17,032 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); treated (number, 2 distinct, 0 empty); promo (number, 2 distinct, 0 empty); order
+- [explain] finish (6 s): Explain the analysis result to the product manager based on the pipeline run.
+  => (finished)

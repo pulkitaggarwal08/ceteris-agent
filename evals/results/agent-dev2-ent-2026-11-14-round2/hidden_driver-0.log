@@ -1,0 +1,18 @@
+- search_docs (7 s): Search for documentation regarding the win-back email campaign to understand launch details, targeting rules, and campaign definition.
+  => Matching documents:
+- release-notes: Release notes (- 04 May: Checkout redesign experiment started.)
+- ENG-1138: Send win-back email (Task · Done · CRM team · created 2026-05-14)
+- ticket-140: Win-back email (Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's ch)
+- read_doc (4 s): Read ticket-140 to get the exact launch date, rollout details, and target criteria for the win-back email campaign.
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- analyze (42 s): Read ticket-140 which describes how the win-back email was targeted using a churn-risk score that is not stored in the database.
+  => Error: No stored table 'winback_analysis'. Stored: none.
+- run_query (38 s): Run a query to create the winback_analysis table containing user treatment status, outcome, and traits, as required before calling analyze.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.
+- run_query (7 s): Run an optimized query to aggregate email events and orders separately before joining to avoid row multiplication and timeout.
+  => Stored 'winback_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); sent (number, 2 distinct, 0 empty); orders_after (number, 12 distinct, 0 empty)
+- analyze (12 s): Run the Ceteris causal pipeline with the stored winback_analysis table, specifying targeted rollout based on the churn risk score described in ticket-140.
+  => Refused: the rollout was driven by 'churn_risk_score', which is not in the data, so no adjustment can remove that bias. Checks: none ran.

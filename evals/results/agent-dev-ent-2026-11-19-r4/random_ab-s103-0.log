@@ -1,0 +1,39 @@
+- [find] search_docs (1 s): Find documents related to the checkout redesign launch.
+  => Matching documents:
+- ENG-1130: Checkout redesign (Epic · Done · Payments team · created 2026-03-05)
+- ticket-101: Checkout redesign: experiment plan (We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redes)
+- ENG-1131: Build new checkout redesign UI (Story · Done 
+- [find] read_flag (1 s): Read targeting rules and rollout date for the checkout redesign experiment.
+  => GrowthBook feature 'checkout_redesign', default value false.
+Rule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] search_logs (5 s): Check for incidents or errors around the checkout redesign launch date
+  => 314 matching lines on 10 days. Busiest days: 2026-05-01 (31), 2026-05-02 (26), 2026-05-03 (18), 2026-05-04 (33), 2026-05-05 (35), 2026-05-06 (33), 2026-05-07 (40), 2026-05-08 (34), 2026-05-09 (29), 2026-05-10 (35)
+Samples (ids masked):
+2026-05-01T00:07:00Z INFO checkout-api request ok in 294ms user_
+- [find] search_docs (1 s): 
+  => Matching documents:
+- team-growth: Growth team (Owns experiments, the Growth KPIs dashboard and promos.)
+- slack-data-team-1: data-team message, 2026-01-21 (Analyst: Reminder: use the Growth KPIs dashboard definitions for conversion and orders.)
+- ENG-1132: Set up checkout redesign experiment (Task 
+- [find] found_launch (3 s): The checkout redesign experiment started on May 4, 2026 per release notes and Slack launch announcement.
+  => Recorded: 'checkout_redesign', launched 2026-05-04, from release-notes. ('release-notes' was opened for you and gives that date.)
+- [rollout] read_doc (2 s): Read ticket-101 to get the exact evidence quote for rollout.
+  => # Checkout redesign: experiment plan
+
+We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redesign`), starting 04 May 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- [rollout] propose_rollout (2 s): Record that the checkout redesign experiment was assigned randomly per customer.
+  => Recorded rollout: randomized; decided by: random.
+- [table] describe_table (2 s): Check columns of dashboard-growth-kpis or similar if needed, or inspect orders table for conversion definition.
+  => orders columns:
+- order_id: Order id
+- user_id: Customer id
+- order_date: Date of the order (ISO)
+- amount: Order value in USD
+- [table] propose_table (2 s): 
+  => Error: The table was built but can't be analysed: everybody in the table got the change, so there is no comparison group.
+- [table] propose_table (2 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); platform (text, 3 distinct, 0 empty; labels: android, ios, web); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); treated (number,
+- [explain] finish (1 s): Completed the analysis of the checkout redesign experiment and pipeline results.
+  => (finished)

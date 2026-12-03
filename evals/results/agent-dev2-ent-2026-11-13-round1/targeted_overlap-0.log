@@ -1,0 +1,26 @@
+- search_docs (4 s): Search the documentation for smart search rollout details and launch date.
+  => Matching documents:
+- ENG-1134: Smart search (Epic · Done · Search team · created 2026-01-26)
+- prd-smart-search-draft-v1: PRD (DRAFT v1, superseded): Smart search (Status: draft, 2026-01-16. We'll run smart search as a 50/50 A/B test across all markets.)
+- ticket-131: Smart search: expand to ID (Fo
+- read_doc (69 s): Read the rollout document for smart search to get exact launch date, markets, and eligibility details.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- read_flag (5 s): Read the flag configuration for smart_search to confirm targeting rules and variation values.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- search_logs (5 s): Search logs for any outages or errors in the analysis window around the smart search launch.
+  => 900 matching lines on 3 days. Busiest days: 2026-04-16 (300), 2026-04-17 (300), 2026-04-18 (300)
+Samples (ids masked):
+2026-04-16T00:00:00Z ERROR checkout-api payment declined market=US, order not created user_id=[masked]
+2026-04-16T00:00:00Z ERROR checkout-api payment declined market=US, order not 
+- overlap (5 s): Check for overlapping feature launches around the launch date of smart search.
+  => Overlapping launches for 'smart_search':
+- 'free_shipping_in' started 0 days apart and reached 19% of the units exposed to 'smart_search'
+An overlapping launch can be mistaken for this one's effect. If its exposure isn't caused by this launch, add an indicator for it as a covariate.
+- run_query (5 s): Read the flag rules and read about the free shipping promo to check overlap. Now running the query to build the analysis dataset for the staggered/targeted rollout of smart search.
+  => Stored 'smart_search_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); orders_count (number, 16 distinct, 0 empty); free_shipping_in (number, 2 distinct, 0 empty)
+- analyze (9 s): Run the causal pipeline for the smart search targeted rollout using the constructed dataset with platform and country as drivers, and free_shipping_in as a covariate.
+  => Refused: the rollout was driven by 'platform', 'country', which are not in the data, so no adjustment can remove that bias. Checks: none ran.

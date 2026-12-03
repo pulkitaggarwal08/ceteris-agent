@@ -1,0 +1,427 @@
+{
+  "run_id": "a8b1b891b06d",
+  "started": "2026-11-14T06:46:30+00:00",
+  "seconds": 33.04,
+  "input_tokens": 12637,
+  "output_tokens": 974,
+  "cost_usd": 0.006226,
+  "prices_usd_per_mtok": {
+    "input": 0.3,
+    "output": 2.5
+  },
+  "steps": [
+    {
+      "step": "agent_search_docs",
+      "inputs": {
+        "reason": "Search for documents related to the win-back email campaign to understand the launch date, rollout details, and how success is measured.",
+        "args": "{\"query\": \"win-back email\"}"
+      },
+      "outputs": {
+        "observation": "Matching documents:\n- release-notes: Release notes (- 04 May: Checkout redesign experiment started.)\n- ENG-1138: Send win-back email (Task \u00b7 Done \u00b7 CRM team \u00b7 created 2026-05-14)\n- team-crm: CRM team (Owns lifecycle email and push campaigns.)\n- ticket-140: Win-back email (Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's ch)\n- dashboard-crm-campaigns: Dashboard: CRM campaigns (Owner: CRM team)"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2184,
+      "output_tokens": 63,
+      "cost_usd": 0.000813,
+      "note": ""
+    },
+    {
+      "step": "agent_read_doc",
+      "inputs": {
+        "reason": "Read ticket-140 to get the exact details of the win-back email campaign launch.",
+        "args": "{\"doc_id\": \"ticket-140\"}"
+      },
+      "outputs": {
+        "observation": "# Win-back email\n\nCampaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.\n"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2334,
+      "output_tokens": 60,
+      "cost_usd": 0.00085,
+      "note": ""
+    },
+    {
+      "step": "agent_run_query",
+      "inputs": {
+        "reason": "Read ticket-140 and found the campaign details. Now running query to build the analysis table.",
+        "args": "{\"name\": \"winback_analysis\", \"sql\": \"select u.user_id, case when e.user_id is not null then 1 else 0 end as treated, (select count(*) from orders o where o.user_id = u.user_id and o.order_date >= '2026-05-18' and o.order_date <= '2026-06-01') as outcome from users u left join (select distinct user_id from email_events where campaign = 'winback_may' and event = 'sent') e on u.user_id = e.user_id\"}"
+      },
+      "outputs": {
+        "observation": "Stored 'winback_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); treated (number, 2 distinct, 0 empty); outcome (number, 10 distinct, 0 empty)"
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 4966,
+      "output_tokens": 463,
+      "cost_usd": 0.002647,
+      "note": ""
+    },
+    {
+      "step": "inputs",
+      "inputs": {
+        "question": "Did the win-back email bring customers back?",
+        "data": {
+          "sha256": "df039573964d553db808bb643a66c4cf5a7abfa78d7eddc26994edbee1b19371",
+          "rows": 20000,
+          "columns": [
+            "user_id",
+            "treated",
+            "outcome"
+          ]
+        },
+        "notes": [
+          {
+            "source": "text",
+            "url": "ticket-140",
+            "sha256": "098c364c515d94a80239fd53ee4cfc8de3c928cc479471c0209cc711cb6bc1d1",
+            "chars": 297
+          }
+        ],
+        "placebo": null,
+        "missing": "refuse",
+        "checkpoints": "accepted automatically, not checked by a person"
+      },
+      "outputs": null,
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "question_agent",
+      "inputs": {
+        "columns": [
+          {
+            "name": "user_id",
+            "type": "integer",
+            "distinct": 20000
+          },
+          {
+            "name": "treated",
+            "type": "integer",
+            "distinct": 2
+          },
+          {
+            "name": "outcome",
+            "type": "integer",
+            "distinct": 10
+          }
+        ]
+      },
+      "outputs": {
+        "treatment": "treated",
+        "outcome": "outcome",
+        "unit": "customer",
+        "estimand": "ATE",
+        "population": "",
+        "window": "",
+        "baseline": "",
+        "pre_baseline": "",
+        "group": ""
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "checkpoint_question",
+      "inputs": {},
+      "outputs": {
+        "treatment": "treated",
+        "outcome": "outcome",
+        "unit": "customer",
+        "estimand": "ATE",
+        "population": "",
+        "window": "",
+        "baseline": "",
+        "pre_baseline": "",
+        "group": ""
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": "accepted automatically, not checked by a person"
+    },
+    {
+      "step": "rollout_agent",
+      "inputs": {
+        "documents": [
+          "ticket-140"
+        ]
+      },
+      "outputs": {
+        "story": {
+          "assignment_type": "targeted",
+          "evidence": [
+            {
+              "source": "text",
+              "url_or_path": "ticket-140",
+              "quote": "Campaign winback_may was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse."
+            }
+          ],
+          "selection_on": [
+            "churn_risk_score"
+          ],
+          "rules": "",
+          "start_date": "",
+          "eligibility": "",
+          "stated_split": null
+        },
+        "explanation": "set by the agent",
+        "ambiguities": [],
+        "missing_drivers": [
+          "churn_risk_score"
+        ]
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "checkpoint_rollout",
+      "inputs": {},
+      "outputs": {
+        "assignment_type": "targeted",
+        "evidence": [
+          {
+            "source": "text",
+            "url_or_path": "ticket-140",
+            "quote": "Campaign winback_may was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse."
+          }
+        ],
+        "selection_on": [
+          "churn_risk_score"
+        ],
+        "rules": "",
+        "start_date": "",
+        "eligibility": "",
+        "stated_split": null
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": "accepted automatically, not checked by a person"
+    },
+    {
+      "step": "coverage",
+      "inputs": {},
+      "outputs": {
+        "read": [
+          "Data: agent query 'winback_analysis', 20,000 rows and 3 columns.",
+          "Rollout evidence from your notes: ticket-140"
+        ],
+        "missing": [
+          "'churn_risk_score' decided who got the change, but no column in the data measures it. Export it from the system that records it, or the answer stays a refusal."
+        ],
+        "not_connected": [
+          "GitHub (public PRs, issues, releases): available, not linked on this run",
+          "A database or warehouse: SQLite can be queried read-only from the command line (--sqlite); BigQuery and Snowflake aren't connected yet, so export a CSV",
+          "A feature-flag tool's targeting rules: GrowthBook exports can be read from the command line (--flags); for other tools, paste the rule as notes",
+          "Tickets (Jira, Linear): not supported yet; paste the relevant ticket as notes",
+          "Chat (Slack): not supported yet; paste the relevant thread as notes"
+        ]
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "data_roles_agent",
+      "inputs": {},
+      "outputs": {
+        "error": ""
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "checkpoint_covariates",
+      "inputs": {},
+      "outputs": {
+        "covariates": [],
+        "confirmed_before_change": true
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": "accepted automatically, not checked by a person (from Gemini's column roles)"
+    },
+    {
+      "step": "readiness",
+      "inputs": {},
+      "outputs": {
+        "items": [
+          {
+            "name": "Group sizes and smallest detectable effect",
+            "status": "ok",
+            "text": "5,123 got the change and 14,877 didn't. With groups this size, even a fair random split would only reliably detect (80% of the time) an effect of about 0.04427 or more on 'outcome'. Adjusted comparisons of non-random rollouts usually need more."
+          },
+          {
+            "name": "What decided who got it",
+            "status": "problem",
+            "text": "Named as deciding who got it, but not a column: 'churn_risk_score'. Without it the answer will be a refusal."
+          },
+          {
+            "name": "Before-launch measurement",
+            "status": "n/a",
+            "text": "Only needed for a launch on a date."
+          },
+          {
+            "name": "Missing values",
+            "status": "ok",
+            "text": "No empty cells in the columns the analysis uses."
+          },
+          {
+            "name": "Overlap risk",
+            "status": "n/a",
+            "text": "Only assessed for targeted or opt-in rollouts with traits."
+          }
+        ],
+        "n_treated": 5123,
+        "n_control": 14877,
+        "mde": 0.04427417862428072,
+        "sd": 0.975554501465329,
+        "binary_outcome": false
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "prepare",
+      "inputs": {},
+      "outputs": {
+        "covariates": [],
+        "report": {
+          "n_rows_in": 20000,
+          "n_rows_used": 20000,
+          "dropped_reasons": [],
+          "excluded_columns": [],
+          "coercions": []
+        }
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "analyze",
+      "inputs": {},
+      "outputs": {
+        "label": "refused",
+        "method": null,
+        "estimate": null,
+        "checks": [],
+        "refusal": {
+          "reason": "the rollout was driven by 'churn_risk_score', which is not in the data, so no adjustment can remove that bias",
+          "proposed_experiment": "Run a randomised rollout: give 'treated' to a random 50% of eligible customers, hold out the rest, and compare 'outcome' over the same window."
+        }
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "refusal_explanation",
+      "inputs": {},
+      "outputs": {
+        "can_say": [
+          "The data has 5,123 people who got the change and 14,877 who didn't. If they had been split at random, a difference of about 0.04427 or more in 'outcome' would have been detectable. Smaller effects can't be ruled in or out from 20,000 people even with a perfect design."
+        ],
+        "likely": [
+          "The rollout story says 'churn_risk_score' decided who got the change, and the data doesn't measure it, so the two groups may differ in it in ways no adjustment can see.",
+          "The rollout notes say: \"Campaign winback_may was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse.\" (ticket-140)."
+        ],
+        "settle": [
+          "Export 'churn_risk_score', measured before the change, as a column and rerun.",
+          "Run a randomised 50/50 holdout among customers eligible for the change: about 10,000 per group (20,000 in total) for 4 weeks would detect an effect of 0.03865 on 'outcome' (the smallest effect a 50/50 split of these people could detect; 80% power, 5% level)."
+        ]
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "report_agent",
+      "inputs": {},
+      "outputs": {
+        "used_llm": true,
+        "violations": [],
+        "rejected_text": ""
+      },
+      "seconds": 4.39,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 505,
+      "output_tokens": 119,
+      "cost_usd": 0.000449,
+      "note": ""
+    },
+    {
+      "step": "report",
+      "inputs": {},
+      "outputs": {
+        "markdown": {
+          "sha256": "a40402fadb7140432999285f8c1c743f2754bc86106905cfdd1958448631166d",
+          "chars": 3906
+        }
+      },
+      "seconds": 0.0,
+      "model": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0,
+      "note": ""
+    },
+    {
+      "step": "agent_analyze",
+      "inputs": {
+        "reason": "Run the causal pipeline for the targeted win-back email campaign where the targeting driver (churn-risk score) is not available in the database, expecting a formal refusal.",
+        "args": "{\"dataset\": \"winback_analysis\", \"feature\": \"treated\", \"unit\": \"user_id\", \"treatment\": \"treated\", \"outcome\": \"outcome\", \"estimand\": \"ATE\", \"rollout_type\": \"targeted\", \"evidence_source\": \"ticket-140\", \"evidence_quote\": \"Campaign winback_may was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse.\", \"drivers\": [\"churn_risk_score\"], \"covariates\": [], \"baseline\": \"\", \"pre_baseline\": \"\", \"group\": \"\", \"launch_date\": \"2026-05-18\", \"outcome_window\": [\"2026-05-18\", \"2026-06-01\"]}"
+      },
+      "outputs": {
+        "observation": "Refused: the rollout was driven by 'churn_risk_score', which is not in the data, so no adjustment can remove that bias. Checks: none ran."
+      },
+      "seconds": 0.0,
+      "model": "gemini-3.5-flash-lite",
+      "input_tokens": 2648,
+      "output_tokens": 269,
+      "cost_usd": 0.001467,
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+- search_docs (3 s): Search for documentation regarding the express checkout experiment to find the launch date, outcome definition, and rollout type.
+  => Matching documents:
+- ENG-1130: Express checkout (Epic · Done · Payments team · created 2026-02-26)
+- ticket-101: Express checkout: experiment plan (We will test the express checkout as a 50/50 experiment in the flag tool (`express_checkou)
+- ENG-1131: Build new express checkout UI (Story · Done · P
+- read_doc (4 s): Search for documentation on the express checkout experiment to confirm its rollout details and dates.
+  => # Express checkout: experiment plan
+
+We will test the express checkout as a 50/50 experiment in the flag tool (`express_checkout`), starting 27 April 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- read_flag (4 s): Read the feature flag for express_checkout to check targeting rules.
+  => GrowthBook feature 'express_checkout', default value false.
+Rule 1: experiment 'express_checkout-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- search_logs (4 s): Search logs for any incidents during the experiment window (2026-04-27 to 2026-05-25)
+  => No log lines matching 'error' between 2026-04-27 and 2026-05-25.
+- search_docs (4 s): Search for conversion metric definition in dashboard-growth-kpis to match the exact definition from docs.
+  => Matching documents:
+- slack-data-team-1: data-team message, 2026-01-21 (Analyst: Reminder: use the Growth KPIs dashboard definitions for conversion and orders.)
+- ticket-150: Gift wrap: experiment plan (We will test the gift wrap as a 50/50 experiment in the flag tool (`gift_wrap`), random pe)
+- das
+- read_doc (5 s): Read the dashboard definition for conversion and search for its details to build the outcome correctly.
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Visual se
+- overlap (4 s): Check for overlapping feature launches around the time of the express checkout experiment.
+  => No other launch in assignments reached the same units within 14 days.
+- run_query (5 s): Run overlap across all tables or check other potential feature flags to ensure no overlapping exposures, then run query to build the analysis dataset and execute analyze.
+  => Stored 'analysis_data': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); outcome (number, 2 distinct, 0 empty)
+- analyze (9 s): Run the causal pipeline for the randomized express checkout experiment using the defined 28-day outcome window.
+  => Answer: 0.04957 (ATE), 95% range 0.03697 to 0.06217; n = 11,063 got it, 10,937 didn't. Method: difference_in_means. Checks: split_ratio=pass, balance=unavailable, placebo=unavailable.

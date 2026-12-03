@@ -1,0 +1,35 @@
+- [find] read_flag (0 s): Read the checkout redesign flag's targeting rules to find when it reached users.
+  => GrowthBook feature 'checkout_redesign', default value false.
+Rule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] read_doc (1 s): Read the checkout redesign experiment plan to find the launch date and details.
+  => # Checkout redesign: experiment plan
+
+We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redesign`), starting 04 May 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- [find] read_flag (0 s): Read the checkout_redesign flag rules to confirm the launch date and rollout.
+  => GrowthBook feature 'checkout_redesign', default value false.
+Rule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] search_log_search_docs (15 s): 
+  => Error: 'search_log_search_docs' isn't available while trying to find the launch and its date. Use one of: search_docs, read_doc, read_flag, search_logs, found_launch.
+- [find] read_doc (20 s): Find the definition of the conversion metric used by the company.
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Smart sea
+- [find] search_log_search_docs (21 s): 
+  => Error: 'search_log_search_docs' isn't available while trying to find the launch and its date. Use one of: search_docs, read_doc, read_flag, search_logs, found_launch.
+- [find] search_logs (23 s): Check for incidents around the checkout redesign launch on 04 May 2026.
+  => No log lines matching 'error' between 2026-05-01 and 2026-05-15.
+- [find] read_doc (23 s): Re-reading the experiment plan ticket to confirm the launch date and details.
+  => # Checkout redesign: experiment plan
+
+We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redesign`), starting 04 May 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+

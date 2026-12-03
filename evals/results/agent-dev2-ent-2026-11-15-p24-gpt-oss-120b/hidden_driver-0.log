@@ -1,0 +1,26 @@
+- [find] search_docs (13 s): Find the ticket or document describing the win-back email launch
+  => Matching documents:
+- release-notes: Release notes (- 04 May: Checkout redesign experiment started.)
+- ENG-1138: Send win-back email (Task · Done · CRM team · created 2026-05-14)
+- ticket-140: Win-back email (Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's ch)
+- [find] found_launch (15 s): Identify the win-back email campaign launch details
+  => Error: source 'ticket-140' hasn't been read. Read the document or flag that names the launch first; read so far: nothing.
+- [find] read_doc (14 s): Read win-back email launch details
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [find] found_launch (13 s): Record the win-back email campaign launch details
+  => Recorded: 'winback_may', launched 2026-05-18, from ticket-140.
+- [rollout] propose_rollout (14 s): Determine rollout type from launch description
+  => Recorded rollout: targeted; decided by: churn-risk score.
+- [table] describe_table (30 s): 
+  => email_events columns:
+- user_id: Customer id
+- campaign: Campaign name (labels: winback_may)
+- event: sent, opened or clicked (labels: sent, opened, clicked)
+- event_date: Date of the event (ISO) (labels: 2026-05-18, 2026-05-19)
+- [table] propose_table (32 s): define analysis table for win-back email impact
+  => Stored 'winback_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); platform (text, 3 distinct, 0 empty; labels: android, ios, web); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (tex
+- [explain] finish (18 s): Summarize analysis outcome for product manager
+  => (finished)

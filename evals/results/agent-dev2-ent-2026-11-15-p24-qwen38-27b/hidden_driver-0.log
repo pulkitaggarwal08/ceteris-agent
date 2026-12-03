@@ -1,0 +1,50 @@
+- [find] read_doc (51 s): Read the win-back email ticket to find the campaign name and launch date.
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [find] read_doc (0 s): Check the CRM campaigns dashboard for the win-back email's definition and success metric.
+  => # Dashboard: CRM campaigns
+
+Owner: CRM team
+
+Metrics:
+- open rate: Opens / sends per campaign.
+
+Tiles:
+- winback_may: open rate 45% (From email events.)
+
+- [find] search_docs (20 s): Find other documents about the win-back email campaign to confirm launch details
+  => Matching documents:
+- ticket-140: Win-back email (Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's ch)
+- dashboard-crm-campaigns: Dashboard: CRM campaigns (Owner: CRM team)
+- ENG-1138: Send win-back email (Task · Done · CRM team · created 2026-05-14)
+- release-
+- [find] read_doc (22 s): Read the task ticket for the win-back email send to confirm the exact launch date.
+  => # Send win-back email
+
+Task · Done · CRM team · created 2026-05-14
+
+Send `winback_may` on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The list comes from the data science notebook; the score is not in the warehouse.
+
+- [find] search_logs (21 s): Check for incidents around the 18 May win-back email send
+  => No log lines matching 'error' between 2026-05-16 and 2026-05-22.
+- [find] found_launch (23 s): Ticket 140 and task ENG-1138 both state the win-back email was sent on 18 May 2026.
+  => Recorded: 'winback_may', launched 2026-05-18, from ticket-140.
+- [rollout] read_doc (23 s): Confirming the exact targeting rule for the win-back email list.
+  => # #crm message, 2026-05-16
+
+CRM manager: List for winback_may is the top of the churn-risk score from the DS notebook. We don't have the scores in the warehouse yet.
+
+- [rollout] propose_rollout (70 s): The email was sent to a list chosen by the DS churn-risk score, so the team targeted recipients by a rule/score rather than chance or self-selection.
+  => Recorded rollout: targeted; decided by: churn-risk score ranked as most likely to stop ordering.
+- [table] describe_table (91 s): Confirm email_events columns and event values to build the exposure rule for the win-back send.
+  => email_events columns:
+- user_id: Customer id
+- campaign: Campaign name (labels: winback_may)
+- event: sent, opened or clicked (labels: sent, opened, clicked)
+- event_date: Date of the event (ISO) (labels: 2026-05-18, 2026-05-19)
+- [table] propose_table (47 s): Build the analysis table: treated = users sent winback_may, outcome = orders in the 2 weeks after the 2026-05-18 send, with matching pre-windows.
+  => Error: exposure: an event-table exposure needs a filter that picks the sends, e.g. campaign = ....
+- [table] propose_table (48 s): Fix exposure to use event_table with a rule selecting the winback_may sends.
+  => Stored 'winback_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); platform (text, 3 distinct, 0 empty; labels: android, ios, web); treated 

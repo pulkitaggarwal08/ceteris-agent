@@ -1,0 +1,17 @@
+- [find] search_docs (3 s): Search for documents related to the dormant-member push campaign to find its launch date and details.
+  => Matching documents:
+- release-notes: Release notes (- 11 May: One-tap reorder experiment started.)
+- ENG-1138: Send dormant-member push (Task · Done · CRM team · created 2026-06-11)
+- ticket-140: Dormant-member push (Campaign `dormant_push_jun` was sent on 15 June 2026 to the customers our data scie
+- [find] read_doc (4 s): Read ticket-140 to get the exact launch date and source details for the dormant-member push campaign.
+  => # Dormant-member push
+
+Campaign `dormant_push_jun` was sent on 15 June 2026 to the customers our data science team's reactivation score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after 
+- [find] found_launch (3 s): Found the launch date and details for the dormant-member push campaign in ticket-140.
+  => Recorded: 'dormant_push_jun', launched 2026-06-15, from ticket-140.
+- [rollout] propose_rollout (3 s): Propose the rollout type as targeted based on ticket-140, which states the push was sent to customers ranked by a reactivation score that is not in the warehouse.
+  => Recorded rollout: targeted; decided by: reactivation score.
+- [table] propose_table (4 s): Propose the analysis table for the dormant-member push campaign using the outreach table for exposure, purchases for the outcome and baselines, and member traits.
+  => Stored 'analysis': 21,000 rows. Columns: user_id (number, 21,000 distinct, 0 empty); market (text, 5 distinct, 0 empty; labels: CL, DE, NG, NZ, TH); device (text, 3 distinct, 0 empty; labels: phone_app, tablet_app, website); membership (text, 2 distinct, 0 empty; labels: basic, plus); source (text, 
+- [explain] finish (15 s): Explain the analysis result and refusal due to unobserved reactivation score.
+  => (finished)

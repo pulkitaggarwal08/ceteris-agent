@@ -1,0 +1,41 @@
+- search_docs (4 s): Search for documentation regarding the gift wrap feature to understand its launch date, rollout type, and metric definition.
+  => Matching documents:
+- ticket-150: Gift wrap: experiment plan (We will test the gift wrap as a 50/50 experiment in the flag tool (`gift_wrap`), random pe)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- read_doc (4 s): Read the experiment plan for gift wrap to understand launch date, rollout type, and metric definition.
+  => # Gift wrap: experiment plan
+
+We will test the gift wrap as a 50/50 experiment in the flag tool (`gift_wrap`), random per customer, starting 18 May 2026. Primary metric: conversion.
+
+- read_flag (5 s): Read feature flag rules for gift wrap
+  => GrowthBook feature 'gift_wrap', default value false.
+Rule 1: experiment 'gift_wrap-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- read_doc (4 s): Search for conversion metric definition in dashboard-growth-kpis to correctly define the outcome.
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Visual se
+- search_logs (4 s): Search for any incidents or overlapping experiments during the outcome window to ensure the analysis is clean.
+  => 400 matching lines on 1 days. Busiest days: 2026-05-26 (400)
+Samples (ids masked):
+2026-05-26T14:00:00Z ERROR checkout-api payment provider timeout, retrying user_id=[masked]
+2026-05-26T14:00:00Z ERROR checkout-api payment provider timeout, retrying user_id=[masked]
+2026-05-26T14:00:00Z ERROR checko
+- read_doc (4 s): Read postmortem about payment provider timeouts to see if it affects the analysis window.
+  => # Postmortem: payment provider timeouts
+
+On 2026-05-26 the checkout-api logged a burst of payment provider timeouts for about two hours. Retries succeeded; no orders were lost. No feature launch was involved.
+
+- overlap (4 s): Run overlap to check for overlapping features around the launch date
+  => No other launch in assignments reached the same units within 14 days.
+- run_query (4 s): Run a query to build the analysis table for the randomized gift_wrap experiment, measuring 28-day conversion after 2026-05-18.
+  => Stored 'gift_wrap_data': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); conversion (number, 2 distinct, 0 empty)
+- analyze (9 s): Run the causal pipeline for the randomized gift_wrap experiment using the exact conversion definition from the Growth KPIs dashboard.
+  => Answer: -0.007784 (ATE), 95% range -0.02041 to 0.004844; n = 11,131 got it, 10,869 didn't. Method: difference_in_means. Checks: split_ratio=pass, balance=unavailable, placebo=unavailable.

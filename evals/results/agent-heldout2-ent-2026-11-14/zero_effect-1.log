@@ -1,0 +1,35 @@
+- search_docs (4 s): Search for documentation regarding the gift wrap feature and its experiment plan.
+  => Matching documents:
+- ticket-150: Gift wrap: experiment plan (We will test the gift wrap as a 50/50 experiment in the flag tool (`gift_wrap`), random pe)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- read_doc (4 s): Read the experiment plan for gift wrap to check details and evidence quote.
+  => # Gift wrap: experiment plan
+
+We will test the gift wrap as a 50/50 experiment in the flag tool (`gift_wrap`), random per customer, starting 18 May 2026. Primary metric: conversion.
+
+- read_flag (4 s): Read the flag gift_wrap to get its exact targeting and rollout rules.
+  => GrowthBook feature 'gift_wrap', default value false.
+Rule 1: experiment 'gift_wrap-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- search_docs (4 s): Search for conversion metric definition in dashboards and notes
+  => Matching documents:
+- slack-data-team-1: data-team message, 2026-01-21 (Analyst: Reminder: use the Growth KPIs dashboard definitions for conversion and orders.)
+- ticket-150: Gift wrap: experiment plan (We will test the gift wrap as a 50/50 experiment in the flag tool (`gift_wrap`), random pe)
+- das
+- read_doc (5 s): Read the definition of conversion from dashboard-growth-kpis to properly build the outcome metric.
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Visual se
+- overlap (4 s): Search for any concurrent experiments or logs that might overlap with the gift wrap experiment window to check for covariates or incidents.
+  => No other launch in assignments reached the same units within 14 days.
+- run_query (5 s): Run the causal pipeline for the gift wrap randomized experiment with conversion as the outcome over 28 days following launch.
+  => Stored 'gift_wrap_analysis_dataset': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); conversion (number, 2 distinct, 0 empty)
+- analyze (8 s): Run the causal pipeline to test if gift wrap improved conversion for the randomized experiment.
+  => Answer: -0.007784 (ATE), 95% range -0.02041 to 0.004844; n = 11,131 got it, 10,869 didn't. Method: difference_in_means. Checks: split_ratio=pass, balance=unavailable, placebo=unavailable.

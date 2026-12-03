@@ -1,0 +1,27 @@
+/* Web version only (ADR-045): the start gate and the session bar. Uses the app's own tokens. */
+body.gate .foot, body.gate .topbar .tabs { display: none; }
+
+.web-bar { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.web-gate { max-width: 720px; margin: 56px auto 72px; background: transparent; border: 0; border-top: 1px solid var(--ink); border-radius: 0; padding: 32px 0 0; }
+.web-kicker { color: var(--muted); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; }
+.web-gate h1 { font-size: 3rem; line-height: .95; letter-spacing: -.045em; }
+.web-gate .lead { color: var(--muted); font-size: 1.02rem; }
+.web-facts { padding-left: 1.2em; margin: 0 0 1em; }
+.web-facts li { margin: 0 0 .45em; }
+.web-warn { background: var(--warn-soft); border-radius: 8px; padding: 10px 12px; font-size: .92rem; }
+.web-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
+.web-actions .alert, .web-gate .alert { display: block; }
+
+.web-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 0; padding: 10px 16px;
+  background: var(--surface-2); border-radius: 1000px; font-size: .9rem; }
+.web-pill { font-weight: 600; }
+.web-note { color: var(--warn); }
+.web-spacer { flex: 1 1 auto; }
+.btn.small { padding: 4px 10px; font-size: .85rem; }
+.link { color: var(--ink); }
+.link:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 480px) {
+  .web-gate { padding: 20px 16px; margin-top: 20px; }
+  .web-spacer { display: none; }
+}

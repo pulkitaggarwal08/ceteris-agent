@@ -1,0 +1,14 @@
+- search_docs (4 s): Search for documentation regarding the reactivation push to understand its launch date and rollout type.
+  => Matching documents:
+- release-notes: Release notes
+- ticket-140: Reactivation push
+- read_doc (5 s): Read the reactivation push document to understand the launch date, target audience, and rollout details.
+  => # Reactivation push
+
+Campaign `reactivation_push_jun` was sent on 01 June 2026 to the customers our data science team's lifetime-value forecast ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 week
+- run_query (38 s): Run the query to build the analysis table for the targeted reactivation push campaign using the available customer traits, despite the missing LTV score driver which will cause the pipeline to refuse as expected.
+  => Stored 'analysis_data': 24,000 rows. Columns: user_id (number, 24,000 distinct, 0 empty); treated (number, 2 distinct, 0 empty); outcome (number, 11 distinct, 0 empty); market (text, 5 distinct, 0 empty; labels: CA, FR, JP, MX, NG); device (text, 3 distinct, 0 empty; labels: android, desktop, ios); 
+- analyze (4 s): Run the causal analysis on the targeted reactivation push campaign using the dataset created in the previous step.
+  => Error: '1' isn't a column of 'analysis_data'. Columns: user_id, treated, outcome, market, device, tier, source.
+- analyze (9 s): Fix the treatment parameter in the analyze call from '1' to the column name 'treated'.
+  => Refused: the rollout was driven by 'lifetime-value forecast', which is not in the data, so no adjustment can remove that bias. Checks: none ran.

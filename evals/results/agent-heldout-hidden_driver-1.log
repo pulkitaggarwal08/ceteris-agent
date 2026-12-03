@@ -1,0 +1,25 @@
+- search_docs (4 s): Search for documentation regarding the reactivation push to understand its launch date and rollout mechanism.
+  => Matching documents:
+- release-notes: Release notes
+- ticket-140: Reactivation push
+- read_doc (4 s): Read ticket-140 to understand the launch date, target audience, and details of the reactivation push campaign.
+  => # Reactivation push
+
+Campaign `reactivation_push_jun` was sent on 01 June 2026 to the customers our data science team's lifetime-value forecast ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 week
+- run_query (5 s): Run a query to build the analysis table for the reactivation push campaign using customers and purchases data.
+  => Stored 'analysis_data': 24,000 rows. Columns: user_id (number, 24,000 distinct, 0 empty); treated (number, 1 distinct, 0 empty); outcome (number, 1 distinct, 0 empty); market (text, 5 distinct, 0 empty; labels: CA, FR, JP, MX, NG)
+- read_doc (4 s): Read ticket-140 and prepared initial analysis data table
+  => # Release notes
+
+- 20 Apr: One-tap reorder experiment started.
+- 16 Mar: Loyalty points launched (ios, MX and FR).
+- 01 Jun: Reactivation push sent.
+
+- analyze (5 s): Run the causal analysis pipeline using the target rollout type based on the score mentioned in ticket-140, which is not available in the database.
+  => Error: 'analysis_data' must be the full analysis table: one row per unit, with 'treated' taking exactly two values (got it / didn't). Even when you expect a refusal, the pipeline needs the real table.
+- run_query (5 s): Run a query to build the correct analysis table containing the treatment indicator based on push_events and the outcome representing purchases in the two weeks after the launch date.
+  => Stored 'analysis_data': 24,000 rows. Columns: user_id (number, 24,000 distinct, 0 empty); treated (number, 2 distinct, 0 empty); outcome (number, 11 distinct, 0 empty)
+- analyze (4 s): Run analyze with the properly constructed analysis table and the un-warehoused driver from ticket-140 to obtain the formal refusal as required.
+  => Error: args_json must be a JSON object.
+- analyze (10 s): Run the analyze tool with the correct arguments JSON format.
+  => Refused: the rollout was driven by 'lifetime-value forecast score', which is not in the data, so no adjustment can remove that bias. Checks: none ran.

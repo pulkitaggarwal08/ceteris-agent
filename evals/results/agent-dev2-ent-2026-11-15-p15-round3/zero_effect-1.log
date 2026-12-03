@@ -1,0 +1,21 @@
+- [find] search_docs (4 s): Search for documents related to saved carts to find the launch date and feature flag key.
+  => Matching documents:
+- ticket-150: Saved carts: experiment plan (We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), rando)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- [find] read_doc (3 s): Read ticket-150 to get details about the saved carts launch date and feature flag configuration.
+  => # Saved carts: experiment plan
+
+We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), random per customer, starting 25 May 2026. Primary metric: conversion.
+
+- [find] found_launch (4 s): I have read the experiment plan in ticket-150, which specifies that the saved carts feature used the feature flag 'saved_carts' and launched on 2026-05-25.
+  => Recorded: 'saved_carts', launched 2026-05-25, from ticket-150.
+- [rollout] read_flag (3 s): Read the flag rules to confirm the randomized rollout details as described in ticket-150.
+  => GrowthBook feature 'saved_carts', default value false.
+Rule 1: experiment 'saved_carts-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [rollout] propose_rollout (3 s): Propose the rollout type as randomized based on the experiment plan and flag rules.
+  => Recorded rollout: randomized.
+- [table] propose_table (5 s): Propose the analysis table request for the saved carts experiment comparing treatment and control on conversion over the 4 weeks following May 25, 2026, with baseline and pre-baseline periods.
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); platform (text, 3 distinct, 0 empty; labels: android, ios, web); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 dis
+- [explain] finish (4 s): Explain the analysis results for saved_carts conversion impact
+  => (finished)

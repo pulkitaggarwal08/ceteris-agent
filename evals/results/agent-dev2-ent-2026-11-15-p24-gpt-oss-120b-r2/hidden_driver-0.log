@@ -1,0 +1,13 @@
+- [find] read_doc (11 s): Read the win-back email ticket to find launch date and campaign name
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [find] found_launch (14 s): Identify the win-back email launch details
+  => Recorded: 'winback_may', launched 2026-05-18, from ticket-140.
+- [rollout] propose_rollout (12 s): determine rollout type from ticket
+  => Recorded rollout: targeted; decided by: churn-risk score.
+- [table] propose_table (32 s): Define analysis table for win-back email impact on orders
+  => Stored 'winback_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); platform (text, 3 distinct, 0 empty; labels: android, ios, web); acquisition_channel (tex
+- [explain] finish (18 s): Explain pipeline refusal due to missing rollout driver data
+  => (finished)

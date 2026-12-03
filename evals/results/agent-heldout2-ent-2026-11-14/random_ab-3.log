@@ -1,0 +1,32 @@
+- search_docs (5 s): Search for documentation regarding the express checkout feature and its experiment plan.
+  => Matching documents:
+- ticket-101: Express checkout: experiment plan (We will test the express checkout as a 50/50 experiment in the flag tool (`express_checkou)
+- ENG-1132: Set up express checkout experiment (Task · Done · Growth team · created 2026-04-20 · epic ENG-1130)
+- read_doc (6 s): Read the experiment plan for express checkout to understand the launch date, outcome definition, and rollout type.
+  => # Express checkout: experiment plan
+
+We will test the express checkout as a 50/50 experiment in the flag tool (`express_checkout`), starting 27 April 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- read_doc (5 s): Read the experiment plan for express_checkout, checked the feature flag config and tables. Now reading dashboard-growth-kpis to confirm the exact conversion definition and window.
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Visual se
+- read_flag (5 s): Read the flag rules for express_checkout to confirm rollout type and dates.
+  => GrowthBook feature 'express_checkout', default value false.
+Rule 1: experiment 'express_checkout-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- search_logs (3 s): Search logs for any errors or outages around the experiment window from April 27 to May 25, 2026.
+  => No log lines matching 'error' between 2026-04-27 and 2026-05-25.
+- overlap (4 s): Run overlap to check for confounding launches overlapping with the express checkout experiment.
+  => No other launch in assignments reached the same units within 14 days.
+- run_query (5 s): Run analysis on express checkout experiment
+  => Stored 'analysis_data': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); conversion (number, 2 distinct, 0 empty)
+- analyze (9 s): Run the causal pipeline for the randomized express checkout experiment using the defined 28-day outcome window.
+  => Answer: 0.04796 (ATE), 95% range 0.03528 to 0.06065; n = 11,063 got it, 10,937 didn't. Method: difference_in_means. Checks: split_ratio=pass, balance=unavailable, placebo=unavailable.

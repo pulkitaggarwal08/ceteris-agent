@@ -1,0 +1,91 @@
+{
+  "truth": 0.045233106587052985,
+  "draws": 40,
+  "n": 5000,
+  "variants": {
+    "V_lin": {
+      "linear": {
+        "refused": 0.0,
+        "confident_miss": 0.025,
+        "answered_covers": 0.975,
+        "refused_but_covers": 0.0,
+        "mean_abs_err": 0.009341204878816383,
+        "draws": 40
+      },
+      "gbm": {
+        "refused": 1.0,
+        "confident_miss": 0.0,
+        "answered_covers": null,
+        "refused_but_covers": 0.975,
+        "mean_abs_err": 0.01778097712350794,
+        "draws": 40
+      }
+    },
+    "V_log": {
+      "linear": {
+        "refused": 0.0,
+        "confident_miss": 0.05,
+        "answered_covers": 0.95,
+        "refused_but_covers": 0.0,
+        "mean_abs_err": 0.009360497177243526,
+        "draws": 40
+      },
+      "gbm": {
+        "refused": 1.0,
+        "confident_miss": 0.0,
+        "answered_covers": null,
+        "refused_but_covers": 0.975,
+        "mean_abs_err": 0.020760552490651812,
+        "draws": 40
+      }
+    },
+    "V_step": {
+      "linear": {
+        "refused": 0.0,
+        "confident_miss": 0.0,
+        "answered_covers": 1.0,
+        "refused_but_covers": 0.0,
+        "mean_abs_err": 0.009858173595726136,
+        "draws": 40
+      },
+      "gbm": {
+        "refused": 1.0,
+        "confident_miss": 0.0,
+        "answered_covers": null,
+        "refused_but_covers": 0.975,
+        "mean_abs_err": 0.013930703626152457,
+        "draws": 40
+      }
+    },
+    "V_lin_weak": {
+      "linear": {
+        "refused": 0.0,
+        "confident_miss": 0.05,
+        "answered_covers": 0.95,
+        "refused_but_covers": 0.0,
+        "mean_abs_err": 0.007273151993204077,
+        "draws": 40
+      },
+      "gbm": {
+        "refused": 0.0,
+        "confident_miss": 0.1,
+        "answered_covers": 0.9,
+        "refused_but_covers": 0.0,
+        "mean_abs_err": 0.010078280944925157,
+        "draws": 40
+      }
+    }
+  },
+  "decision": {
+    "c1_refuses_less_on_2_of_3": false,
+    "c2_no_more_confident_misses": false,
+    "c3_control_refusal_not_higher": false,
+    "decision": "keep today's (linear) rule"
+  },
+  "predictions": {
+    "P1": false,
+    "P2": false,
+    "P3": true,
+    "P4": true
+  }
+}

@@ -1,0 +1,37 @@
+- [find] read_doc (1 s): Read the checkout redesign experiment plan to find the flag key and launch date.
+  => # Checkout redesign: experiment plan
+
+We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redesign`), starting 04 May 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- [find] read_flag (0 s): Read the flag's actual targeting rules to confirm what changed and when it reached people.
+  => GrowthBook feature 'checkout_redesign', default value false.
+Rule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] read_doc (0 s): Find the definition of the conversion metric used by the company.
+  => # Dashboard: Growth KPIs
+
+Owner: Growth team
+
+Metrics:
+- conversion: Share of customers who place at least one order in the 28 days after a given date (for an experiment: its start date).
+- orders per customer: Number of orders a customer places in the 28 days after a given date.
+
+Tiles:
+- Smart sea
+- [find] search_logs (16 s): Check for incidents around the 04 May 2026 checkout redesign launch.
+  => No log lines matching 'error' between 2026-04-28 and 2026-05-12.
+- [find] read_doc (21 s): Confirm the actual launch date of the checkout redesign in the release notes.
+  => # Release notes
+
+- 04 May: Checkout redesign experiment started.
+- 06 Apr: Smart search launched (android, IN and BR).
+- 18 May: Win-back email sent.
+
+- [find] found_launch (22 s): Flag rules and release notes confirm the checkout_redesign experiment started 04 May 2026.
+  => Recorded: 'checkout_redesign', launched 2026-05-04, from flag:checkout_redesign.
+- [rollout] propose_rollout (22 s): The flag's rule assigns users to variations at random, so chance decided who got the change.
+  => Recorded rollout: randomized; decided by: random hash of user id (50/50 split).
+- [table] propose_table (45 s): Build the analysis table: randomized checkout_redesign experiment, conversion = any order in 28 days after launch, with matching pre-windows and the overlapping win-back email as a confounder.
+  => Error: baseline: the baseline window is 29 days but the outcome window is 28; they must be the same length.
+- [table] propose_table (50 s): Fix baseline window to 28 days to match outcome window length.
+  => Stored 'checkout_redesign_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); platform (text, 3 distinct, 0 empty; labels: android, ios, web)

@@ -1,0 +1,25 @@
+- search_docs (4 s): Search for documentation regarding visual search rollout details and launch date.
+  => Matching documents:
+- ENG-1134: Visual search (Epic · Done · Search team · created 2026-01-12)
+- prd-visual-search-draft-v1: PRD (DRAFT v1, superseded): Visual search (Status: draft, 2026-01-02. We'll run visual search as a 50/50 A/B test across all markets.)
+- ticket-131: Visual search: expand to A
+- read_doc (4 s): Read the rollout document ticket-118 to get exact details on how visual search was launched.
+  => # Visual search: rollout
+
+Visual search goes live on 23 March 2026 for android customers in KE and VN only (flag `visual_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in
+- read_flag (5 s): Read the feature flag to get the exact rollout rule and variation names for visual_search.
+  => GrowthBook feature 'visual_search', default value false.
+Rule 1: users matching {"os": "android", "region": {"$in": ["KE", "VN", "AR"]}} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: os, region.
+- overlap (5 s): Read the relevant documentation, flag, and tables. Now checking for overlapping launches to ensure accurate analysis.
+  => Error: Give the exposure table and its unit, feature and date column names.
+- overlap (5 s): Fix the arguments for the overlap tool to use the assignments table and its correct columns
+  => Overlapping launches for 'visual_search':
+- 'flash_sale_ke' started 0 days apart and reached 30% of the units exposed to 'visual_search'
+An overlapping launch can be mistaken for this one's effect. If its exposure isn't caused by this launch, add an indicator for it as a covariate.
+- analyze (5 s): Run the causal pipeline for the visual search staggered rollout in KE and VN (and later AR), controlling for the overlapping flash_sale_ke launch.
+  => Error: No stored table 'analysis_visual_search'. Stored: none.
+- run_query (6 s): Run the SQL query to build the analysis table with the required outcome, baseline, pre-baseline windows, and overlapping launch covariate for visual search.
+  => Stored 'analysis_visual_search': 22,000 rows. Columns: user_id (number, 22,000 distinct, 0 empty); got_treatment (number, 2 distinct, 0 empty); flash_sale_ke (number, 2 distinct, 0 empty); region (text, 5 distinct, 0 empty; labels: AR, AU, KE, PL, VN); orders_post (number, 15 distinct, 0 empty); ord
+- analyze (8 s): Run the Ceteris causal pipeline via the analyze tool using the assembled dataset, evidence quote, staggered rollout type, and overlapping launch covariate.
+  => Refused: checks failed: group_placebo (pretending each of 5 untreated groups launched gives estimates whose middle 90% runs from -0.03991 to 0.6209; the real estimate 0.217 is inside that band). Checks: overlap=pass, balance=pass, pre_trend=pass, sensitivity=pass, group_placebo=fail, parallel_after=

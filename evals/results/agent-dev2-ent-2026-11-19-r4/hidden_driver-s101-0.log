@@ -1,0 +1,30 @@
+- [find] search_docs (2 s): Search for documents about the win-back email campaign
+  => Matching documents:
+- slack-crm-1: crm message, 2026-05-16 (CRM manager: List for winback_may is the top of the churn-risk score from the DS notebook.)
+- dashboard-crm-campaigns: Dashboard: CRM campaigns (Owner: CRM team)
+- ENG-1138: Send win-back email (Task · Done · CRM team · created 2026-05-14)
+
+- [find] read_doc (9 s): Read ticket-140 to get the exact launch date of the win-back email campaign.
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [find] found_launch (2 s): Ticket-140 states that the win-back email campaign winback_may was sent on 18 May 2026.
+  => Recorded: 'winback_may', launched 2026-05-18, from ticket-140.
+- [rollout] read_doc (10 s): Read Slack message about how the winback_may list was selected.
+  => # #crm message, 2026-05-16
+
+CRM manager: List for winback_may is the top of the churn-risk score from the DS notebook. We don't have the scores in the warehouse yet.
+
+- [rollout] propose_rollout (1 s): Propose targeted rollout based on the churn-risk score rule described in ticket-140.
+  => Recorded rollout: targeted; decided by: churn-risk score.
+- [table] describe_table (9 s): Understand email_events columns and values
+  => email_events columns:
+- user_id: Customer id
+- campaign: Campaign name (labels: winback_may)
+- event: sent, opened or clicked (labels: sent, opened, clicked)
+- event_date: Date of the event (ISO) (labels: 2026-05-18, 2026-05-19)
+- [table] propose_table (2 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); platform (text, 3 distinct, 0 empty; labels: android, ios, web); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); plan (text, 2 distinct, 0 empty; labels: free, pro); country (text, 5
+- [explain] finish (10 s): The pipeline correctly refused to evaluate the win-back campaign because its assignment rule relied on a churn-risk score that is absent from the database, preventing any reliable causal adjustment.
+  => (finished)

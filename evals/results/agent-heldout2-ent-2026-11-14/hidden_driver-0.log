@@ -1,0 +1,15 @@
+- search_docs (4 s): Search for documents related to the lapsed-customer SMS campaign to understand its launch date, details, and rollout type.
+  => Matching documents:
+- release-notes: Release notes (- 27 Apr: Express checkout experiment started.)
+- ENG-1138: Send lapsed-customer sms (Task · Done · CRM team · created 2026-06-04)
+- ticket-140: Lapsed-customer SMS (Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data scien
+- read_doc (5 s): Read ticket-140 to understand how the lapsed-customer SMS campaign was targeted and launched.
+  => # Lapsed-customer SMS
+
+Campaign `lapsed_sms_jun` was sent on 08 June 2026 to the customers our data science team's propensity model ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the 
+- run_query (5 s): Read ticket-140 which describes how the lapsed-customer SMS campaign was targeted using a propensity score from a data science notebook that is not stored in the warehouse. Since the rollout was targeted based on a factor that is not a column in the database, the pipeline cannot adjust for it and must refuse.
+  => Stored 'dummy': 1 rows. Columns: x (number, 1 distinct, 0 empty)
+- run_query (34 s): The lapsed-customer SMS campaign was targeted using a propensity score from a data science notebook that is not stored in the warehouse. Since the targeting driver is not available as a column, the pipeline cannot adjust for it. I will proceed to build the analysis table and call analyze to generate the formal refusal as required.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.
+- run_query (36 s): Fix the analysis query by aggregating the notifications table correctly in a subquery to avoid row multiplication and time out.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.

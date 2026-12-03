@@ -1,0 +1,24 @@
+- [find] search_docs (1 s): Find documents describing the checkout redesign launch
+  => Matching documents:
+- ENG-1130: Checkout redesign (Epic · Done · Payments team · created 2026-03-05)
+- ticket-101: Checkout redesign: experiment plan (We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redes)
+- ENG-1131: Build new checkout redesign UI (Story · Done 
+- [find] read_doc (1 s): Identify the feature flag key and launch date for checkout redesign
+  => # Checkout redesign: experiment plan
+
+We will test the checkout redesign as a 50/50 experiment in the flag tool (`checkout_redesign`), starting 04 May 2026. Assignment is random per customer. Success metric: share of customers who place at least one order in the 4 weeks after launch.
+
+- [find] read_flag (1 s): Confirm flag key and rollout details
+  => GrowthBook feature 'checkout_redesign', default value false.
+Rule 1: experiment 'checkout_redesign-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] found_launch (1 s): Identify the exact feature and launch date for the checkout redesign experiment
+  => Recorded: 'checkout_redesign', launched 2026-05-04, from ticket-101.
+- [rollout] propose_rollout (14 s): Determine how the checkout redesign was assigned to users
+  => Recorded rollout: randomized.
+- [table] propose_table (36 s): Define analysis table for checkout redesign conversion impact
+  => Error: exposure: treated_values or control_values need value_column.
+- [table] propose_table (34 s): Define analysis table for checkout redesign conversion impact
+  => Stored 'checkout_redesign_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); platform (text, 3 distinct, 0 empty; labels: android, ios, web); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); acquisition_ch
+- [explain] finish (2 s): Provide concise product manager summary of analysis findings
+  => (finished)

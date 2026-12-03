@@ -1,0 +1,19 @@
+- search_docs (57 s): Search for documentation regarding the win-back email to find the launch date, rollout details, and exact quote.
+  => Matching documents:
+- release-notes: Release notes
+- ticket-140: Win-back email
+- read_doc (118 s): Read the win-back email document to understand the launch date, targeting, and details of the campaign.
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- analyze (8 s): I will now analyze the targeted win-back email campaign rollout using the table and drivers mentioned in the documentation.
+  => Error: No stored table 'winback_analysis'. Stored: none.
+- run_query (46 s): Run a query to build the analysis table for the win-back email campaign.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.
+- run_query (39 s): Fix the query to aggregate email events in a subquery before joining to avoid row multiplication and time out.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.
+- run_query (5 s): Fix the query by avoiding correlated subqueries with counting over orders per user, instead aggregating orders first.
+  => Stored 'winback_analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); received_email (number, 2 distinct, 0 empty); orders_after (number, 10 distinct, 0 empty)
+- analyze (11 s): Run the Ceteris causal pipeline with the prepared winback_analysis table, incorporating the targeted rollout based on the churn-risk score described in ticket-140.
+  => Refused: the rollout was driven by 'churn-risk score', which is not in the data, so no adjustment can remove that bias. Checks: none ran.

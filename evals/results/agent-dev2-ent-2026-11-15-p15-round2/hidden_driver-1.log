@@ -1,0 +1,18 @@
+- [find] search_docs (3 s): Search for documents related to the win-back email campaign to find the exact launch date and details.
+  => Matching documents:
+- release-notes: Release notes (- 04 May: Checkout redesign experiment started.)
+- ENG-1138: Send win-back email (Task · Done · CRM team · created 2026-05-14)
+- ticket-140: Win-back email (Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's ch)
+- [find] read_doc (3 s): Read ticket-140 to get the exact launch details of the win-back email campaign.
+  => # Win-back email
+
+Campaign `winback_may` was sent on 18 May 2026 to the customers our data science team's churn-risk score ranked as most likely to stop ordering. The score lives in the data science team's notebook and isn't in the warehouse. Success metric: orders in the 2 weeks after the send.
+
+- [find] found_launch (3 s): Found the launch date and details for the win-back email campaign winback_may in ticket-140.
+  => Recorded: 'winback_may', launched 2026-05-18, from ticket-140.
+- [rollout] propose_rollout (3 s): The win-back email was sent to customers ranked by a churn-risk score by the data science team, making this a targeted rollout.
+  => Recorded rollout: targeted; decided by: churn-risk score.
+- [table] propose_table (14 s): Propose the analysis table for the win-back email campaign using email_events and orders tables.
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); platform (text, 3 distinct, 0 empty; labels: android, ios, web); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 dis
+- [explain] finish (4 s): Explain the analysis result and the pipeline refusal due to unobserved confounding from the churn-risk score.
+  => (finished)

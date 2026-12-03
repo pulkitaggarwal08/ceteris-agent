@@ -1,0 +1,28 @@
+- read_doc (11 s): Search for documentation regarding the smart search release to understand the rollout details, launch date, and exact mechanism.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- read_flag (5 s): Read the feature flag details to understand the targeting and rollout mechanism for smart_search.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- list_tables (12 s): List tables to check schema and find launch overlapping or unit matching details.
+  => Tables:
+users (20,000 rows): user_id, country, platform, plan, acquisition_channel, signup_date
+orders (171,437 rows): order_id, user_id, order_date, amount
+flag_exposures (25,030 rows): user_id, feature_key, variation, first_seen
+email_events (8,110 rows): user_id, campaign, event, event_date
+- overlap (15 s): Check for other launches that reached the same units around the same time using the overlap tool.
+  => Error: Give the exposure table and its unit, feature and date column names.
+- overlap (12 s): Fix overlap tool arguments by specifying the exposure table and its correct columns
+  => Overlapping launches for 'smart_search':
+- 'free_shipping_in' started 0 days apart and reached 32% of the units exposed to 'smart_search'
+An overlapping launch can be mistaken for this one's effect. If its exposure isn't caused by this launch, add an indicator for it as a covariate.
+- overlap (12 s): Check overlap for free_shipping_in to see if it should be added as a covariate
+  => Overlapping launches for 'free_shipping_in':
+- 'smart_search' started 0 days apart and reached 48% of the units exposed to 'free_shipping_in'
+An overlapping launch can be mistaken for this one's effect. If its exposure isn't caused by this launch, add an indicator for it as a covariate.
+- run_query (89 s): Run query to build the analysis table for smart search staggered rollout including the treatment indicator, the post-launch outcome (orders per customer in the 4 weeks after 2026-04-06), baseline and pre_baseline orders, drivers (country and platform), and the overlapping launch covariate (free_shipping_in).
+  => Stored 'analysis_data': 19,095 rows. Columns: user_id (number, 19,095 distinct, 0 empty); smart_search_treat (number, 2 distinct, 0 empty); outcome (number, 13 distinct, 0 empty); baseline (number, 16 distinct, 0 empty); pre_baseline (number, 16 distinct, 0 empty); free_shipping_cov (number, 2 disti
+- analyze (22 s): Run the fixed causal pipeline with the prepared analysis dataset, staggered rollout type, drivers, and overlapping launch covariate.
+  => Answer (medium confidence): 0.1842 (ATT), 95% range 0.1183 to 0.2502; n = 2,855 got it, 16,240 didn't. Method: adjusted_difference_in_differences. Checks: overlap=pass, balance=pass, pre_trend=pass, sensitivity=pass, parallel_after=unavailable.

@@ -1,0 +1,32 @@
+- [find] search_docs (1 s): Find documents related to the saved carts feature launch and experiment.
+  => Matching documents:
+- ticket-150: Saved carts: experiment plan (We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), rando)
+- dashboard-growth-kpis: Dashboard: Growth KPIs (Owner: Growth team)
+- [find] search_docs (1 s): Find rollout or launch documents for saved_carts
+  => Matching documents:
+- ticket-150: Saved carts: experiment plan (We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), rando)
+- [find] read_doc (1 s): Read the saved carts experiment plan to find the launch date and details.
+  => # Saved carts: experiment plan
+
+We will test the saved carts as a 50/50 experiment in the flag tool (`saved_carts`), random per customer, starting 25 May 2026. Primary metric: conversion.
+
+- [find] read_flag (1 s): Check targeting rules and exact launch details for saved_carts flag
+  => GrowthBook feature 'saved_carts', default value false.
+Rule 1: experiment 'saved_carts-test' splits all users at random between 2 variations (weights [0.5, 0.5]), hashed on 'id'.
+Read from the flag's rules (no LLM): randomized.
+- [find] found_launch (1 s): Ticket-150 and GrowthBook flag rules state that the saved_carts experiment starts on 25 May 2026.
+  => Recorded: 'saved_carts', launched 2026-05-25, from ticket-150.
+- [rollout] propose_rollout (1 s): Propose randomized rollout based on ticket-150 and flag rules
+  => Recorded rollout: randomized; decided by: random per customer.
+- [table] describe_table (1 s): Check columns in orders table for conversion/order date definitions.
+  => orders columns:
+- order_id: Order id
+- user_id: Customer id
+- order_date: Date of the order (ISO)
+- amount: Order value in USD
+- [table] propose_table (2 s): 
+  => Error: exposure: treated_values or control_values need value_column.
+- [table] propose_table (2 s): 
+  => Stored 'analysis': 20,000 rows. Columns: user_id (number, 20,000 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); platform (text, 3 distinct, 0 empty; labels: android, ios, web); country (text, 5
+- [explain] finish (1 s): Finished explaining the causal analysis results for saved carts conversion.
+  => (finished)

@@ -1,0 +1,27 @@
+- [find] search_docs (4 s): Search for documentation regarding the smart search launch to find its date and details.
+  => Matching documents:
+- ENG-1134: Smart search (Epic · Done · Search team · created 2026-01-26)
+- prd-smart-search-draft-v1: PRD (DRAFT v1, superseded): Smart search (Status: draft, 2026-01-16. We'll run smart search as a 50/50 A/B test across all markets.)
+- ticket-131: Smart search: expand to ID (Fo
+- [find] read_doc (3 s): Read ticket-118 to get exact launch date and flag key details for smart search.
+  => # Smart search: rollout
+
+Smart search goes live on 06 April 2026 for android customers in IN and BR only (flag `smart_search`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in th
+- [find] found_launch (4 s): We found the exact launch date, target audience, and feature flag key from ticket-118 and verified the rollout details. Now we record it using found_launch.
+  => Recorded: 'smart_search', launched 2026-04-06, from ticket-118.
+- [rollout] read_flag (4 s): Read the flag configuration for smart_search to see its targeting rules.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- [rollout] propose_rollout (4 s): Record the rollout type and targeting rules for smart search based on the feature flag and launch documents.
+  => Error: evidence_quote must be copied word for word from evidence_source.
+- [rollout] read_flag (4 s): Read the exact quote from the feature flag rules to satisfy the exact matching requirement for propose_rollout.
+  => GrowthBook feature 'smart_search', default value false.
+Rule 1: users matching {"country": {"$in": ["IN", "BR", "ID"]}, "platform": "android"} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: platform, country.
+- [rollout] propose_rollout (4 s): Propose the rollout type as targeted using the exact wording from the feature flag rules
+  => Recorded rollout: staggered (from the flag's rule; you said 'targeted'); the group was defined by country, platform (not adjusted for).
+- [table] propose_table (5 s): Proposing the analysis table for the smart search launch
+  => Stored 'analysis': 17,032 rows. Columns: user_id (number, 17,032 distinct, 0 empty); plan (text, 2 distinct, 0 empty; labels: free, pro); acquisition_channel (text, 3 distinct, 0 empty; labels: ads, organic, referral); country (text, 5 distinct, 0 empty; labels: BR, DE, ID, IN, US); treated (number,
+- [explain] finish (4 s): The analysis pipeline has finished and reported a refusal due to the group_placebo check failing. I will now call finish to provide the final summary.
+  => (finished)

@@ -1,0 +1,27 @@
+- search_docs (5 s): Search for documentation regarding the loyalty points rollout to find details on launch date and rollout type.
+  => Matching documents:
+- ticket-118: Loyalty points: rollout
+- release-notes: Release notes
+- read_doc (4 s): Read the rollout document for loyalty points to understand the launch date, rollout type, and evidence quote.
+  => # Loyalty points: rollout
+
+Loyalty points goes live on 16 March 2026 for ios customers in MX and FR only (flag `loyalty_points`). Other platforms and countries keep the current version for now. We picked these markets because the team that built it sits there. Success metric: orders per customer in 
+- read_flag (5 s): Read the flag associated with loyalty points rollout to check targeting rules and launch details.
+  => GrowthBook feature 'loyalty_points', default value false.
+Rule 1: users matching {"device": "ios", "market": {"$in": ["MX", "FR"]}} get the value true.
+Read from the flag's rules (no LLM): targeted. Targeted on: device, market.
+- overlap (5 s): Search for other overlapping launches that reached the same units around the same time.
+  => Overlapping launches for 'loyalty_points':
+- 'spring_sale_mx' started 0 days apart and reached 28% of the units exposed to 'loyalty_points'
+An overlapping launch can be mistaken for this one's effect. If its exposure isn't caused by this launch, add an indicator for it as a covariate.
+- read_doc (5 s): Check if spring_sale_mx is a confounding launch by reading its document before building the analysis query.
+  => # Marketing: Spring sale
+
+Marketing is running spring sale for every customer in MX, starting 16 March 2026 (flag `spring_sale_mx`). Expected to lift order volume noticeably for the month.
+
+- run_query (34 s): Run the query to build the analysis table for the staggered rollout of loyalty points with covariates for device, market, and spring sale.
+  => Error: The query was stopped after 30 s. Aggregate each event table in its own subquery before joining, so rows don't multiply.
+- run_query (5 s): Fix the SQL query by properly aggregating purchases in subqueries to avoid row multiplication before joining.
+  => Stored 'loyalty_analysis': 24,000 rows. Columns: user_id (number, 24,000 distinct, 0 empty); treatment (number, 2 distinct, 0 empty); outcome (number, 18 distinct, 0 empty); baseline (number, 18 distinct, 0 empty); pre_baseline (number, 21 distinct, 0 empty); spring_sale_mx (number, 2 distinct, 0 em
+- analyze (10 s): Run the causal pipeline for the loyalty points staggered rollout, incorporating the spring sale covariate and pre-baseline windows.
+  => Answer (medium confidence): 0.3849 (ATT), 95% range 0.2967 to 0.473; n = 2,736 got it, 21,264 didn't. Method: adjusted_difference_in_differences. Checks: overlap=pass, balance=pass, pre_trend=pass, sensitivity=pass, parallel_after=unavailable.

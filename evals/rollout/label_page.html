@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>T11 labelling</title>
+<style>
+:root{--bg:#f7f7f4;--fg:#1d1f1e;--muted:#5d625f;--line:#d9dbd6;--card:#fff;--acc:#0f6b5c;--accs:#e3f1ed;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#141615;--fg:#e8eae7;--muted:#a3a8a4;--line:#2e3230;--card:#1c1f1d;--acc:#3fb39c;--accs:#183a33;--warn:#e0b25c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:1.15rem;margin:0}.muted{color:var(--muted)}.small{font-size:.85rem}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:10px 0 18px}.bar>i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+blockquote{margin:0 0 6px;font-size:1.05rem;white-space:pre-wrap}
+fieldset{border:0;padding:0;margin:18px 0 0}legend{font-weight:650;margin-bottom:8px}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.types label,.conf label{display:block;border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;background:var(--card)}
+.types label:has(input:checked),.conf label:has(input:checked){border-color:var(--acc);background:var(--accs)}
+.types input,.conf input{accent-color:var(--acc)}.types small{display:block;color:var(--muted);font-size:.8rem}
+.conf{display:flex;gap:8px}
+input[type=text],textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+input:disabled{opacity:.45}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+button{font:inherit;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:default}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}.dots button{padding:2px 7px;font-size:.75rem;border-radius:6px}
+.dots .done{background:var(--accs);border-color:var(--acc)}.dots .here{outline:2px solid var(--acc)}
+.status{min-height:1.4em}.warn{color:var(--warn)}a{color:var(--acc)}kbd{font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+</style></head><body><main>
+<header><h1>Rollout labels (T11)</h1><span class="muted small" id="count"></span></header>
+<div class="bar"><i id="prog" style="width:0"></i></div>
+<div class="card">
+  <div class="muted small" id="meta"></div>
+  <blockquote id="text"></blockquote>
+  <div class="small"><a id="src" target="_blank" rel="noopener noreferrer">Source page</a> · CC BY-SA 4.0, MediaWiki.org contributors</div>
+  <fieldset><legend>1. How did people end up with the change?</legend><div class="types" id="types"></div></fieldset>
+  <fieldset><legend>2. What decided who got it? <span class="muted small">(opt_in and targeted only; separate with ;)</span></legend>
+    <input type="text" id="drivers" placeholder="e.g. self_selection   or   wiki; logged_in"></fieldset>
+  <fieldset><legend>3. How sure are you?</legend><div class="conf" id="conf"></div></fieldset>
+  <fieldset><legend>Notes <span class="muted small">(optional: mixed design, missing context…)</span></legend>
+    <textarea id="notes" rows="2"></textarea></fieldset>
+  <div class="actions">
+    <button id="back">← Back</button>
+    <span class="status small" id="status" role="status"></span>
+    <button class="primary" id="next">Save and next →</button>
+  </div>
+  <p class="muted small">Keys: <kbd>1</kbd>–<kbd>5</kbd> type · <kbd>s</kbd>/<kbd>u</kbd> sure/unsure (outside text boxes) · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> save and next</p>
+</div>
+<div class="dots" id="dots" aria-label="Jump to item"></div>
+<p class="muted small">Label from the text alone, as an analyst would (LABELLING.md). This page never suggests an answer. Each save writes <code>evals/rollout/labels.csv</code>.</p>
+</main><script>
+"use strict";
+const TYPES=[["randomized","Randomized","chance decided (A/B, random %)"],["opt_in","Opt in","people chose to turn it on"],["targeted","Targeted","the team chose by a rule"],["staggered","Staggered","different groups on different dates"],["unknown","Unknown","the text doesn't say"]];
+let rows=[],src={},i=0;const $=s=>document.getElementById(s);
+function el(t,p={},...k){const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a.startsWith("on"))e.addEventListener(a.slice(2),v);else e.setAttribute(a,v)}k.flat().forEach(x=>e.append(x instanceof Node?x:document.createTextNode(x)));return e}
+$("types").append(...TYPES.map(([v,t,d],n)=>el("label",{},el("input",{type:"radio",name:"type",value:v,onchange:sync})," ",el("b",{},`${n+1} ${t}`),el("small",{},d))));
+$("conf").append(...["sure","unsure"].map(v=>el("label",{},el("input",{type:"radio",name:"conf",value:v})," "+v)));
+function val(n){const x=document.querySelector(`input[name=${n}]:checked`);return x?x.value:""}
+function set(n,v){document.querySelectorAll(`input[name=${n}]`).forEach(x=>x.checked=x.value===v)}
+function sync(){const t=val("type");$("drivers").disabled=!(t==="opt_in"||t==="targeted")}
+function done(r){return r.assignment_type&&r.confidence}
+function show(){const r=rows[i];$("meta").textContent=`${r.id} · item ${i+1} of ${rows.length}`;$("text").textContent=r.text;
+ const s=src[r.id]||{};$("src").href=s.url?`${s.url}?oldid=${s.revision}`:"#";
+ set("type",r.assignment_type);set("conf",r.confidence);$("drivers").value=r.drivers;$("notes").value=r.notes;sync();
+ const n=rows.filter(done).length;$("count").textContent=`${n} of ${rows.length} labelled`;$("prog").style.width=`${100*n/rows.length}%`;
+ $("back").disabled=i===0;$("next").textContent=i===rows.length-1?"Save":"Save and next →";
+ $("dots").replaceChildren(...rows.map((x,k)=>el("button",{class:(done(x)?"done ":"")+(k===i?"here":""),"aria-label":`Item ${x.id}`,onclick:()=>{i=k;$("status").textContent="";show()}},x.id)));window.scrollTo(0,0)}
+async function saveNext(){const t=val("type"),c=val("conf");
+ if(!t||!c){$("status").innerHTML='<span class="warn">Choose a type and sure/unsure first.</span>';return}
+ const body={id:rows[i].id,assignment_type:t,confidence:c,drivers:$("drivers").value,notes:$("notes").value};
+ let r;try{r=await fetch("/save",{method:"POST",headers:{"Content-Type":"application/json","X-Label":"1"},body:JSON.stringify(body)})}
+ catch(e){$("status").innerHTML='<span class="warn">Not saved: the labelling server is not running. Restart it (uv run python -m evals.rollout.label_server), then press Save again.</span>';return}
+ if(!r.ok){$("status").innerHTML='<span class="warn">Not saved: '+(await r.text())+'</span>';return}
+ rows[i]=await r.json();$("status").textContent=`Saved ${rows[i].id}.`;
+ if(i<rows.length-1)i++;else{const left=rows.filter(x=>!done(x)).map(x=>x.id);$("status").textContent=left.length?`Saved. Still to label: ${left.join(", ")}`:"All 30 labelled. Tell Claude to score them."}show()}
+$("next").onclick=saveNext;$("back").onclick=()=>{if(i>0){i--;show()}};
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveNext();return}
+ if(["INPUT","TEXTAREA"].includes(e.target.tagName)&&e.target.type!=="radio")return;
+ const k="12345".indexOf(e.key);if(k>=0){set("type",TYPES[k][0]);sync()}if(e.key==="s")set("conf","sure");if(e.key==="u")set("conf","unsure")});
+fetch("/data").then(r=>r.json()).then(d=>{rows=d.rows;src=d.sources;i=Math.max(0,rows.findIndex(r=>!done(r)));if(i<0)i=0;show()});
+</script></body></html>
