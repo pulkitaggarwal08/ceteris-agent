@@ -33,7 +33,7 @@ MARK = (
     '<rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="var(--on-mark)"/>'
     '<rect x="7" y="17.8" width="18.5" height="4.2" rx="2.1" fill="var(--on-mark)"/></svg>'
 )
-WORDMARK = MARK + '<span>Ceteris</span>'
+WORDMARK = MARK + "<span>Ceteris</span>"
 FAVICON = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#000d10"/>'
     '<rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="#ffffff"/>'
@@ -102,7 +102,9 @@ def ruler() -> str:
     for i in range(0, 51):
         x = i * 24
         major = i % 5 == 0
-        ticks.append(f'<line class="{"maj" if major else "min"}" x1="{x}" y1="{30 if major else 42}" x2="{x}" y2="{82 if major else 70}"/>')
+        ticks.append(
+            f'<line class="{"maj" if major else "min"}" x1="{x}" y1="{30 if major else 42}" x2="{x}" y2="{82 if major else 70}"/>'
+        )
     labels = "".join(
         f'<span class="tl{" z" if v == 0 else ""}" data-x="{(v + 4) * 10}">{"+" if v > 0 else ""}{v}</span>'
         for v in range(-4, 7)
@@ -310,7 +312,11 @@ FAQS = [
         "Which AI does it use?",
         "<p>Google's Gemini (gemini-3.5-flash-lite), picked because it did best in our tests. The AI only reads; it never does the maths.</p>",
     ),
-    ("csv", "My data isn't in CSV.", "<p>Save it as CSV from your spreadsheet or warehouse. Excel and other formats aren't read yet.</p>"),
+    (
+        "csv",
+        "My data isn't in CSV.",
+        "<p>Save it as CSV from your spreadsheet or warehouse. Excel and other formats aren't read yet.</p>",
+    ),
     (
         "slow",
         "Why does a question take a minute?",
@@ -383,12 +389,36 @@ def faq_body() -> str:
 
 
 PAGES = {
-    "index.html": ("Ceteris: did your launch work?", "Ceteris tells you how much a product launch changed your numbers, or that your data can't tell, and what to do next time.", INDEX),
-    "how-to-use.html": ("How Ceteris works", "What Ceteris needs, what it does, and how to read an answer.", HOWTO),
-    "download.html": ("Use your own data", "What it takes to try Ceteris on one of your own launches.", DOWNLOAD),
-    "faq.html": ("Ceteris: questions", "Short answers about data, trust, refusals, keys and limits.", faq_body()),
-    "privacy.html": ("Ceteris web version: privacy", "What the web version keeps, for how long, and what the AI sees.", PRIVACY),
-    "replay.html": ("Ceteris examples", "Three recorded examples on a made-up shop, step by step.", REPLAY_PAGE),
+    "index.html": (
+        "Ceteris: did your launch work?",
+        "Ceteris tells you how much a product launch changed your numbers, or that your data can't tell, and what to do next time.",
+        INDEX,
+    ),
+    "how-to-use.html": (
+        "How Ceteris works",
+        "What Ceteris needs, what it does, and how to read an answer.",
+        HOWTO,
+    ),
+    "download.html": (
+        "Use your own data",
+        "What it takes to try Ceteris on one of your own launches.",
+        DOWNLOAD,
+    ),
+    "faq.html": (
+        "Ceteris: questions",
+        "Short answers about data, trust, refusals, keys and limits.",
+        faq_body(),
+    ),
+    "privacy.html": (
+        "Ceteris web version: privacy",
+        "What the web version keeps, for how long, and what the AI sees.",
+        PRIVACY,
+    ),
+    "replay.html": (
+        "Ceteris examples",
+        "Three recorded examples on a made-up shop, step by step.",
+        REPLAY_PAGE,
+    ),
 }
 
 
@@ -398,8 +428,12 @@ def main(out: Path = OUT, app_url: str = "app") -> None:
     live = app_url != REPLAY
     fill = {
         "{TRY}": "Try it on the web" if live else "Watch an example",
-        "{WEB_FILES}": "Ask questions about Marigold Pantry, a made-up grocery shop. You can't add your own files here." if live else "Not open yet. For now, watch the recorded examples.",
-        "{NOT_LIVE}": "" if live else '<p class="callout">The web version isn\'t open yet. This page says what it will keep.</p>',
+        "{WEB_FILES}": "Ask questions about Marigold Pantry, a made-up grocery shop. You can't add your own files here."
+        if live
+        else "Not open yet. For now, watch the recorded examples.",
+        "{NOT_LIVE}": ""
+        if live
+        else '<p class="callout">The web version isn\'t open yet. This page says what it will keep.</p>',
         "{RULER}": ruler(),
         "{WORDMARK}": WORDMARK,
     }

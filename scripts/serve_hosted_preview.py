@@ -49,10 +49,18 @@ def main() -> None:
 
     async def app(scope, receive, send):
         path = scope.get("path", "")
-        if scope["type"] == "http" and path == "/dev-budget":  # what the AI has cost so far (this process)
+        if (
+            scope["type"] == "http" and path == "/dev-budget"
+        ):  # what the AI has cost so far (this process)
             b = site.budget
             body = f'{{"calls_today": {b.calls_today}, "usd_today": {b.usd_today:.4f}}}'.encode()
-            await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
+            await send(
+                {
+                    "type": "http.response.start",
+                    "status": 200,
+                    "headers": [(b"content-type", b"application/json")],
+                }
+            )
             await send({"type": "http.response.body", "body": body})
             return
         if scope["type"] == "http" and files and path.startswith("/dev-samples/"):
@@ -63,12 +71,20 @@ def main() -> None:
                 body = files[name]
             else:
                 body = b""
-            await send({"type": "http.response.start", "status": 200 if body else 404, "headers": [(b"content-type", b"text/plain; charset=utf-8")]})
+            await send(
+                {
+                    "type": "http.response.start",
+                    "status": 200 if body else 404,
+                    "headers": [(b"content-type", b"text/plain; charset=utf-8")],
+                }
+            )
             await send({"type": "http.response.body", "body": body})
             return
         await site(scope, receive, send)
 
-    print(f"Preview: http://localhost:{args.port}  ({'scripted AI' if args.fake else 'configured AI'}); data in {root}")
+    print(
+        f"Preview: http://localhost:{args.port}  ({'scripted AI' if args.fake else 'configured AI'}); data in {root}"
+    )
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
 
 
