@@ -269,11 +269,12 @@ class TerminalCheckpoints:
         self._header(2, "How did people end up with the change?")
         if draft:
             s = draft.story
-            typer.echo(
-                _wrap(
-                    f"From your notes: {PLAIN_ROLLOUT.get(s.assignment_type, s.assignment_type)}."
-                )
+            read = (
+                "Your notes don't say how people were chosen."
+                if s.assignment_type == "unknown"
+                else f"From your notes: {PLAIN_ROLLOUT.get(s.assignment_type, s.assignment_type)}."
             )
+            typer.echo(_wrap(read))
             for e in s.evidence:
                 typer.echo(_wrap(f'"{e.quote}"  ({e.url_or_path})', 4))
             in_data = [d for d in s.selection_on if d in self.columns]
