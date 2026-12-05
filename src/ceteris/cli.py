@@ -256,7 +256,10 @@ class TerminalCheckpoints:
             typer.secho("  That's the change column; pick the result.", fg="red")
             y = self._pick("  Which column is the result you care about?", rest)
         est = draft.question.estimand if draft else "ATE"
-        return CausalQuestion(treatment=t, outcome=y, unit="row", estimand=est)
+        # The unit's name from an ID column ("user_id" -> "user"), so the report says "3,240 users".
+        ids = [c[:-3] for c in self.columns if c.lower().endswith("_id") and len(c) > 3]
+        unit = draft.question.unit if draft else (ids[0] if len(ids) == 1 else "row")
+        return CausalQuestion(treatment=t, outcome=y, unit=unit, estimand=est)
 
     # ---------- step 2 ----------
 

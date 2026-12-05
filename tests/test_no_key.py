@@ -50,6 +50,7 @@ def test_no_key_asks_plain_questions_and_answers(no_key):
     assert "percentage points" in out and "**" not in out
     report = (tmp / "report.md").read_text()
     assert "# Effect of new_onboarding on retained_d30" in report
+    assert "3,240 users who got it" in report  # the unit comes from the user_id column
     assert "Full report:" in out and "Traceback" not in out
 
 
