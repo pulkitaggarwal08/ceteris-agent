@@ -1,6 +1,14 @@
 # Changelog
 
 ## 0.1.0 (not yet released)
+**Before release (5 Dec 2026, ADR-056)**
+- No AI key needed: `ceteris ask` asks three plain questions instead of reading your notes, and sends nothing.
+  `ceteris doctor` treats the key as optional.
+- Plain-words terminal: "Step n of 3", progress lines while the AI works, and a short end screen; the full report
+  is always saved.
+- Fixed a long joblib traceback on Macs whose PATH leaves out `/usr/sbin`.
+- The plain-words paragraph can no longer write numbers in words (they slipped past the number check).
+
 **Public release preparation (2 Dec 2026, ADR-052 to ADR-055)**
 - Published as `ceteris-agent` on PyPI (the command stays `ceteris`); `uv tool install ceteris-agent`.
 - `ceteris agent` is experimental and hidden from `--help`.

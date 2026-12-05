@@ -288,7 +288,7 @@ def test_cli_interactive_checkpoints(tmp_path, monkeypatch):
         input="y\ny\ny\ny\n",
     )
     assert r.exit_code == 0, r.output
-    assert "Was every one of them measured BEFORE" in r.output
+    assert "Check: were all of these known before the change started" in r.output  # ADR-056 wording
     assert AUTO not in r.output
 
 
@@ -324,4 +324,4 @@ def test_cli_checkpoint_shows_what_a_mapped_driver_column_measures(tmp_path, mon
         input="y\ny\ny\ny\n",
     )
     assert r.exit_code == 0, r.output
-    assert "decided by the column 'recency': months since the last purchase" in r.output
+    assert "recency means: months since the last purchase" in r.output  # ADR-056 wording

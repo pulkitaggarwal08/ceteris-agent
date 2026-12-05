@@ -27,21 +27,21 @@
   <ul class="plain">
     <li>Python 3.11, 3.12 or 3.13</li>
     <li><a href="https://docs.astral.sh/uv/">uv</a>, a free installer for Python tools (or pipx)</li>
-    <li>A free Gemini key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>. It's only needed for reading your question and notes; the examples work without it.</li>
+    <li>Optional: a free Gemini key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>. Without one, Ceteris asks you three short questions instead of reading your notes.</li>
   </ul>
 
   <h2>2. Install</h2>
   <pre><code>uv tool install ceteris-agent</code></pre>
   <p>or <code>pipx install ceteris-agent</code>. The command it adds is <code>ceteris</code>.</p>
 
-  <h2>3. Add your key</h2>
-  <p>Put this line in a file called <code>.env</code> in the folder <code>~/.ceteris</code>:</p>
+  <h2>3. Optional: add a key</h2>
+  <p>Skip this to start. With a key, Ceteris reads your question and launch note and drafts the answers for you to confirm. Without one, you answer three short questions yourself and nothing leaves your laptop. To add one, put this line in a file called <code>.env</code> in the folder <code>~/.ceteris</code>:</p>
   <pre><code>GEMINI_API_KEY=your-key</code></pre>
-  <p>Then check everything is in place. It says where the key was found, never the key itself.</p>
+  <p>Why your own key? A key built into a public download could be copied and used up by anyone. Then check everything is in place. It says where a key was found, never the key itself.</p>
   <pre><code>ceteris doctor</code></pre>
 
   <h2>4. Ask about a launch</h2>
-  <p>One row per customer (or user, or store), a column saying who got the change, the outcome you care about, and the note that says how people got it:</p>
+  <p>You bring two things. <strong>A CSV file</strong> with one row per customer (or user, or store): a column saying who got the change, the outcome you care about, and traits known before the launch. <strong>A launch note</strong> (<code>launch-note.md</code>, any text file): paste in the ticket, Slack message or doc that says who got the change and why. Then:</p>
   <pre><code>ceteris ask "Did the new onboarding increase week-4 retention?" \
   --data users.csv --rollout launch-note.md</code></pre>
   <p>Ceteris shows what it read at each step (the question, which column is the change, how people got it, which columns to compare on) and lets you correct it before it computes anything. Then it answers with a range, or refuses and says what to measure next time.</p>

@@ -31,7 +31,12 @@ Click "Change assumptions", edit it, and re-run. That runs in code only, with no
 marked as edited.
 
 **Do I need an API key?**
-- **Only for Ask.** Plan mode ("Before you launch"), the step-by-step examples and Past reviews work without one.
+- **No.** In the terminal, `ceteris ask` works without one: it asks you three short questions instead of reading
+  your notes, and nothing leaves your computer. Plan mode, the examples and Past reviews never need one. Only Ask
+  in the browser (`ceteris serve`) does.
+- **What a key adds:** the AI reads your question and launch notes and drafts the answers; you confirm each one.
+- **Why your own key, not one built in:** a key inside a public download is readable by anyone, who could use up
+  its free allowance for everyone. A shared server would cost money and send your notes through it.
 - **To add one:** put `GEMINI_API_KEY=...` in `~/.ceteris/.env`, then run `ceteris doctor`.
 
 **Which AI model?**

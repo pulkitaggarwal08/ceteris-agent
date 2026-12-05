@@ -53,10 +53,12 @@ def test_keys_come_from_home_and_are_never_echoed(installed):
 
 def test_doctor_says_what_is_missing_and_never_prints_a_key(installed):
     r = CliRunner().invoke(cli_app, ["doctor", "--no-model"])
+    # ADR-056: no key is a working setup (the person answers the drafting questions), not a problem.
     assert (
-        r.exit_code == 1
-        and "PROBLEM GEMINI_API_KEY: not set" in r.output
-        and "Not ready" in r.output
+        r.exit_code == 0
+        and "GEMINI_API_KEY: not set (optional)" in r.output
+        and "Ready (without the AI" in r.output
+        and "PROBLEM" not in r.output
     )
     assert "default_config.toml" in r.output
     installed.mkdir(parents=True, exist_ok=True)

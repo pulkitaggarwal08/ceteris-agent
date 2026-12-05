@@ -64,10 +64,13 @@ def run_checks(model_call: bool = True) -> list[Check]:
         where = _key_source(key)
         if required:
             has_main_key = bool(where)
+        # ADR-056: no key is a working setup, not a problem. Ceteris asks instead of reading notes.
         out.append(Check(
-            f"{key}", bool(where) if required else (True if where else None),
-            f"set in {where}" if where else (f"not set: add {key}=... to {home() / '.env'}" if required
-                                            else "not set (optional: no fallback model)"),
+            f"{key}", True if where else None,
+            f"set in {where}" if where else (
+                f"not set (optional). Ceteris will ask you 3 short questions instead of reading your "
+                f"notes. To let it read them, add {key}=... to {home() / '.env'}" if required
+                else "not set (optional: no backup model)"),
         ))  # fmt: skip
 
     if not model_call:
@@ -77,7 +80,7 @@ def run_checks(model_call: bool = True) -> list[Check]:
             Check(
                 "Model call",
                 None,
-                "skipped: no key. The demo, Plan mode and the step-by-step examples still work.",
+                "skipped: no key. Everything still works; you answer the drafting questions yourself.",
             )
         )
     else:
@@ -120,4 +123,8 @@ def report(checks: list[Check]) -> tuple[str, bool]:
     lines = [f"{mark[c.ok]} {c.name}: {c.text}" for c in checks]
     ok = all(c.ok is not False for c in checks)
     lines.append("Ready." if ok else "Not ready: fix the PROBLEM lines above.")
+    if ok and any(
+        c.name.endswith("_API_KEY") and c.ok is None and "optional)." in c.text for c in checks
+    ):
+        lines[-1] = "Ready (without the AI: you'll answer 3 questions yourself)."
     return "\n".join(lines), ok

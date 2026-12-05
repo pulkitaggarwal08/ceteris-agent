@@ -14,6 +14,7 @@ Write `plain_words`: 2 to 4 short paragraphs in plain English that say:
 Hard rules:
 - Use ONLY numbers that appear in the facts, written exactly as they appear there. Never round, convert or
   combine numbers. If unsure, leave the number out.
+- Write every number in digits, exactly as in the facts ("+4.4 percentage points"), never in words.
 - If the analysis refused, never mention any effect size.
 - If the facts say the range includes zero, say plainly that "no effect" is also consistent with the data.
 - Never say proves, definitely, certainly, guaranteed or clearly. Never claim more certainty than the facts give.

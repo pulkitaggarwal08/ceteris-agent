@@ -18,6 +18,16 @@ from ceteris.schema import Verdict
 PROMPT = (Path(__file__).resolve().parents[1] / "prompts" / "report.md").read_text()
 _NUM = re.compile(r"(?<![\w.])[-+−]?\$?\d[\d,]*(?:\.\d+)?")
 _LIST_MARKER = re.compile(r"^\s*\d+[.)]\s", re.MULTILINE)
+# Numbers spelled out in words would slip past the digit check above (seen in the 5 Dec video
+# run: "plus four point four percentage points"). Any such word, or a small number word right
+# before a unit, sends the paragraph back to the template (ADR-056). Stricter only.
+_WORD_NUM = re.compile(
+    r"\b(?:three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|"
+    r"sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
+    r"hundred|thousand|million|billion|half|quarter|third)s?\b"
+    r"|\b(?:zero|one|two)[- ](?:percent|percentage|point|points|per cent)\b"
+    r"|\bpoint (?:zero|one|two|three|four|five|six|seven|eight|nine)\b"
+)
 CERTAINTY = ("proves", "proven", "definitely", "certainly", "guarantee", "clearly", "without doubt")
 
 
@@ -82,6 +92,9 @@ def fence(text: str, facts: str, verdict: Verdict, readout: dict) -> list[str]:
     if extra:
         problems.append(f"numbers not in the facts: {', '.join(extra[:5])}")
     low = text.lower()
+    spelled = sorted({m.group(0) for m in _WORD_NUM.finditer(low)})
+    if spelled:
+        problems.append(f"numbers written as words: {', '.join(spelled[:5])}")
     said = [w for w in CERTAINTY if re.search(rf"\b{w}", low)]
     if said:
         problems.append(f"certainty words: {', '.join(said)}")

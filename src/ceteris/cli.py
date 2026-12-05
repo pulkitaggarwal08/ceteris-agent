@@ -12,6 +12,7 @@ import typer
 
 from ceteris import __version__
 from ceteris.paths import config_path, runs_dir
+from ceteris.paths import home as home_dir
 
 app = typer.Typer(no_args_is_help=True, help="Ceteris: causal answers that refuse when unsure.")
 
@@ -19,6 +20,16 @@ app = typer.Typer(no_args_is_help=True, help="Ceteris: causal answers that refus
 @app.callback()
 def main() -> None:
     """Ceteris command group."""
+    import os
+    import shutil
+    import sys
+
+    # ADR-056: joblib (used by the flexible-model check) runs `sysctl` to count CPU cores on a Mac
+    # and prints a long traceback when it can't find it. It lives in /usr/sbin on every Mac, which
+    # some shells leave off PATH, so add it back.
+    if sys.platform == "darwin" and shutil.which("sysctl") is None:
+        os.environ["PATH"] = os.environ.get("PATH", "") + os.pathsep + "/usr/sbin"
+
     from ceteris import redact
 
     redact.configure(config_path())  # P5.2 (ADR-040)
@@ -109,99 +120,275 @@ def templates(
 
 # ---------- ask ----------
 
-ROLLOUT_TYPES = ["randomized", "opt_in", "targeted", "staggered", "unknown"]
-
 
 def _split(s: str) -> list[str]:
     return [x.strip() for x in s.split(",") if x.strip()]
 
 
-class TerminalCheckpoints:
-    """Shows each draft and lets the person accept or change it (ADR-001's human checkpoints)."""
+ROLLOUT_CHOICES = [
+    ("randomized", "A random split: an A/B test, or a coin flip decided who got it"),
+    ("opt_in", "People chose it themselves (they turned it on, or signed up for it)"),
+    ("targeted", "Someone picked who got it (a platform, a country, a plan, a customer group)"),
+    ("staggered", "It launched on a date for some groups; other groups never got it"),
+    ("unknown", "I don't know"),
+]
+PLAIN_ROLLOUT = dict(ROLLOUT_CHOICES)
+PLAIN_ESTIMAND = {
+    "ATE": "the average effect across everyone",
+    "ATT": "the effect on the people who got it",
+}
 
-    def __init__(self, columns: list[str], descriptions: dict[str, str] | None = None):
+
+def _wrap(text: str, indent: int = 2) -> str:
+    import shutil
+    import textwrap
+
+    width = max(60, min(110, shutil.get_terminal_size((100, 20)).columns - 2))
+    pad = " " * indent
+    return textwrap.fill(
+        " ".join(str(text).split()), width, initial_indent=pad, subsequent_indent=pad
+    )
+
+
+class TerminalCheckpoints:
+    """Shows each draft and lets the person accept or change it (ADR-001's human checkpoints).
+
+    Plain words throughout (ADR-056). With no AI key (`has_model=False`) nothing is drafted, so each
+    step asks the person directly, using numbered menus instead of jargon.
+    """
+
+    def __init__(
+        self,
+        columns: list[str],
+        descriptions: dict[str, str] | None = None,
+        has_model: bool = True,
+        notes: list[str] | None = None,
+    ):
         self.columns = columns
         self.descriptions = descriptions or {}
+        self.has_model = has_model
+        self.notes = notes or []
+        self.drivers: tuple[str, ...] = ()
 
-    def _col(self, label: str, default: str = "") -> str:
+    # ---------- small helpers ----------
+
+    def progress(self, message: str) -> None:
+        typer.secho(f"  {message}", dim=True)
+
+    def _header(self, n: int, title: str) -> None:
+        typer.secho(f"\nStep {n} of 3: {title}", bold=True)
+
+    def _list(self, cols: list[str]) -> None:
+        for i, c in enumerate(cols, 1):
+            meaning = self.descriptions.get(c, "")
+            typer.echo(f"   {i:>2}. {c}" + (f"  ({meaning})" if meaning else ""))
+
+    def _resolve(self, token: str, cols: list[str]) -> str | None:
+        t = token.strip()
+        if t.isdigit() and 1 <= int(t) <= len(cols):
+            return cols[int(t) - 1]
+        return t if t in cols else None
+
+    def _pick(self, label: str, cols: list[str], default: str = "") -> str:
         while True:
             v = typer.prompt(label, default=default or None)
-            if v in self.columns:
-                return v
-            typer.secho(f"  '{v}' isn't a column. Columns: {', '.join(self.columns)}", fg="red")
+            got = self._resolve(str(v), cols)
+            if got:
+                return got
+            typer.secho(f"  '{v}' isn't one of the numbers or column names above.", fg="red")
+
+    def _pick_many(self, label: str, cols: list[str], allow_other: bool = False) -> list[str]:
+        """Numbers or names, comma-separated. Empty input means none. With `allow_other`, a name
+        that isn't a column is kept (so Ceteris can say it isn't in the data, and refuse)."""
+        while True:
+            raw = typer.prompt(label, default="", show_default=False)
+            out, bad = [], []
+            for tok in _split(str(raw)):
+                got = self._resolve(tok, cols)
+                if got:
+                    out.append(got)
+                elif allow_other and not tok.isdigit():
+                    out.append(tok)
+                else:
+                    bad.append(tok)
+            if not bad:
+                return list(dict.fromkeys(out))
+            typer.secho(
+                f"  Not recognised: {', '.join(bad)}. Use the numbers or names above.", fg="red"
+            )
+
+    # ---------- step 1 ----------
 
     def question(self, draft, error, columns):
         from ceteris.schema import CausalQuestion
 
-        typer.secho("\n1. Question", bold=True)
+        self._header(1, "What are you asking?")
         if draft:
             q = draft.question
-            typer.echo(f"  change:  {q.treatment}\n  outcome: {q.outcome}\n  effect:  {q.estimand}")
-            typer.echo(f"  {draft.explanation}")
+            typer.echo(f"  The change:  {q.treatment}   (the column that says who got it)")
+            typer.echo(f"  The result:  {q.outcome}   (what you hope the change moved)")
+            typer.echo(f"  Measuring:   {PLAIN_ESTIMAND.get(q.estimand, q.estimand)}")
             for a in draft.ambiguities:
-                typer.secho(f"  check: {a}", fg="yellow")
-            if typer.confirm("  Use this?", default=True):
+                typer.secho(_wrap(f"Check: {a}"), fg="yellow")
+            if typer.confirm("  Is that right?", default=True):
                 return q
+            typer.echo("  Then pick them yourself:")
+        elif self.has_model:
+            typer.secho(
+                "  The AI couldn't read the question this time, so pick the columns yourself:",
+                fg="yellow",
+            )
         else:
-            typer.secho(f"  Gemini couldn't draft it ({error}). Enter it yourself.", fg="yellow")
-        t = self._col("  Column for the change", draft.question.treatment if draft else "")
-        y = self._col("  Column for the outcome", draft.question.outcome if draft else "")
-        est = typer.prompt("  Effect for everyone (ATE) or for those who got it (ATT)?", "ATE")
-        est = est.strip().upper() if est.strip().upper() in ("ATE", "ATT") else "ATE"
+            typer.echo("  Pick the two columns from your file:")
+        self._list(self.columns)
+        t = self._pick(
+            "  Which column says who got the change?",
+            self.columns,
+            draft.question.treatment if draft else "",
+        )
+        rest = [c for c in self.columns if c != t]
+        y = self._pick(
+            "  Which column is the result you care about?",
+            self.columns,
+            draft.question.outcome if draft else "",
+        )
+        while y == t:
+            typer.secho("  That's the change column; pick the result.", fg="red")
+            y = self._pick("  Which column is the result you care about?", rest)
+        est = draft.question.estimand if draft else "ATE"
         return CausalQuestion(treatment=t, outcome=y, unit="row", estimand=est)
+
+    # ---------- step 2 ----------
 
     def rollout(self, draft, error):
         from ceteris.schema import Evidence, RolloutStory
 
-        typer.secho("\n2. How did people end up with it?", bold=True)
+        self._header(2, "How did people end up with the change?")
         if draft:
             s = draft.story
-            typer.echo(f"  type: {s.assignment_type}   {draft.explanation}")
+            typer.echo(
+                _wrap(
+                    f"From your notes: {PLAIN_ROLLOUT.get(s.assignment_type, s.assignment_type)}."
+                )
+            )
             for e in s.evidence:
-                typer.echo(f'  "{e.quote}"  ({e.url_or_path})')
-            # Show what each mapped column measures, so a proxy substitution is visible (D7):
-            # in T15, "haven't bought in a while" was once mapped to `history` (past-year spend).
-            for d in s.selection_on:
-                if d in self.columns:
-                    meaning = self.descriptions.get(d, "no description")
-                    typer.secho(f"  decided by the column '{d}': {meaning}", fg="cyan")
-                    typer.echo(
-                        "    Is that really what decided who got it? If not, answer n below."
-                    )
+                typer.echo(_wrap(f'"{e.quote}"  ({e.url_or_path})', 4))
+            in_data = [d for d in s.selection_on if d in self.columns]
+            if in_data:
+                typer.secho(
+                    _wrap(
+                        f"What decided who got it: {', '.join(in_data)}. These are columns in your "
+                        "file, so Ceteris can compare like with like."
+                    ),
+                    fg="cyan",
+                )
+                for (
+                    d
+                ) in in_data:  # D7: show what each mapped column measures, so a proxy is visible
+                    if d in self.descriptions:
+                        typer.echo(_wrap(f"{d} means: {self.descriptions[d]}", 4))
             for d in draft.missing_drivers:
-                typer.secho(f"  '{d}' isn't a column: Ceteris will refuse.", fg="yellow")
+                typer.secho(
+                    _wrap(f"'{d}' decided it but isn't in your file, so Ceteris will refuse."),
+                    fg="yellow",
+                )
             for a in draft.ambiguities:
-                typer.secho(f"  check: {a}", fg="yellow")
-            if typer.confirm("  Use this?", default=True):
+                typer.secho(_wrap(f"Check: {a}"), fg="yellow")
+            if typer.confirm("  Is that right?", default=True):
+                self.drivers = tuple(s.selection_on)
                 return s
-        else:
-            typer.secho(f"  No draft ({error}).", fg="yellow")
-        kind = typer.prompt(f"  Rollout type ({'/'.join(ROLLOUT_TYPES)})", "unknown")
-        if kind not in ROLLOUT_TYPES:
-            kind = "unknown"
+        elif self.has_model and self.notes:
+            typer.secho(
+                "  The AI couldn't read your notes this time, so answer it yourself:", fg="yellow"
+            )
+        elif self.notes:
+            typer.echo(
+                _wrap(
+                    f"Without an AI key Ceteris can't read {', '.join(self.notes)}, "
+                    "so answer from it:"
+                )
+            )
+        for i, (_, label) in enumerate(ROLLOUT_CHOICES, 1):
+            typer.echo(f"   {i}. {label}")
+        n = 0
+        while not 1 <= n <= len(ROLLOUT_CHOICES):
+            v = str(typer.prompt("  Which one? (number)")).strip()
+            n = int(v) if v.isdigit() else 0
+        kind, label = ROLLOUT_CHOICES[n - 1]
         ev = []
         if kind != "unknown":
-            quote = typer.prompt("  Paste the line that shows it")
+            quote = (
+                typer.prompt(
+                    "  Paste the sentence that says so (from the ticket or launch message), "
+                    "or press Enter",
+                    default="",
+                    show_default=False,
+                ).strip()
+                or f"Stated by the person running Ceteris: {label}"
+            )
             ev = [Evidence(source="text", url_or_path="stated at the checkpoint", quote=quote)]
-        drivers = []
+        drivers: list[str] = []
         if kind in ("opt_in", "targeted"):
-            drivers = _split(typer.prompt("  What decided who got it (comma-separated)", ""))
+            typer.echo(
+                _wrap(
+                    "What decided who got it? Type the numbers of the columns (comma-separated). "
+                    "If it was something your file doesn't have, type its name: Ceteris will "
+                    "then say it can't answer fairly."
+                )
+            )
+            self._list(self.columns)
+            drivers = self._pick_many("  What decided it", self.columns, allow_other=True)
+        self.drivers = tuple(drivers)
         return RolloutStory(assignment_type=kind, evidence=ev, selection_on=drivers)
 
+    # ---------- step 3 ----------
+
     def covariates(self, proposed, roles, candidates):
-        typer.secho("\n3. Which columns to adjust for", bold=True)
+        self._header(3, "Which traits should be compared like with like?")
+        typer.echo(
+            _wrap(
+                "Ceteris compares people who got the change with similar people who didn't. "
+                "Use only traits already known BEFORE the change (signup week, platform, "
+                "past visits), never something "
+                "the change itself could have moved."
+            )
+        )
+        auto = [d for d in self.drivers if d in candidates]
+        if auto:
+            typer.echo(
+                _wrap(f"Always included, because they decided who got it: {', '.join(auto)}.")
+            )
         if roles:
-            for c, r in roles.roles.items():
-                typer.echo(f"  {c:24s} {r:8s} {roles.reasons.get(c, '')[:70]}")
-        typer.echo(f"  Proposed (measured before the change): {', '.join(proposed) or 'none'}")
-        covs = proposed
-        if not typer.confirm("  Use these?", default=True):
-            covs = _split(typer.prompt("  Columns (comma-separated)", ""))
+            plain = {
+                "before": "known before the change",
+                "after": "happens after the change: not used",
+                "id": "an ID: not used",
+            }
+            for c in candidates:
+                r = roles.roles.get(c, "")
+                typer.echo(f"   {c:24s} {plain.get(r, r or 'unsure')}")
+                if r not in ("before", "id") and roles.reasons.get(c):
+                    typer.secho(_wrap(roles.reasons[c], 28), dim=True)
+            typer.echo(f"  Suggested: {', '.join(proposed) or 'none'}")
+            if typer.confirm("  Use the suggested ones?", default=True):
+                covs = list(proposed)
+            else:
+                self._list(candidates)
+                covs = self._pick_many(
+                    "  Which ones? (numbers, comma-separated; Enter for none)", candidates
+                )
+        else:
+            self._list(candidates)
+            covs = self._pick_many(
+                "  Which were known before the change? (numbers, comma-separated; Enter for none)",
+                candidates,
+            )
+        covs = list(dict.fromkeys([*auto, *covs]))
         if not covs:
             return [], False
         ok = typer.confirm(
-            "  Was every one of them measured BEFORE the change (so it can't have affected them)?",
-            default=False,
+            f"  Check: were all of these known before the change started ({', '.join(covs)})?",
+            default=None,
         )
         return covs, ok
 
@@ -343,6 +530,44 @@ def agent(
     typer.echo(f"Trace: {path} (cost ${trace.cost_usd:.4f})")
 
 
+# Sections kept for the report file only: useful to an analyst, noise on the first screen (ADR-056).
+FILE_ONLY = (
+    "What Ceteris did to your data",
+    "How the rollout was established",
+    "Is the data ready?",
+    "What Ceteris could see",
+)
+
+
+def terminal_text(md: str) -> str:
+    """The report for a terminal (ADR-056): the answer, plain words and checks, without markdown
+    symbols or the technical detail after each check. Everything else stays in the report file."""
+    import re
+
+    out, skipping, skipped = [], False, []
+    for line in md.splitlines():
+        m = re.match(r"^(#+)\s+(.*)", line)
+        if m and len(m.group(1)) == 2:
+            skipping = m.group(2).strip() in FILE_ONLY
+            if skipping:
+                skipped.append(m.group(2).strip().rstrip("?"))
+                continue
+        if skipping:
+            continue
+        line = re.sub(r"\s*`[^`]*`\s*$", "", line)  # the check's technical detail
+        line = line.replace("**", "").replace("`", "")
+        if m:
+            line = typer.style(
+                m.group(2).upper() if len(m.group(1)) == 1 else m.group(2), bold=True
+            )
+        out.append(line)
+    while out and not out[-1].strip():
+        out.pop()
+    if skipped:
+        out += ["", f"The full report also covers: {'; '.join(skipped)}."]
+    return "\n".join(out)
+
+
 @app.command()
 def tables(
     sqlite: Path = typer.Option(..., exists=True, dir_okay=False, help="SQLite database"),
@@ -411,8 +636,24 @@ def ask(
         provider = make_provider(
             cfg.provider, cfg.model, fallback=cfg.fallback, fallback_model=cfg.fallback_model
         )
-    except MissingKeyError as e:
-        raise typer.BadParameter(str(e)) from e
+        has_model = True
+    except MissingKeyError:
+        # ADR-056: the key is optional. Without it nothing is drafted or sent; the person answers.
+        from ceteris.llm.nokey import NoKeyProvider
+
+        if yes:
+            raise typer.BadParameter(
+                "--yes accepts the AI's drafts, and no AI key is set. Run without --yes and answer "
+                "the three questions yourself, or add GEMINI_API_KEY=... to "
+                f"{home_dir() / '.env'}"
+            ) from None
+        provider, has_model, llm_report = NoKeyProvider(), False, False
+        typer.secho(
+            "No AI key found, so Ceteris will ask you three short questions instead of "
+            "reading your "
+            "notes. Nothing leaves this computer.",
+            fg="cyan",
+        )
     if (data is None) == (sqlite is None):
         raise typer.BadParameter("give either --data (a CSV) or --sqlite with --query")
     if sqlite is not None:
@@ -456,7 +697,11 @@ def ask(
 
     trace = Trace(cfg.input_usd_per_mtok, cfg.output_usd_per_mtok)
     checkpoints = (
-        AutoAccept() if yes else TerminalCheckpoints([str(c) for c in df.columns], descriptions)
+        AutoAccept()
+        if yes
+        else TerminalCheckpoints(
+            [str(c) for c in df.columns], descriptions, has_model, [p.name for p in rollout]
+        )
     )
     inputs = AskInputs(
         question=question,
@@ -480,12 +725,8 @@ def ask(
         typer.secho(f"Stopped: {e}\nTrace: {path}", fg="red", err=True)
         raise typer.Exit(1) from e
     path = trace.write(trace_dir)
-    typer.echo("\n" + result.markdown)
-    if out:
-        out.write_text(result.markdown)
-    tin, tout = trace.tokens
-    typer.secho(
-        f"Run {trace.run_id}: {trace.seconds:.0f} s, {tin + tout:,} tokens, "
-        f"about ${trace.cost_usd:.4f}. Trace: {path}",
-        dim=True,
-    )
+    report_path = out or path.with_suffix(".md")
+    report_path.write_text(result.markdown)
+    typer.echo("\n" + terminal_text(result.markdown))
+    typer.secho(f"\nFull report: {report_path}", bold=True)
+    typer.secho(f"Record of every step (for checking later): {path}", dim=True)

@@ -8,9 +8,9 @@ uv tool install ceteris-agent      # or: pipx install ceteris-agent
 ```
 From a copy of the repository instead: `uv sync`, then prefix each command below with `uv run`.
 
-## 2. Add a key (optional at first)
-Ask, the agent, needs an AI key. Everything else works without one: Plan mode, the step-by-step examples and Past
-reviews.
+## 2. Add a key (optional)
+`ceteris ask` works without a key: it asks you three short questions instead. With a key, it reads your question
+and launch notes and drafts the answers for you to confirm. Ask in the browser needs a key.
 - **Gemini:** put `GEMINI_API_KEY=your-key` in `~/.ceteris/.env`, or in `.env` in the repository.
 - **Groq (optional):** a `GROQ_API_KEY` adds an open-weight fallback model.
 

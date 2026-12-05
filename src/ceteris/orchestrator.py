@@ -129,6 +129,13 @@ def _evidence_lines(story: RolloutStory, docs: list[SourceDoc]) -> list[str]:
     return out
 
 
+def _progress(checkpoints: Checkpoints, provider: Provider, message: str) -> None:
+    """A line while the AI works (ADR-056), so the screen isn't blank for half a minute."""
+    show = getattr(checkpoints, "progress", None)
+    if show and getattr(provider, "available", True):
+        show(message)
+
+
 def ask(inputs: AskInputs, provider: Provider, checkpoints: Checkpoints, trace: Trace) -> RunResult:
     df = inputs.df
     model = getattr(provider, "model", None)
@@ -158,6 +165,7 @@ def ask(inputs: AskInputs, provider: Provider, checkpoints: Checkpoints, trace: 
     if inputs.preset_question is not None:
         qd = QuestionDraft(inputs.preset_question, "set by the agent", (), 1, 0, 0)
     else:
+        _progress(checkpoints, provider, "Reading your question...")
         try:
             qd = draft_question(provider, inputs.question, df, inputs.descriptions)
         except (QuestionAgentError, Exception) as e:  # noqa: BLE001 - any failure goes to person
@@ -183,6 +191,7 @@ def ask(inputs: AskInputs, provider: Provider, checkpoints: Checkpoints, trace: 
     if inputs.flag is not None:
         rd = inputs.flag  # deterministic: the flag's own rules (ADR-017)
     elif inputs.notes:
+        _progress(checkpoints, provider, "Reading your launch notes...")
         try:
             rd = draft_rollout_docs(
                 provider, inputs.notes, df, q.treatment, q.outcome, inputs.descriptions
@@ -228,6 +237,7 @@ def ask(inputs: AskInputs, provider: Provider, checkpoints: Checkpoints, trace: 
     if inputs.preset_covariates is not None:
         pass  # the agent chose them and declared them measured before the launch
     elif story.assignment_type in ("randomized", "opt_in", "targeted", "staggered"):
+        _progress(checkpoints, provider, "Sorting your columns into before and after the change...")
         try:
             roles = draft_roles(provider, df, q.treatment, q.outcome, inputs.descriptions)
         except Exception as e:  # noqa: BLE001
@@ -286,6 +296,9 @@ def ask(inputs: AskInputs, provider: Provider, checkpoints: Checkpoints, trace: 
     trace.step("prepare", outputs={"covariates": prep.covariates, "report": prep.report})
 
     # 4-6. Method, estimate, checks (deterministic)
+    show = getattr(checkpoints, "progress", None)
+    if show:
+        show("Computing the answer and running the checks...")
     t0 = time.time()
     verdict = analyze(prep.df, q, story, list(prep.covariates), inputs.placebo, inputs.seed)
     trace.step("analyze", outputs=verdict, seconds=time.time() - t0)
@@ -310,6 +323,7 @@ def ask(inputs: AskInputs, provider: Provider, checkpoints: Checkpoints, trace: 
     evidence = _evidence_lines(story, inputs.notes)
     plain, t0 = template_paragraph(readout), time.time()
     if inputs.llm_report:
+        _progress(checkpoints, provider, "Writing the plain-words summary...")
         try:
             rep = draft_report(provider, verdict, readout, inputs.question, data_lines, evidence)
             plain = rep.plain_words

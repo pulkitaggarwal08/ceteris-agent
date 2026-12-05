@@ -16,16 +16,20 @@ uv tool install ceteris-agent      # or: pipx install ceteris-agent
 The package is `ceteris-agent` on PyPI (the name `ceteris` belongs to an unrelated project); the command it adds is
 `ceteris`. Installing it as a tool keeps it in its own environment, so the two never clash.
 
-Get a free Gemini key at https://aistudio.google.com/apikey and put `GEMINI_API_KEY=your-key` in `~/.ceteris/.env`.
+**No key needed to start.** Without an AI key, `ceteris ask` asks you three short questions (which column is the
+change, how people got it, which traits to compare on), and nothing leaves your computer. With a free Gemini key
+(https://aistudio.google.com/apikey, then `GEMINI_API_KEY=your-key` in `~/.ceteris/.env`), it reads your question
+and launch notes and drafts those answers for you to confirm. Each person uses their own key: a key shipped inside
+a public package would be public, and anyone could use it up.
 
 ```bash
-ceteris doctor      # checks Python, settings, your key (never printed), write access
+ceteris doctor      # checks Python, settings, the optional key (never printed), write access
 ceteris ask "Did the new onboarding (got_onboarding) increase week-4 retention?" \
   --data users.csv --rollout launch-note.md   # name the change column in the question
 ceteris serve       # the same, in your browser at http://127.0.0.1:8765
 ceteris example ex  # made-up exports to try the in-browser workspace (ceteris serve > Your data)
 ```
-Plan mode, Past reviews and the examples work without a key. → [Quickstart](https://github.com/pulkitaggarwal08/ceteris-agent/blob/main/docs/quickstart.md)
+In the browser, Ask needs a key; Plan mode, Past reviews and the examples don't. → [Quickstart](https://github.com/pulkitaggarwal08/ceteris-agent/blob/main/docs/quickstart.md)
 
 `ceteris agent` (the agent finds the launch and the data itself) is **experimental** and hidden from `--help`: it
 was right in 11-14 of 20 runs on unfamiliar test companies.
