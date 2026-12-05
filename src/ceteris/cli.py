@@ -560,6 +560,9 @@ def terminal_text(md: str) -> str:
             continue
         line = re.sub(r"\s*`[^`]*`\s*$", "", line)  # the check's technical detail
         line = line.replace("**", "").replace("`", "")
+        if line.strip() and not m:  # wrap at word boundaries; list items keep a hanging indent
+            hang = 2 if line.startswith("- ") else 0
+            line = _wrap(line, 0).replace("\n", "\n" + " " * hang) if hang else _wrap(line, 0)
         if m:
             line = typer.style(
                 m.group(2).upper() if len(m.group(1)) == 1 else m.group(2), bold=True
