@@ -84,3 +84,20 @@ def test_spelled_out_numbers_are_fenced():
     assert _WORD_NUM.search("based on three thousand users")
     assert _WORD_NUM.search("two percentage points")
     assert not _WORD_NUM.search("one of the checks did not run, and no one should rely on it alone")
+
+
+def test_answering_no_at_the_before_check_lets_you_pick_again(no_key):
+    _, csv, note, _ = no_key
+    # picks completed_onboarding (6, measured after), says n, re-picks 2 and 5, says y
+    answers = ["new_onboarding", "retained_d30", "3", "", "3, 4", "6", "n", "2, 5", "y"]
+    r = _ask(csv, note, answers)
+    assert r.exit_code == 0, r.output
+    assert "Then pick again" in r.output and "percentage points" in r.output
+
+
+def test_a_typo_in_what_decided_it_is_caught_on_the_spot(no_key):
+    _, csv, note, _ = no_key
+    answers = ["new_onboarding", "retained_d30", "3", "", "platfrom", "n", "3, 4", "2, 5", "y"]
+    r = _ask(csv, note, answers)
+    assert r.exit_code == 0, r.output
+    assert "platfrom: not a column in your file" in r.output and "percentage points" in r.output

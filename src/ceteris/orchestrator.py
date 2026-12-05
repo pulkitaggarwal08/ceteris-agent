@@ -270,7 +270,10 @@ def ask(inputs: AskInputs, provider: Provider, checkpoints: Checkpoints, trace: 
             "acting on this answer."
         )
     if covs and not confirmed and story.assignment_type in ("opt_in", "targeted", "staggered"):
-        raise AskError("the adjusted-for columns must be confirmed as measured before the change")
+        raise AskError(
+            "a fair comparison can only use traits known before the change. Run again and leave "
+            "out anything measured after it"
+        )
 
     try:
         prep = prepare(

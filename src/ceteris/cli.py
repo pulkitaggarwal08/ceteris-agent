@@ -341,7 +341,20 @@ class TerminalCheckpoints:
                 )
             )
             self._list(self.columns)
-            drivers = self._pick_many("  What decided it", self.columns, allow_other=True)
+            while True:
+                drivers = self._pick_many("  What decided it", self.columns, allow_other=True)
+                other = [d for d in drivers if d not in self.columns]
+                if not other:
+                    break
+                typer.secho(
+                    _wrap(
+                        f"{', '.join(other)}: not a column in your file, so Ceteris will say it "
+                        "can't compare fairly."
+                    ),
+                    fg="yellow",
+                )
+                if typer.confirm("  Keep it that way? (n to retype)", default=True):
+                    break
         self.drivers = tuple(drivers)
         return RolloutStory(assignment_type=kind, evidence=ev, selection_on=drivers)
 
@@ -388,13 +401,22 @@ class TerminalCheckpoints:
                 candidates,
             )
         covs = list(dict.fromkeys([*auto, *covs]))
-        if not covs:
-            return [], False
-        ok = typer.confirm(
-            f"  Check: were all of these known before the change started ({', '.join(covs)})?",
-            default=None,
-        )
-        return covs, ok
+        for attempt in (1, 2):
+            if not covs:
+                return [], False
+            ok = typer.confirm(
+                f"  Check: were all of these known before the change started ({', '.join(covs)})?",
+                default=None,
+            )
+            if ok or attempt == 2:
+                return covs, ok
+            typer.echo(_wrap("Then pick again, leaving out anything measured after the change:"))
+            self._list(candidates)
+            picked = self._pick_many(
+                "  Which were known before the change? (numbers, comma-separated; Enter for none)",
+                candidates,
+            )
+            covs = list(dict.fromkeys([*auto, *picked]))
 
 
 @app.command()

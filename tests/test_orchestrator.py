@@ -155,7 +155,7 @@ def test_no_notes_means_unknown_rollout_and_a_refusal():
 
 def test_unconfirmed_covariates_stop_the_run():
     fake = FakeProvider([q_reply(), r_reply(), roles_reply()])
-    with pytest.raises(AskError, match="measured before the change"):
+    with pytest.raises(AskError, match="only use traits known before the change"):
         ask(inputs(), fake, Scripted(confirmed=False), Trace())
 
 
