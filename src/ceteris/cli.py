@@ -11,7 +11,7 @@ from pathlib import Path
 import typer
 
 from ceteris import __version__
-from ceteris.paths import config_path, runs_dir
+from ceteris.paths import config_path, runs_dir, tilde
 from ceteris.paths import home as home_dir
 
 app = typer.Typer(no_args_is_help=True, help="Ceteris: causal answers that refuse when unsure.")
@@ -648,7 +648,7 @@ def ask(
             raise typer.BadParameter(
                 "--yes accepts the AI's drafts, and no AI key is set. Run without --yes and answer "
                 "the three questions yourself, or add GEMINI_API_KEY=... to "
-                f"{home_dir() / '.env'}"
+                f"{tilde(home_dir() / '.env')}"
             ) from None
         provider, has_model, llm_report = NoKeyProvider(), False, False
         typer.secho(

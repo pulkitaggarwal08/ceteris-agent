@@ -12,7 +12,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 
-from ceteris.paths import config_path, env_paths, home
+from ceteris.paths import config_path, env_paths, home, tilde
 
 PYTHONS = ((3, 11), (3, 13))  # pyproject: >=3.11,<3.14
 
@@ -24,6 +24,14 @@ class Check:
     text: str
 
 
+def _where_settings(path) -> str:
+    from ceteris.paths import PACKAGE  # noqa: PLC0415
+
+    if path == PACKAGE / "default_config.toml":
+        return "built-in defaults (default_config.toml); add ~/.ceteris/config.toml to change them"
+    return tilde(path)
+
+
 def _key_source(name: str) -> str:
     """Where a key is set: 'the environment' or a file path. Never the value."""
     from ceteris.llm.settings import _read_env_file  # noqa: PLC0415
@@ -32,7 +40,7 @@ def _key_source(name: str) -> str:
         return "the environment"
     for p in env_paths():
         if _read_env_file(p).get(name):
-            return str(p)
+            return tilde(p)
     return ""
 
 
@@ -50,9 +58,9 @@ def run_checks(model_call: bool = True) -> list[Check]:
     path = config_path()
     try:
         cfg = load_config(path)
-        out.append(Check("Settings", True, f"{path}"))
+        out.append(Check("Settings", True, _where_settings(path)))
     except (OSError, ValueError) as e:
-        out.append(Check("Settings", False, f"{path} can't be read ({type(e).__name__})"))
+        out.append(Check("Settings", False, f"{tilde(path)} can't be read ({type(e).__name__})"))
         return out
 
     needed = [(cfg.llm.provider, True), (cfg.llm.fallback, False)]
@@ -69,7 +77,7 @@ def run_checks(model_call: bool = True) -> list[Check]:
             f"{key}", True if where else None,
             f"set in {where}" if where else (
                 f"not set (optional). Ceteris will ask you 3 short questions instead of reading your "
-                f"notes. To let it read them, add {key}=... to {home() / '.env'}" if required
+                f"notes. To let it read them, add {key}=... to {tilde(home() / '.env')}" if required
                 else "not set (optional: no backup model)"),
         ))  # fmt: skip
 
@@ -90,9 +98,11 @@ def run_checks(model_call: bool = True) -> list[Check]:
         home().mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=home(), prefix=".doctor-") as f:
             f.write(b"ok")
-        out.append(Check("Write access", True, f"{home()}"))
+        out.append(Check("Write access", True, tilde(home())))
     except OSError as e:
-        out.append(Check("Write access", False, f"{home()} isn't writable ({type(e).__name__})"))
+        out.append(
+            Check("Write access", False, f"{tilde(home())} isn't writable ({type(e).__name__})")
+        )
     return out
 
 

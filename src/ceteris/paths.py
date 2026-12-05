@@ -46,3 +46,12 @@ def env_paths() -> list[Path]:
 
 def runs_dir() -> Path:
     return REPO / "ceteris-runs" if is_checkout() else home() / "runs"
+
+
+def tilde(p) -> str:
+    """A path as people write it: ~/... under the home folder, so a shared screenshot or video
+    doesn't show the account name (ADR-056)."""
+    import os
+
+    s, h = str(p), str(Path.home())
+    return "~" + s[len(h) :] if s == h or s.startswith(h + os.sep) else s
