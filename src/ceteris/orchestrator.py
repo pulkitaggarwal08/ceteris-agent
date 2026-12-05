@@ -253,6 +253,9 @@ def ask(inputs: AskInputs, provider: Provider, checkpoints: Checkpoints, trace: 
     )
     if inputs.preset_covariates is not None:
         covs, confirmed = [c for c in inputs.preset_covariates if c in candidates], True
+    elif story.assignment_type == "unknown":
+        # ADR-056: no method can be justified, so don't ask the person to pick traits for nothing.
+        covs, confirmed = [], False
     else:
         covs, confirmed = checkpoints.covariates(proposed, roles, candidates)
     trace.step(
