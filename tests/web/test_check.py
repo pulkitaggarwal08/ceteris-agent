@@ -63,7 +63,7 @@ def test_a_targeted_launch_is_answered_near_the_truth_and_nothing_is_kept(site, 
     out = _run(c, csv).json()
     assert (
         out["kind"] == "answer"
-        and out["headline"] == "The launch raised retained d30 by 4.3 points."
+        and out["headline"] == "The launch raised retained d30 by 4.1 points."
     )
     assert abs(float(out["effect"].split()[0]) / 100 - truth) < 0.02
     assert "3,240 users who got it" in out["who"]

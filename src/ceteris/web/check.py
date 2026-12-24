@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import re
+import warnings
 from datetime import date
 from typing import Literal
 
@@ -19,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ceteris.agents.data import DROP_ROWS_HINT, DataError, guess_yes, prepare, profile
 from ceteris.checks.groups import MIN_PLACEBO_GROUPS
-from ceteris.methods._common import FEW
+from ceteris.methods._common import FEW, MOST_PAIRS, ROWS_PER_PAIR
 from ceteris.methods.before_after import SHOWS_UP
 from ceteris.orchestrator import AskError, AskInputs, ask
 from ceteris.schema import CausalQuestion, Evidence, RolloutStory
@@ -77,6 +78,8 @@ class Answers(BaseModel):
     launched: date | None = None
     compare: str = Name  # a number the launch couldn't have touched
     happened: str = Name  # what else changed around then
+    # one row per customer, each getting it or not on their own; or what else a row is (ADR-063)
+    each: Literal["own", "repeats", "together"] = "own"
     finished: bool | None = None  # whether the last day or week in the file is over
 
 
@@ -163,6 +166,8 @@ def answer(head: bytes, csv: bytes) -> dict:
             out["who"] += (
                 f" {left:,} of {len(df):,} rows ({left / len(df):.0%}) were left out because a cell was empty."
             )
+        if gone and out["kind"] in ("answer", "unclear"):
+            out["headline"] += f" This is only about customers who have a '{a.result}'."
         if gone and "who" in out:
             out["who"] += f" {gone}"
         elif gone:
@@ -285,34 +290,89 @@ def _groups_without(df: pd.DataFrame, a: Answers) -> int:
     return int(df.loc[~got & df[a.change].notna(), a.group].nunique())
 
 
-def refuse_whole_branches(df: pd.DataFrame, a: Answers) -> None:
-    """Every branch, city or team got it as a whole: then there are only as many pieces of evidence as branches."""
-    got = pd.factorize(df[a.change])[0]
+def _on_their_own(a: Answers) -> None:
+    """What the visitor says about the rows, for files where nothing shows it."""
+    if a.each == "repeats":
+        raise CheckError(
+            "Some customers are in more than one row, which would make the answer look surer than it is. Make it one row per customer, for example with a pivot table that adds up each customer's orders, and try again.",
+            "repeated_customers",
+        )
+    if a.each == "together":
+        raise CheckError(
+            "Whole stores, cities or teams got it together, so there are only as many pieces of evidence as there are of those. Make the file one row for each of them, with the average result, and try again. If they got it on a date, choose that above.",
+            "whole_groups",
+        )
+
+
+TOGETHER = 0.8  # how far from chance (0) to total (1) rows sharing a value got the launch together
+SHARED_ROWS = (
+    0.2  # a column matters when at least this share of the rows shares its value with another row
+)
+SMALL = 10  # rows per value: below this it is a customer with several rows, above it a branch
+
+
+def refuse_shared_launch(df: pd.DataFrame, a: Answers) -> None:
+    """The ranges count every row as one customer who got the launch or not on their own. Rows that always got it
+    together show up in the data, whatever their column is called: one customer's orders, or a whole branch (ADR-063)."""
+    got = pd.Series(pd.factorize(df[a.change])[0], index=df.index)
+    got = (
+        (got > 0).astype(float).where(got >= 0)
+    )  # one of the two groups, and blank where nobody knows
     for c in df.columns:
         if c in (a.change, a.result):
             continue
         s = df[c]
         number = pd.api.types.is_numeric_dtype(s)
-        kinds = s.nunique()
-        if (
-            not 4 <= kinds <= len(df) / 5
-            or s.isna().mean() > 0.1
-            or (number and not (s.dropna() % 1 == 0).all())
-        ):
+        if s.nunique() < 4 or (number and not (s.dropna() % 1 == 0).all()):
             continue
-        g = pd.Series(got).groupby(s.to_numpy()).agg(["min", "max"])
-        if (g["min"] != g["max"]).any():
+        g = pd.DataFrame({"v": s, "got": got}).dropna().groupby("v")["got"].agg(["size", "sum"])
+        g = g[g["size"] > 1]
+        if len(g) < 4 or g["size"].sum() < SHARED_ROWS * len(df) or not _together(g):
             continue
-        if (
-            number
-        ):  # "everybody over 40" is a cut-off, not a list of branches; the overlap check handles it
-            one, two = g.index[g["min"] == 0], g.index[g["min"] == 1]
-            if max(one) < min(two) or max(two) < min(one):
-                continue
+        if _cut_off(
+            g, number
+        ):  # "everybody over 40" is a rule about customers, not a list of branches
+            continue
+        if g["size"].mean() < SMALL:
+            raise CheckError(
+                f"Rows with the same '{c}' nearly always got the launch together or missed it together, so they look like one customer in several rows, or one team. That would make the answer look surer than it is. Make it one row per customer, for example with a pivot table that adds up each customer's orders. If '{c}' was only given out with the launch, remove that column and try again.",
+                "repeated_customers",
+            )
         raise CheckError(
-            f"Everybody with the same '{c}' either got the launch or didn't, so it went to whole groups and not to single customers. Counting every customer would make the answer look far surer than it is. Make the file one row for each {plain_feature(c)}, with the average result, and try again. If they got it on a date, choose that above.",
+            f"Nearly everybody with the same '{c}' either got the launch or didn't, so it went to whole groups and not to single customers. Counting every customer would make the answer look far surer than it is. Make the file one row for each {plain_feature(c)}, with the average result, and try again. If they got it on a date, choose that above. If '{c}' was only given out with the launch, remove that column.",
             "whole_groups",
         )
+
+
+def _together(g: pd.DataFrame) -> bool:
+    """Whether people sharing a value got the launch together far more than single customers would by chance."""
+    k, x = g["size"].to_numpy(dtype=float), g["sum"].to_numpy(dtype=float)
+    p = x.sum() / k.sum()
+    same = p**2 + (1 - p) ** 2  # the chance that two customers are on the same side
+    if same > 1 - 1e-9:
+        return False
+    # For each row, the share of the others with its value that are on its side, averaged over the rows.
+    agree = ((x * (x - 1) + (k - x) * (k - x - 1)) / (k - 1)).sum() / k.sum()
+    pairs = k * (k - 1) / 2
+    var = pairs * same * (1 - same) + pairs * 2 * (k - 2) * (p**3 + (1 - p) ** 3 - same**2)
+    noise = math.sqrt((var * (2 / (k - 1)) ** 2).sum()) / k.sum()
+    return (agree - same) / (1 - same) >= TOGETHER and agree - same > 4 * noise
+
+
+def _cut_off(g: pd.DataFrame, number: bool) -> bool:
+    """Whether one cut, such as an age or a joining date, explains nearly all of who got it."""
+    order = g.index
+    if not number:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            order = pd.to_datetime(pd.Series(g.index.astype(str)), errors="coerce", format="mixed")
+        if order.isna().any():
+            return False
+    g = g.iloc[np.argsort(np.asarray(order), kind="stable")]
+    below, got = g["size"].cumsum().to_numpy(), g["sum"].cumsum().to_numpy()
+    # rows on the right side of a cut after each value, if those below it are the ones without the launch
+    right = (below - got) + (got[-1] - got)
+    return max(right.max(), below[-1] - right.min()) >= 0.98 * below[-1]
 
 
 class _Visitor:
@@ -336,16 +396,16 @@ def _unit(df: pd.DataFrame) -> str:
     return ids[0].replace("_", " ") if len(ids) == 1 else "customer"
 
 
-def _too_wide(df: pd.DataFrame, traits: list[str]) -> bool:
-    width = 0
+def _too_wide(df: pd.DataFrame, traits: list[str], reasons: int) -> bool:
+    width = min(MOST_PAIRS, len(df) // ROWS_PER_PAIR) if reasons > 1 else 0
     for t in traits:
         kinds = df[t].nunique()
         width += (
             min(kinds, 20)
             if not pd.api.types.is_numeric_dtype(df[t])
-            else FEW
+            else kinds
             if kinds <= FEW
-            else 2
+            else 3
         )
     return width * len(df) > MAX_CELLS
 
@@ -492,7 +552,8 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
             "needs_group",
         )
     if a.how in ("randomized", "opt_in", "targeted"):
-        refuse_whole_branches(df, a)
+        refuse_shared_launch(df, a)
+        _on_their_own(a)
         if (
             df[a.result].nunique() == df[a.change].nunique() == 2
             and len(df[[a.change, a.result]].drop_duplicates()) == 2
@@ -518,10 +579,14 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
             "Confirm that every trait you chose was known before the launch. Anything the launch could have changed would spoil the answer.",
             "not_confirmed",
         )
+    why_not = {p.name: p.unusable_reason for p in profile(df) if p.unusable_reason}
+    for t in traits:
+        if t in why_not and t not in drivers:
+            raise CheckError(f"'{t}' can't be used to compare customers: {why_not[t]}. Untick it and try again.", "not_usable")  # fmt: skip
     for c in (a.result, a.before, a.before_that, *traits):
         if c and pd.api.types.is_numeric_dtype(df[c]) and df[c].abs().max() > HUGE:
             raise CheckError(f"'{c}' has numbers too large to be real. Check the file and try again.", "huge")  # fmt: skip
-    if _too_wide(df, traits):
+    if _too_wide(df, traits, len(a.decided_by) if needs_driver else 0):
         raise CheckError(
             "That is too much for the web version. Choose fewer traits or a smaller random sample.",
             "too_much",

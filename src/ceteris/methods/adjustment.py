@@ -12,6 +12,7 @@ influence function, so no bootstrap is needed for the point CI.
 References: Robins, Rotnitzky & Zhao (1994); Chernozhukov et al. (2018) for cross-fitting.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -66,8 +67,10 @@ def aipw(
     clip: float = DEFAULT_CLIP,
     learner: Learner = "linear",
     flexible: bool = False,
+    reasons: Sequence[str] = (),
 ) -> AIPWResult:
-    """`flexible` adds the squared, logged and coded terms of `flexible_design` (ADR-062). Boosted trees don't need
+    """`flexible` adds the squared, logged and coded terms of `flexible_design` (ADR-062), and `reasons` the pairs of
+    traits that decided who got it (ADR-063). Boosted trees don't need
     them, and the dated-launch method was validated without them."""
     if not covariates:
         raise ValueError("AIPW needs at least one pre-treatment covariate")
@@ -75,7 +78,7 @@ def aipw(
     tr = binary_treatment(df, t)
     yv = df[y].to_numpy(dtype=float)
     x = (
-        np.hstack([p.to_numpy(dtype=float) for p in flexible_design(df, covariates)])
+        flexible_design(df, covariates, reasons).matrix()
         if flexible
         else design_matrix(df, covariates)
     )

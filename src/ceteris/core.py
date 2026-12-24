@@ -78,7 +78,7 @@ SEED_SPREAD_RUNS = 5  # ADR-015 (D4)
 MOSTLY = 0.8  # share who got it above which the trees' overlap view is not used (ADR-062)
 
 
-def _with_seed_spread(e, df, q: CausalQuestion, covs: list[str], estimand, seed: int):
+def _with_seed_spread(e, df, q: CausalQuestion, covs: list[str], estimand, seed: int, reasons=()):
     """Refit with seeds seed+1 .. seed+4. The answer is the middle estimate, and its range allows for how much the
     random split into folds moves it (Chernozhukov et al. 2018, median method). Also records the lowest and highest."""
     runs = [e] + [
@@ -90,6 +90,7 @@ def _with_seed_spread(e, df, q: CausalQuestion, covs: list[str], estimand, seed:
             estimand=estimand,
             seed=seed + k,
             flexible=True,
+            reasons=reasons,
         ).estimate
         for k in range(1, SEED_SPREAD_RUNS)
     ]
@@ -215,6 +216,7 @@ def analyze(
             )
         checks.append(_placebo_dim(df, q.treatment, placebo_outcome))
     else:
+        reasons = [c for c in rollout.selection_on if c in covs]
         few = enough_results(df, q.treatment, q.outcome)
         if few.status == "fail":
             return Verdict(
@@ -234,8 +236,9 @@ def analyze(
             estimand=choice.estimand,
             seed=seed,
             flexible=True,
+            reasons=reasons,
         )
-        estimate = _with_seed_spread(res.estimate, df, q, covs, choice.estimand, seed)
+        estimate = _with_seed_spread(res.estimate, df, q, covs, choice.estimand, seed, reasons)
         agree, trees = model_agreement_check(
             df, q.treatment, q.outcome, covs, choice.estimand, seed, estimate
         )
@@ -253,9 +256,9 @@ def analyze(
                 covs,
                 res.propensity,
                 choice.estimand,
-                design=flexible_design(df, covs)[0],
+                design=flexible_design(df, covs).main,
             ),
-            placebo_check(df, q.treatment, placebo_outcome, covs, choice.estimand, seed),
+            placebo_check(df, q.treatment, placebo_outcome, covs, choice.estimand, seed, reasons),
             sensitivity_check(df, q.treatment, q.outcome, covs),
             agree,
         ]

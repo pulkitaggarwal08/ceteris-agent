@@ -221,7 +221,7 @@ def _overlap(
         d = d.sample(OVERLAP_SAMPLE, random_state=0)
     t = d[treatment].to_numpy(dtype=float)
     try:
-        x = np.hstack([p.to_numpy(dtype=float) for p in flexible_design(d, list(covs))])
+        x = flexible_design(d, list(covs)).matrix()
         e = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(x, t)
         p = e.predict_proba(x)[:, 1]
     except Exception as ex:  # noqa: BLE001 - a pre-check must never stop the run

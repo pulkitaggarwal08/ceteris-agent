@@ -5,6 +5,8 @@ zero, the adjustment is missing something. Without a pre-treatment outcome the c
 'unavailable', which never counts as a pass.
 """
 
+from collections.abc import Sequence
+
 import pandas as pd
 
 from ceteris.methods.adjustment import aipw
@@ -18,6 +20,7 @@ def placebo_check(
     covariates: list[str],
     estimand: Estimand,
     seed: int,
+    reasons: Sequence[str] = (),
 ) -> CheckResult:
     if placebo_outcome is None:
         return CheckResult(
@@ -25,7 +28,14 @@ def placebo_check(
         )
     cov = [c for c in covariates if c != placebo_outcome]
     est = aipw(
-        df, t=t, y=placebo_outcome, covariates=cov, estimand=estimand, seed=seed, flexible=True
+        df,
+        t=t,
+        y=placebo_outcome,
+        covariates=cov,
+        estimand=estimand,
+        seed=seed,
+        flexible=True,
+        reasons=reasons,
     ).estimate
     ok = est.ci_low <= 0 <= est.ci_high
     detail = (

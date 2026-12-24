@@ -157,6 +157,7 @@
     }
     const picked = kind === "targeted" || kind === "opt_in";
     const dated = kind === "staggered";
+    $("f-each").hidden = !(picked || kind === "randomized");
     $("f-decided").hidden = !picked;
     $("f-dated").hidden = !dated;
     $("s-traits").hidden = kind === "unknown" || !kind;
@@ -250,6 +251,7 @@
     $("result").value = a.result;
     pick("how", a.how);
     refresh();
+    $("each").value = "own";
     $("got").value = a.got_it;
     for (const [id, names] of [["decided", a.decided_by], ["traits", a.traits]]) {
       for (const x of $(id).querySelectorAll("input")) x.checked = names.includes(x.value);
@@ -277,6 +279,7 @@
     if (!$("f-counts").hidden && !$("counts").value) return ["Choose the value that counts.", "counts"];
     if (!$("f-blank").hidden && !$("blank").value) return ["Say what a blank result means.", "blank"];
     if (!how()) return ["Say how people ended up with it.", "how"];
+    if (!$("f-each").hidden && !$("each").value) return ["Say whether each row is a different customer.", "each"];
     if (!$("f-decided").hidden && !ticked("decided").length && !$("other").value.trim()) return ["Say what decided who got it. If it isn't in your file, name it.", "other"];
     if (!$("f-dated").hidden && !$("before").value) return ["Choose the result measured just before the launch.", "before"];
     if (!$("f-dated").hidden && !$("before2").value) return ["Choose the earlier measurement too.", "before2"];
@@ -297,7 +300,7 @@
       decided_by: picked ? ticked("decided") : [], decided_by_other: picked ? $("other").value.trim() : "",
       traits: kind === "unknown" ? [] : ticked("traits"), known_before: $("known").checked,
       before: dated ? $("before").value : "", before_that: dated ? $("before2").value : "", group: dated ? $("group").value : "",
-      test_on: kind === "unknown" ? "" : $("test").value, drop_rows: drop, blank_result: $("f-blank").hidden ? "" : $("blank").value,
+      test_on: kind === "unknown" ? "" : $("test").value, drop_rows: drop, each: $("f-each").hidden ? "own" : $("each").value, blank_result: $("f-blank").hidden ? "" : $("blank").value,
     };
   }
 

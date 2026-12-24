@@ -88,6 +88,7 @@
         <label class="pick"><input type="radio" name="how" value="staggered"><span><b>Some groups got it on a date</b> For example, two cities first.</span></label>
         <label class="pick"><input type="radio" name="how" value="unknown"><span><b>I don't know</b> Ask whoever launched it if you can. Without this there is no fair comparison.</span></label>
       </fieldset>
+      <div class="field" id="f-each" hidden><label for="each">Is each row a different customer who got it, or didn't, on their own?</label><select id="each"><option value="">Choose</option><option value="own">Yes</option><option value="repeats">No, some customers are in several rows</option><option value="together">No, whole stores, cities or teams got it together</option></select><p class="small muted">Rows that go together count as one piece of evidence. Counting them all makes luck look like an effect.</p></div>
       <div id="f-decided" hidden>
         <fieldset class="field"><legend>What decided who got it?</legend><p class="small muted">Tick every column that played a part. This matters more than anything else here.</p><div id="decided" class="ticks-list"></div></fieldset>
         <div class="field"><label for="other">Something that isn't in your file?</label><input id="other" type="text" maxlength="200" placeholder="For example: accounts the sales team liked" autocomplete="off"><p class="small muted">If so, name it. Ceteris will then say it can't give a fair answer, because it can't.</p></div>
