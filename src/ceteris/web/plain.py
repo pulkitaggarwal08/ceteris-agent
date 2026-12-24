@@ -32,6 +32,10 @@ def plain_reason(reason: str) -> str:
         )
     if r.startswith("non-random rollout and no pre-treatment"):
         return "Customers weren't split at random, and the data has nothing about them from before the launch to compare like with like."
+    if "assigned is unknown" in r:
+        return "Nobody has said how people ended up with it, so there is no telling which comparison would be fair."
+    if r.startswith("the change was launched on a date to one group, but no traits"):
+        return "Some groups got it on a date, and nothing you knew about customers beforehand was ticked. Without that, comparing before and after was badly wrong in one of our three tests on real data."
     if r.startswith("checks failed:"):
         names = re.findall(r"(?:^|; )(?:checks failed: )?([a-z_]+) \(", r)
         words = [CHECK_WORDS[n] for n in names if n in CHECK_WORDS]

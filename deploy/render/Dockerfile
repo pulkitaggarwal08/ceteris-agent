@@ -15,7 +15,7 @@ RUN .venv/bin/python -c "from ceteris.web.demos import DEMOS; [d.load() for d in
 # Build the made-up shop now, so the server's start stays well under the free plan's 512 MB.
 RUN .venv/bin/python -c "from ceteris.web.hosted import build_demo_template as b; from pathlib import Path; b(Path('/home/user/demo_company'))"
 
-# Free-plan settings; each can be changed in Render's Environment tab without touching the code.
+# Free-plan settings (one thread for the maths: the plan has a tenth of a processor); each can be changed in Render's Environment tab without touching the code.
 ENV CETERIS_HOSTED_HTTPS=true \
     CETERIS_HOSTED_TRUST_PROXY=true \
     CETERIS_HOSTED_CLIENT_IP_HEADER=true-client-ip \
@@ -25,7 +25,9 @@ ENV CETERIS_HOSTED_HTTPS=true \
     CETERIS_HOSTED_QUESTIONS_PER_SESSION=6 \
     CETERIS_HOSTED_MAX_SESSIONS=30 \
     CETERIS_HOSTED_RUNS_AT_ONCE=1 \
-    CETERIS_HOSTED_CALLS_PER_DAY=500
+    CETERIS_HOSTED_CALLS_PER_DAY=500 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1
 
 # Render gives the address (RENDER_EXTERNAL_HOSTNAME) and the port (PORT) when the service starts.
 CMD ["sh", "-c", "export CETERIS_HOSTED_HOSTS=\"${CETERIS_HOSTED_HOSTS:-$RENDER_EXTERNAL_HOSTNAME}\"; exec .venv/bin/ceteris serve --hosted --host 0.0.0.0 --port \"${PORT:-10000}\""]

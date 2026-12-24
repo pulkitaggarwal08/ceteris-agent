@@ -59,7 +59,9 @@ def test_a_number_the_launch_couldnt_touch_takes_out_a_shared_rise():
     sale = np.where(pd.to_datetime(df.day) >= "2026-08-08", 1.4, 1)
     df = df.assign(orders=df.orders * sale, elsewhere=other.orders * sale)
     assert _run(df)["kind"] == "answer"  # fooled by the sale
-    assert _run(df, compare="elsewhere")["kind"] == "unclear"
+    o = _run(df, compare="elsewhere", happened="summer sale")
+    assert o["kind"] == "unclear" and "exactly the same" not in o["doubts"]
+    assert "touched only orders" in o["doubts"]
 
 
 @pytest.mark.parametrize("form", ["%Y-%m-%d", "%d/%m/%Y", "%m/%d/%y", "%b %d, %Y", "%Y-%m-%dT23:30:00-08:00", "%d-%m-%Y %H:%M"])  # fmt: skip

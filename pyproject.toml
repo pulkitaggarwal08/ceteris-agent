@@ -1,7 +1,7 @@
 [project]
 name = "ceteris-agent"
 version = "0.1.0"
-description = "Did your launch work? A command-line tool that reads your rollout notes, then says so, or says it can't tell."
+description = "Did your launch work? Checks launches that weren't A/B tested, and says so when the data can't tell."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

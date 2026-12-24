@@ -8,6 +8,9 @@ uv tool install git+https://github.com/pulkitaggarwal08/ceteris-agent
 ```
 From a copy of the repository instead: `uv sync`, then prefix each command below with `uv run`.
 
+**Only want to check one launch?** Run `ceteris serve` and open http://127.0.0.1:8765/check. Add a CSV and answer a
+few questions. You can skip the rest of this page.
+
 ## 2. Add a key (optional)
 `ceteris ask` works without a key: it asks you three short questions instead. With a key, it reads your question
 and launch notes and drafts the answers for you to confirm. Ask in the browser needs a key.

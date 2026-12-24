@@ -4,7 +4,7 @@
    measuring scale: what Ceteris does, drawn as an instrument, not decoration. Light only, by design. */
 :root {
   --ink: #000d10; --white: #ffffff; --ash: #8e8e95; --ash-2: #5f6066; --pebble: #d5d3d4; --mist: #f2f3f4;
-  --hull: #0f0f1c; --deck: #151623; --clay: #bc7155; --on-mark: #ffffff;
+  --hull: #0f0f1c; --deck: #151623; --clay: #bc7155; --clay-deep: #99523a; --on-mark: #ffffff;
   --sans: "Helvetica Neue", "Neue Haas Grotesk Display", "Helvetica Now Display", Helvetica, Inter, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --maxw: 1240px; color-scheme: light;
@@ -68,7 +68,7 @@ pre { background: var(--mist); border-radius: 12px; padding: 14px 16px; overflow
 .ready .interval { transform: scaleX(1); }
 .ready .reading { transform: scale(1); }
 @media (prefers-reduced-motion: reduce) { .interval, .reading { transition: none; transform: none; } }
-.ruler-labels { position: relative; height: 22px; font-size: 13px; color: var(--ash); font-variant-numeric: tabular-nums; }
+.ruler-labels { position: relative; height: 22px; font-size: 13px; color: var(--ash-2); font-variant-numeric: tabular-nums; }
 .tl { position: absolute; transform: translateX(-50%); }
 .tl.z { color: var(--ink); font-weight: 700; }
 .tl[data-x="0"] { left: 0; transform: none; } .tl[data-x="10"] { left: 10%; } .tl[data-x="20"] { left: 20%; } .tl[data-x="30"] { left: 30%; }
@@ -81,9 +81,9 @@ pre { background: var(--mist); border-radius: 12px; padding: 14px 16px; overflow
 .r-num.off { color: var(--clay); }
 .r-num { font: 700 44px/1 var(--sans); letter-spacing: -.04em; }
 .r-txt { font-size: 15px; line-height: 1.45; color: var(--ash-2); }
-.r-txt em { font-style: normal; color: var(--ash); }
+.r-txt em { font-style: normal; color: var(--ash-2); }
 .side-label { position: absolute; right: 14px; top: 50%; transform: translateY(-50%) rotate(90deg); transform-origin: right center;
-  font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash); white-space: nowrap; margin: 0; }
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ash-2); white-space: nowrap; margin: 0; }
 .hero-word { margin: auto 0 -0.24em; padding-top: 40px; font: 700 clamp(120px, 27vw, 420px)/.8 var(--sans); letter-spacing: -.065em;
   text-align: center; color: var(--ink); user-select: none; white-space: nowrap; }
 
@@ -97,11 +97,12 @@ pre { background: var(--mist); border-radius: 12px; padding: 14px 16px; overflow
 .block p { color: var(--ash-2); }
 .eyebrow { font-size: 14px; color: var(--ash-2); margin-bottom: 10px; }
 .fine { font-size: 14px; color: var(--ash-2); margin-top: 18px; }
-.block.featured { background: var(--clay); color: var(--white); border-top: 0; padding: 42px 40px 34px; }
+.block.featured { grid-column: 1 / -1; background: var(--clay-deep); color: var(--white); border-top: 0; padding: 42px 40px 34px; margin-top: 40px; }
+.block.featured p { max-width: 640px; }
 .block.featured p, .block.featured .eyebrow, .block.featured .fine { color: rgba(255,255,255,.88); }
 .grid4 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 44px 48px; }
 .grid4 li { border-top: 1px solid var(--pebble); padding-top: 22px; }
-.grid4 .n { display: block; font-size: 14px; color: var(--ash); margin-bottom: 26px; font-variant-numeric: tabular-nums; }
+.grid4 .n { display: block; font-size: 14px; color: var(--ash-2); margin-bottom: 26px; font-variant-numeric: tabular-nums; }
 .grid4 h3 { font-size: 23px; letter-spacing: -.01em; margin-bottom: 8px; }
 .grid4 p { color: var(--ash-2); margin: 0; }
 
@@ -129,7 +130,7 @@ details.analysts p { margin-top: 10px; }
 .doc h2 { font-size: 32px; letter-spacing: -.025em; margin: 56px 0 16px; }
 .doc .how { list-style: none; padding: 0; margin: 0; }
 .doc .how li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; border-top: 1px solid var(--pebble); padding: 20px 0; }
-.doc .how .n { font-weight: 700; color: var(--ash); }
+.doc .how .n { font-weight: 700; color: var(--ash-2); }
 .doc .how h3 { font-size: 21px; margin-bottom: 6px; }
 .doc .how p { color: var(--ash-2); margin: 0; }
 ul.plain { padding-left: 20px; }
@@ -185,12 +186,13 @@ ul.plain li { margin-bottom: 10px; }
     gap: 16px; padding: 20px; background: var(--white); border: 1px solid var(--pebble); border-radius: 20px; }
   .site-nav.open { display: flex; }
   .doc { padding-top: 116px; padding-bottom: 72px; }
+  .btn.small { height: 44px; }
   .hero { padding-top: 120px; min-height: 0; }
   .ruler { margin-top: 48px; }
   .tl:nth-child(even) { display: none; }
   .side-label { display: none; }
   .band { padding: 72px 0; }
-  .block.featured { padding: 30px 24px 24px; }
+  .block.featured { padding: 30px 24px 24px; margin-top: 0; }
   .defs div { grid-template-columns: 1fr; gap: 4px; }
   /* the track record: each test becomes a small block, so nothing is hidden */
   .record:not(.compare) thead { position: absolute; left: -9999px; }
@@ -211,6 +213,7 @@ mark { background: #ffe58a; color: inherit; padding: 1px 2px; border-radius: 3px
 
 .install { margin-top: 14px; display: inline-block; }
 /* Comparison table (ADR-054): every column matters, so none is hidden on phones */
+.compare th { color: var(--ash-2); }
 .compare td { border-top-color: var(--pebble); }
 .compare td:last-child { font-weight: 400; white-space: normal; }
 .compare tr.us td { font-weight: 700; }

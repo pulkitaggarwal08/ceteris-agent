@@ -3,12 +3,13 @@
 
 This module stays light: pandas and scikit-learn are loaded by the first piece of work, not when the server starts,
 so pages are served at once on a small server. All work runs on one thread of its own, so a long check never holds
-up a page. A request is turned away before its file is read when a few are already in progress.
+up a page. When a few requests are already in progress, another is turned away and its file is never kept.
 """
 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import re
 import threading
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
+from starlette.requests import ClientDisconnect
 
 from ceteris.web.limits import CheckError, read_capped
 
@@ -136,15 +138,33 @@ def _answer(head: bytes, csv: bytes) -> dict:
     return check.answer(head, csv)
 
 
+async def _throw_away(request: Request, limit: int) -> None:
+    """Read a refused upload without keeping it. Hanging up halfway shows in a browser as a broken connection, so
+    the visitor would never see the reply (7 of 50 in the load test of 24 December)."""
+    with contextlib.suppress(TimeoutError, ClientDisconnect):
+        async with asyncio.timeout(READ_SECONDS):
+            size = 0
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > limit:
+                    return
+
+
 def add_check_routes(app: FastAPI, checker: Checker, allow: Callable[[Request], str]) -> None:
     """`allow` refuses a request that may not come in (by raising) and returns the visitor's address."""
 
     async def checked(request: Request, step: str, work: Callable, limit: int) -> Response:
-        who = allow(request)
+        try:
+            who = allow(request)
+        except HTTPException as e:
+            if e.status_code == 429:
+                await _throw_away(request, limit)
+            raise
         try:
             checker.enter(who)
         except Busy as e:
             checker.log("busy", step=step)
+            await _throw_away(request, limit)
             return JSONResponse({"detail": str(e)}, status_code=503, headers={"Retry-After": "15"})
         try:
             async with asyncio.timeout(READ_SECONDS):
@@ -184,5 +204,10 @@ def add_check_routes(app: FastAPI, checker: Checker, allow: Callable[[Request], 
     @app.post("/check/feedback")
     async def check_feedback(request: Request):
         allow(request)
-        checker.feedback(await read_capped(request, MAX_FEEDBACK))
+        try:
+            async with asyncio.timeout(READ_SECONDS):
+                body = await read_capped(request, MAX_FEEDBACK)
+        except TimeoutError:
+            raise HTTPException(408, "That took too long to arrive. Try again.") from None
+        checker.feedback(body)
         return {"thanks": True}

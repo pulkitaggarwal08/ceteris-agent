@@ -11,6 +11,14 @@
 - **What Ceteris does about it:** it reads tickets, flags and notes to find out how a launch happened, refuses when
   they name a factor the data lacks, and asks when they name none.
 
+## When everybody got the launch, it can't say why the number moved
+- **What it says:** whether the number moved more than it usually does. Nobody went without the launch, so nothing in
+  the data separates the launch from a sale, a holiday or a price change in the same weeks.
+- **A shared shock fools it:** in simulations with a big sale near the launch, it called a change 91% of the time.
+  With a second number the launch couldn't have touched, 0.5%.
+- **Small changes are missed:** on real public daily numbers, half of the series needed a change of about 54% or more
+  to stand out. Steadier numbers need much less. The answer says how big a change would have shown.
+
 ## The blind test failed its pre-registered pass rule
 On three unseen real datasets (ads, grocery SMS, voter turnout), the rule was missed: 19 of 21 cases passed. The
 details are in [evals.md](evals.md). The rule was not loosened afterwards.

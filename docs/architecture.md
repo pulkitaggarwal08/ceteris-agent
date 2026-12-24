@@ -18,12 +18,14 @@ before changing a method, a check or a threshold. Those need an ADR and an evalu
 | **Models** | `llm/provider.py` (`complete_json`, `complete_step`, the size cap), `llm/gemini.py`, `llm/openai_compat.py` (Groq preset), `llm/groq.py` (fallback), `llm/fake.py` (tests) | One interface, native tool calling |
 | **Data in** | `workspace.py` (CSV → SQLite workspace, dictionary, exposure-log mapping), `connectors/` (read-only SQL, GrowthBook flags, GitHub) | |
 | **The page** | `web/app.py`, `web/workspace_api.py`, `web/static/` (no build step, no framework) | 127.0.0.1 only, Host check, write header |
+| **Check one launch** (`/check`) | `web/check_api.py` (requests, queue, counts), `web/reading.py` (messy CSVs), `web/check.py` (some customers got it), `web/dated.py` + `methods/before_after.py` (everybody got it), `web/local_check.py` (the installed copy's page), `web/site/check.*` | One CSV and a few answers. No model, nothing saved |
+| **The website** | `web/hosted.py`, `web/site/` (plain HTML; `scripts/site_shell.py` stamps the shared header, footer and share tags) | Limits, visitors' folders, security headers |
 | **Where things live** | `paths.py`, `config.py`, `default_config.toml` | Checkout or installed copy |
 | **The simulated company** | `demo_company/` | A database, flags, about 140 tickets, Slack, logs, with planted truths kept apart |
 | **The CLI** | `cli.py` | serve, doctor, init, describe, example, company, agent, ask, tables, templates, version |
 
 ## Tests and evaluations
-- **Tests:** `uv run pytest`. Over 460 tests, offline, no model calls; the agent is tested with a scripted
+- **Tests:** `uv run pytest`. About 590 tests, offline, no model calls; the agent is tested with a scripted
   `FakeProvider`.
 - **Core evaluation:** `uv run python -m evals.run --suite core`, on real experiment data. Compare it field by field
   after any change near the methods.

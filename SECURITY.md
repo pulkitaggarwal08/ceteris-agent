@@ -1,8 +1,9 @@
 # Security policy
 
 ## Reporting a vulnerability
-Please report privately, not in a public issue: use GitHub's **Security → Report a vulnerability** on this
-repository. Include what you did, what happened, and what you expected. You'll get an acknowledgement within 7
+Please don't put the details in a public issue. Use GitHub's **Security → Report a vulnerability** on this
+repository. If you don't see that button, open an issue that says only that you found a security problem, and you'll
+get a private place to send it. Include what you did, what happened, and what you expected. You'll get an acknowledgement within 7
 days. Fixes for confirmed issues are released as soon as they are ready, with credit if you want it.
 
 ## What Ceteris does with your data
@@ -23,6 +24,17 @@ days. Fixes for confirmed issues are released as soon as they are ready, with cr
   seconds and is shown in the report.
 - Keys live in `.env`, which is git-ignored. They are never logged, printed or placed in error messages. Each run's
   trace (`ceteris-runs/`) holds decisions and results, not rows and not keys.
+
+## The website (ceteris.onrender.com)
+- **`/check`:** the uploaded CSV is checked in memory and never written to disk or sent to a model. The log records
+  that a check ran, how people got the launch, the kind of answer or problem, a rough file size and "Was this
+  useful?", never a file name, column, value or address. If a check crashes, only the type of error is logged, because
+  its text could quote the data. What someone types in the feedback box is logged with emails and long numbers masked.
+- **Limits:** 5 MB, 50,000 rows and 60 columns a file, 60 requests an hour from one address, four uploads in progress
+  at once. An upload has 90 seconds to arrive.
+- **The made-up shop** gives each visitor a private folder, deleted after 3 hours. Visitors can't upload their own
+  files there.
+- Pages allow only the site's own scripts, can't be framed, and accept a write only from the site itself.
 
 ## Known limits
 - No authentication: anyone with access to your computer account can open the local page.

@@ -227,6 +227,7 @@
     if (!$("f-decided").hidden && !ticked("decided").length && !$("other").value.trim()) return ["Say what decided who got it. If it isn't in your file, name it.", "other"];
     if (!$("f-dated").hidden && !$("before").value) return ["Choose the result measured just before the launch.", "before"];
     if (!$("f-dated").hidden && !$("before2").value) return ["Choose the earlier measurement too.", "before2"];
+    if (!$("f-dated").hidden && !ticked("traits").length && $("traits").querySelector("input:enabled")) return ["Tick at least one thing you knew about customers before the launch, such as their plan. Without one, this kind of launch can't be compared fairly.", "traits"];
     if (!$("s-traits").hidden && !$("f-known").hidden && !$("known").checked) return ["Confirm that everything you ticked was known before the launch.", "known"];
     return null;
   }
@@ -251,7 +252,7 @@
     if (m) {
       problem(m[0]);
       const el = $(m[1]);
-      (el.matches("fieldset") ? el.querySelector("input") : el).focus();
+      (el.matches("input, select") ? el : el.querySelector("input:enabled")).focus();
       return;
     }
     problem("");

@@ -1,34 +1,41 @@
 # Ceteris
 
-**Did the launch actually work?** Ceteris reviews a product launch that wasn't run as a clean experiment. It works
-out *how people got the change*: random, targeted, opted in, or launched to a group on a date. That decides the
-fair comparison. Code, not the AI, computes every number and tries to break its own answer. When it can't give an
-honest answer, it refuses, and tells you the holdout that would settle the question.
+**Did your launch work?** You shipped without an A/B test. Give Ceteris a spreadsheet and it works out how much the
+launch really changed your numbers, or says plainly that your data can't tell and what would settle it.
 
-Runs on your computer. Your data rows never go to the AI.
+**Try it in your browser, nothing to install:** https://ceteris.onrender.com/check. No account and no AI, and your
+file is never saved. (It's a small free server: the first page can take a minute to wake up.)
 
-**Check one launch in your browser, nothing to install:** https://ceteris.onrender.com/check
+There are two kinds of launch, with two kinds of answer:
 
-## Install
+| Who got it | What you bring | What you get |
+|---|---|---|
+| **Everybody, from one day on** | A number for each day, at least 12 weeks before and 2 after | Whether it moved more than it usually does. Not why |
+| **Some customers, not others** | One row per customer: who got it, the result, what you knew beforehand | How much the launch changed, comparing customers who were alike |
+
+The groups don't have to be random. Ceteris asks how people ended up with the change, because that decides which
+comparison is fair. Then it tries to break its own answer, and if a check fails you get no number.
+
+## Run it on your own computer
+Nothing leaves it, and you don't need a key.
 ```bash
 uv tool install git+https://github.com/pulkitaggarwal08/ceteris-agent
+ceteris serve       # then open http://127.0.0.1:8765/check
 ```
-You need [uv](https://docs.astral.sh/uv/). The command it adds is `ceteris`.
+You need [uv](https://docs.astral.sh/uv/). If something is off, `ceteris doctor` says what.
 
-**No key needed to start.** Without an AI key, `ceteris ask` asks you three short questions (which column is the
-change, how people got it, which traits to compare on), and nothing leaves your computer. With a free Gemini key
-(https://aistudio.google.com/apikey, then `GEMINI_API_KEY=your-key` in `~/.ceteris/.env`), it reads your question
-and launch notes and drafts those answers for you to confirm. Each person uses their own key: a key shipped inside
-a public package would be public, and anyone could use it up.
-
+## For analysts: more than the page
 ```bash
-ceteris doctor      # checks Python, settings, the optional key (never printed), write access
 ceteris ask "Did the new onboarding (got_onboarding) increase week-4 retention?" \
   --data users.csv --rollout launch-note.md   # name the change column in the question
-ceteris serve       # the same, in your browser at http://127.0.0.1:8765
-ceteris example ex  # made-up exports to try the in-browser workspace (ceteris serve > Your data)
 ```
-In the browser, Ask needs a key; Plan mode, Past reviews and the examples don't. → [Quickstart](https://github.com/pulkitaggarwal08/ceteris-agent/blob/main/docs/quickstart.md)
+Without a key, it asks you three short questions (which column is the change, how people got it, which traits to
+compare on). With your own free Gemini key (https://aistudio.google.com/apikey, then `GEMINI_API_KEY=your-key` in
+`~/.ceteris/.env`), it reads your launch note and drafts those answers for you to confirm. Your question, column
+names, category labels, totals and notes then go to Google; your rows never do.
+
+The other pages of `ceteris serve` ask questions of a whole workspace of exports and notes (needs a key), plan a
+launch so it can be measured, and keep past results. → [Quickstart](https://github.com/pulkitaggarwal08/ceteris-agent/blob/main/docs/quickstart.md)
 
 `ceteris agent` (the agent finds the launch and the data itself) is **experimental** and hidden from `--help`: it
 was right in 11-14 of 20 runs on unfamiliar test companies.
@@ -39,18 +46,9 @@ git clone https://github.com/pulkitaggarwal08/ceteris-agent && cd ceteris-agent
 uv sync && uv run ceteris doctor
 ```
 
-## What you get
-- **Ask** "did X work?" and watch plain-language progress. You get a one-page answer:
-  - the verdict, or a refusal with what would settle it;
-  - what it rests on;
-  - every assumption, which you can change and re-run without the AI;
-  - other launches that reached the same people;
-  - up to three other metrics.
-- **Before you launch:** whether a planned rollout will be answerable, and the smallest random holdout. Code only.
-- **Past reviews:** every answer and plan, saved locally, and exportable as a page to share.
-- **Your data:** CSV exports and launch notes, set up in the page. → [Your data](https://github.com/pulkitaggarwal08/ceteris-agent/blob/main/docs/your-data.md)
-
 ## Read before trusting an answer
+- If everybody got the launch, Ceteris can show that a number moved, never that the launch moved it. A sale in the
+  same week looks the same. Give it a number the launch couldn't have touched, and it can rule out a shared rise.
 - If nobody says what decided who got the change, Ceteris asks instead of answering (since 2 Dec, ADR-053).
 - If the notes give a reason that isn't the real one, Ceteris can be confidently wrong with every check passing,
   like any method.

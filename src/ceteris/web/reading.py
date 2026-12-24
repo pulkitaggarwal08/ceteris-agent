@@ -50,7 +50,7 @@ UNEVEN = (
 
 
 def _text(body: bytes) -> str:
-    if not body.strip():
+    if not body.removeprefix(b"\xef\xbb\xbf").strip():
         raise CheckError("That file is empty.", "empty_file")
     if body[:2] in (b"\xff\xfe", b"\xfe\xff"):  # Excel's "Unicode text"
         try:

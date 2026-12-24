@@ -1,8 +1,18 @@
 # Changelog
 
 ## 0.1.0 (not yet released)
-**Check your own launch in the browser (24 Dec 2026, ADR-057)**
-- `/check` on the web version: one CSV and three questions. No account, no AI, and the file is never saved.
+**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-059)**
+- `/check`, on the website and in `ceteris serve`: one CSV and a few questions. No account, no AI, and the file is
+  never saved.
+- **Launches everybody got:** compares the weeks after with the weeks before, and that change with the same measure
+  at every earlier date. It says whether the number moved more than usual, never why. Its pass marks were set before
+  the held-out test, which it passed (`evals/before_after/`).
+- **Reads files as people export them:** semicolons, tabs, currency signs, percentages, a title above the header, a
+  total at the bottom, day-first and month-first dates. Every change it makes is listed. A file where the same
+  customer appears twice, or where a loose comma shifts the columns, is refused with the reason.
+- **Holds up on a small server:** pages are served while a check runs, extra uploads wait their turn, and the server
+  starts without loading the statistics libraries.
+- The website is rewritten around the check, with share previews, a page for wrong addresses, and small print.
 - The install command now installs from GitHub; the PyPI package was never published.
 
 **Before release (5 Dec 2026, ADR-056)**

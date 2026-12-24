@@ -238,11 +238,16 @@ def _answer(r, y, other, launch, unit, per_week, number, compare, repeats, happe
     else:
         checks.append({"question": "Did something the launch couldn't touch move too?", "status": "unavailable",
                        "plain": "Not tested. If your file has such a number, such as another country's orders, choose it in step 3. It helps rule out a general rise or fall."})  # fmt: skip
-    doubts = [NOT_CAUSE]
+    if compare:
+        doubts = [
+            f"Everybody got the launch, so there is nobody to compare with. This says {what} moved beyond {_words(compare, repeats)}, not why. "
+            f"A sale or a holiday that moved both alike has been taken out. Anything that touched only {what} has not."
+        ]
+        can = f"If it touched only {what}, this check can't separate the two."
+    else:
+        doubts, can = [NOT_CAUSE], "This check can't separate the two."
     if happened:
-        doubts.append(
-            f"You said this also happened around then: {happened[:200]}. This check can't separate the two."
-        )
+        doubts.append(f"You said this also happened around then: {happened[:200]}. {can}")
     if r.unsettled:
         doubts.append(checks[1]["plain"][4:])
     if not r.beyond_usual:

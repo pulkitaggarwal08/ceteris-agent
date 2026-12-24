@@ -1,13 +1,20 @@
 # FAQ
 
 **Does my data leave my computer?**
-- **Rows:** no. Ceteris runs locally on 127.0.0.1.
-- **What the AI provider receives:**
+- **On the website's `/check`:** yes. The file goes to the server, is checked in memory and is never saved. No AI
+  sees it.
+- **Installed, rows:** no. Ceteris runs locally on 127.0.0.1.
+- **Installed, `/check`:** nothing leaves, and no key is used.
+- **Installed with a key, what the AI provider receives:**
   - your question;
   - table and column names, and your column meanings;
   - the documents the agent reads, with email addresses, phone numbers and long numbers masked first (names are
     not masked).
 - See [SECURITY.md](../SECURITY.md).
+
+**Everybody got the launch. Can it still help?**
+Yes, with a weaker answer: whether the number moved more than it usually does, not why. Open `/check` and choose
+"Everybody, from one day on". See [limits.md](limits.md).
 
 **Can the AI make up a number?**
 No. Every number is computed in code from your tables. The AI fills in a form describing the analysis table, and
@@ -32,7 +39,7 @@ marked as edited.
 
 **Do I need an API key?**
 - **No.** In the terminal, `ceteris ask` works without one: it asks you three short questions instead of reading
-  your notes, and nothing leaves your computer. Plan mode, the examples and Past reviews never need one. Only Ask
+  your notes, and nothing leaves your computer. `/check`, plan mode, the examples and Past reviews never need one. Only Ask
   in the browser (`ceteris serve`) does.
 - **What a key adds:** the AI reads your question and launch notes and drafts the answers; you confirm each one.
 - **Why your own key, not one built in:** a key inside a public download is readable by anyone, who could use up

@@ -8,6 +8,8 @@ fills in the checkpoints, so no model is ever called.
 
 from __future__ import annotations
 
+import math
+import re
 from datetime import date
 from typing import Literal
 
@@ -17,13 +19,12 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ceteris.agents.data import DROP_ROWS_HINT, guess_yes, prepare, profile
 from ceteris.orchestrator import AskError, AskInputs, ask
-from ceteris.readout import fmt
 from ceteris.schema import CausalQuestion, Evidence, RolloutStory
 from ceteris.trace import Trace
 from ceteris.web import dated
 from ceteris.web.check_api import MAX_BYTES
 from ceteris.web.limits import CheckError
-from ceteris.web.plain import plain_doubts, plain_feature, plain_range, plain_reason, plain_settle
+from ceteris.web.plain import plain_doubts, plain_feature, plain_reason, plain_settle
 from ceteris.web.reading import Shape, read_table, refuse_repeated_people
 
 # Sized for the free server: 512 MB, of which the site itself uses about 220.
@@ -152,6 +153,13 @@ def _doubts(text: str, rests_on: str, said_already: bool) -> str:
         "one of the checks couldn't run (choose one under step 3)",
         "one check didn't run. To test for a false alarm, add a number from before the launch at the end of step 3",
     )
+    t = re.sub(r";?\s*it assumes both groups would have changed alike[^.;]*", "", t).strip()
+    t = re.sub(
+        r"Not tested: it needs a column naming the launch groups[^.;]*",
+        "one check didn't run. If your file names the groups, such as the city, choose that column, so Ceteris can see how far groups like these drift apart by themselves",
+        t,
+    )
+    t = "" if t in ("Worth knowing:", "Worth knowing:.") else t
     return t.replace(
         "No check can see a factor that decided who got the change if it is neither in the data nor named as a driver.",
         ""
@@ -160,15 +168,13 @@ def _doubts(text: str, rests_on: str, said_already: bool) -> str:
     ).strip()
 
 
-def _as_they_are(df: pd.DataFrame, a: Answers, traits: list[str]) -> tuple[str, str]:
+def _as_they_are(df: pd.DataFrame, a: Answers, traits: list[str]) -> tuple[float, str]:
     """What comparing the two groups as they are would have said, on the same rows as the answer; and the trait they
     differed on most, or "" if they were alike."""
     prep = prepare(df, a.change, a.result, traits, a.decided_by, a.test_on or None,
                    "drop_rows" if a.drop_rows else "refuse", treated_value=a.got_it or None).df  # fmt: skip
     got = prep[a.change] == 1
     means = prep.groupby(a.change)[a.result].mean()
-    binary = set(pd.unique(prep[a.result])) <= {0, 1}
-    said = fmt(float(means[1] - means[0]), binary).replace("percentage points", "points")
     worst, name = DIFFERENT, ""
     for t in traits:
         x = pd.get_dummies(prep[[t]], dtype=float)
@@ -177,11 +183,16 @@ def _as_they_are(df: pd.DataFrame, a: Answers, traits: list[str]) -> tuple[str, 
         gap = float(((g1.mean() - g0.mean()).abs() / sd).max())
         if gap > worst:
             worst, name = gap, t
-    return said, name
+    return float(means[1] - means[0]), name
 
 
 def _rests_on(said: str, a: Answers, traits: list[str], needs_driver: bool) -> str:
-    """For picked or chosen launches the method's own sentence is hard going; this says the same in plain words."""
+    """The method's own sentence is hard going for picked, chosen and dated launches; this says the same plainly."""
+    if a.how == "staggered":
+        return (
+            "This is right only if both groups would have changed by the same amount without the launch, and nobody can "
+            "test that. The method is experimental: it was chosen after an earlier version failed a test on real data."
+        )
     if not needs_driver or not traits:
         return said
     names = [plain_feature(t) for t in traits]
@@ -192,10 +203,54 @@ def _rests_on(said: str, a: Answers, traits: list[str], needs_driver: bool) -> s
     )
 
 
+def _number(x: float, half: float, binary: bool) -> str:
+    """With a sign, and no more digits than the range supports: two in its half-width."""
+    if binary:
+        return f"{x * 100:+.1f} points"
+    places = min(6, max(0, 1 - math.floor(math.log10(half)))) if half > 0 else 2
+    return f"{x:+,.{places}f}"
+
+
+def _short(number: str) -> str:
+    """'0.6328' -> '0.63', '1,234.5' -> '1,234'."""
+    x = float(number.rstrip(".").replace(",", ""))
+    return f"{x:,.0f}" if x >= 100 else f"{x:.2g}"
+
+
+def _can_say(lines: list[str]) -> list[str]:
+    """What a refusal can still say here: how small a difference this many people could ever show. The rest (hidden
+    factors, which checks passed) is in the report."""
+    out = []
+    for t in lines:
+        m = re.search(
+            r"The data has ([\d,]+) .*? and ([\d,]+) who didn't.*?about \+?([\d.,]+)( percentage points)? or more",
+            t,
+        )
+        if m:
+            size = m.group(3) + " points" if m.group(4) else _short(m.group(3))
+            out.append(
+                f"{m.group(1)} people got it and {m.group(2)} didn't. Even with a random split, that many could only have shown a difference of about {size} or more."
+            )
+    return out
+
+
+def _settle(text: str, result: str) -> str:
+    if text.startswith("Link the launch PR"):
+        return "Ask whoever launched it who got it and why, then run this again."
+    m = re.match(
+        r"Run a randomised 50/50 holdout among (.+?) eligible for the change: about ([\d,]+) per group .*? for (\d+ weeks?) would detect an effect of \+?([\d.,]+)( percentage points)? on ",
+        text,
+    )
+    if not m:
+        return plain_settle(text)
+    size = m.group(4) + " points" if m.group(5) else _short(m.group(4))
+    return f"Next time, give it to a random half of the {m.group(1)} who could get it and hold the other half back: about {m.group(2)} in each, for {m.group(3)}. That would show a difference in {result} of about {size} or more."
+
+
 def _headline(result: str, value: float, low: float, high: float, effect: str) -> str:
     if low <= 0 <= high:
         return f"No clear effect. The difference in {result} is small enough to be ordinary ups and downs."
-    size = effect.lstrip("+-").replace("percentage points", "points")
+    size = effect.lstrip("+-")
     return f"The launch {'raised' if value > 0 else 'lowered'} {result} by {size}."
 
 
@@ -276,23 +331,25 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
             "kind": "refused",
             "headline": "Your data can't tell.",
             "why": plain_reason(v.refusal.reason),
-            "can_say": ro["can_say"],
-            "settle": [plain_settle(x) for x in ro["settle"]],
+            "can_say": _can_say(ro["can_say"]),
+            "settle": [_settle(x, plain_feature(a.result)) for x in ro["settle"]],
         }
     e = v.estimate
     clear = not e.ci_low <= 0 <= e.ci_high
-    said, differed = _as_they_are(df, a, traits) if needs_driver else ("", "")
-    shows = SHOWS_UP * (e.ci_high - e.ci_low) / 2
+    binary = "percentage points" in ro["effect"]
+    half = (e.ci_high - e.ci_low) / 2
+    said, differed = _as_they_are(df, a, traits) if needs_driver else (None, "")
+    effect, low, high = (_number(x, half, binary) for x in (e.value, e.ci_low, e.ci_high))
     return base | {
         "kind": "answer" if clear else "unclear",
-        "headline": _headline(plain_feature(a.result), e.value, e.ci_low, e.ci_high, ro["effect"]),
-        "effect": ro["effect"].replace("percentage points", "points"),
-        "range": plain_range(ro["range"]),
+        "headline": _headline(plain_feature(a.result), e.value, e.ci_low, e.ci_high, effect),
+        "effect": effect,
+        "range": f"Most likely between {low.removesuffix(' points')} and {high}.",
         "who": f"Compared {e.n_treated:,} {q.unit}s who got it with {e.n_control:,} who didn't.",
         "rests_on": _rests_on(ro["rests_on"], a, traits, needs_driver),
-        "plain_comparison": said,
-        "differed_on": plain_feature(differed),
-        "smallest": "" if clear else fmt(shows, set(pd.unique(df[a.result].dropna())) <= {0, 1}).lstrip("+").replace("percentage points", "points"),
+        "plain_comparison": "" if said is None else _number(said, half, binary),
+        "differed_on": plain_feature(differed) if differed else "",
+        "smallest": "" if clear else _number(SHOWS_UP * half, half, binary).lstrip("+"),
         "settle": [] if clear else ["More customers in both groups, or a longer window for the result."],
         "doubts": _doubts(ro["confidence_reason"], ro["rests_on"], said_already=needs_driver and bool(traits)),
     }  # fmt: skip

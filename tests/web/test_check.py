@@ -261,6 +261,12 @@ def test_a_loose_comma_never_shifts_values_silently():
         _table("a,b\n1,2\n1,2\n1,200,3\n")
 
 
+@pytest.mark.parametrize("body", [b"", b" \n\n", b"\xef\xbb\xbf", b"\xef\xbb\xbf\n"])
+def test_an_empty_file_is_called_empty(body):
+    with pytest.raises(CheckError, match="empty"):
+        _table(body)
+
+
 def test_repeated_customers_are_refused_because_the_range_would_be_too_narrow(site, onboarding):
     df = pd.concat([onboarding[0].head(1500)] * 4)
     r = _run(site[1], df.to_csv(index=False).encode())
@@ -308,6 +314,31 @@ def test_pages_answer_while_a_check_runs_and_extra_uploads_are_turned_away(site,
     free.set()
     [t.join() for t in ts]
     assert codes == [200, 200] and not h.checker.inside
+
+
+def test_a_refused_upload_is_read_to_the_end_so_the_reply_arrives(site):
+    """Hanging up mid-upload shows in a browser as a broken connection, not as "busy"."""
+    import asyncio
+
+    h, c = site
+    for who in "wxyz":
+        h.checker.enter(who)
+    parts, sent = [b"x" * 1000] * 5, []
+
+    async def receive():
+        if parts:
+            return {"type": "http.request", "body": parts.pop(), "more_body": bool(parts)}
+        return {"type": "http.disconnect"}
+
+    async def send(m):
+        sent.append((m.get("status"), len(parts)))
+
+    host = [(b"host", str(c.base_url.host).encode()), (b"x-ceteris", b"1")]
+    scope = {"type": "http", "method": "POST", "path": "/check/run", "raw_path": b"/check/run", "query_string": b"",
+             "headers": host, "client": ("1.2.3.4", 1), "server": ("x", 80), "scheme": "http",
+             "http_version": "1.1", "root_path": ""}  # fmt: skip
+    asyncio.run(c.app(scope, receive, send))
+    assert sent[0] == (503, 0)
 
 
 def test_the_server_starts_without_the_heavy_libraries():
@@ -359,3 +390,49 @@ def test_the_installed_copy_has_the_same_page_with_words_true_there(tmp_path, ca
         assert c.post("/check/run", content=body, headers=W).json()["kind"] == "answer"
         assert c.post("/check/run", content=body).status_code == 403
     assert capsys.readouterr().out == ""
+
+
+def test_wording_a_visitor_would_trip_over(site):
+    """Found by clicking through every kind of launch on 24 December."""
+    r = np.random.default_rng(3)
+    n = 3000
+    df = pd.DataFrame({"id": np.arange(n), "group": r.choice(["test", "control"], n), "spend": 30 + r.normal(0, 6, n).round(2),
+                       "renewed": r.choice(["yes", "no"], n), "plan": r.choice(["pro", "free"], n)})  # fmt: skip
+    a = check.Answers(change="group", got_it="test", result="spend", how="opt_in", decided_by=["plan"], known_before=True)  # fmt: skip
+    o = check.run(df, a)
+    assert o["differed_on"] == ""  # not "the change" when the groups were alike
+    numbers = re.findall(r"[+-]\d+\.(\d+)", o["range"] + o["effect"])
+    assert len(numbers) == 3 and len({len(x) for x in numbers}) == 1  # the same number of digits
+    o = check.run(df, a.model_copy(update={"result": "renewed"}))
+    assert o["smallest"].endswith("points")
+    o = check.run(df, a.model_copy(update={"how": "unknown"}))
+    text = " ".join([o["why"], *o["can_say"], *o["settle"]])
+    assert (
+        "Nobody has said how" in o["why"]
+        and "random half" in text
+        and "whoever launched it" in text
+    )
+    for jargon in (
+        "units",
+        "assigned",
+        "justified",
+        "holdout",
+        "power",
+        "PR,",
+        "detectable",
+        "eligible",
+    ):
+        assert jargon not in text, jargon
+
+
+def test_a_dated_launch_says_its_condition_once_and_in_whole_sentences():
+    r = np.random.default_rng(1)
+    n = 2000
+    c = np.arange(n) % 20
+    b = 30 + r.normal(0, 5, n)
+    df = pd.DataFrame({"id": np.arange(n), "city": [f"c{x}" for x in c], "got": (c < 6) * 1, "y": b + r.normal(0, 2, n) + 6 * (c < 6),
+                       "y1": b + r.normal(0, 2, n), "y2": b + r.normal(0, 2, n), "plan": r.choice(["a", "b"], n)})  # fmt: skip
+    a = check.Answers(change="got", result="y", how="staggered", before="y1", before_that="y2", traits=["plan"], known_before=True)  # fmt: skip
+    named, unnamed = check.run(df, a.model_copy(update={"group": "city"})), check.run(df, a)
+    assert "nobody can test that" in named["rests_on"] and named["doubts"] == ""
+    assert "names the groups" in unnamed["doubts"] and unnamed["doubts"].endswith(".")

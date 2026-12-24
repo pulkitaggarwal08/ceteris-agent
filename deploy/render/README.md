@@ -1,18 +1,40 @@
-# Putting the web version on Render (free)
+# Running the website on Render (free)
 
-This takes about ten minutes, and you do it in your own browser. Nobody else types your key.
+## Put it up the first time
+1. Sign up at render.com with **GitHub**. The free plan needs no card.
+2. Choose **New > Blueprint**, pick the repository and branch, and paste a Gemini key when it asks for
+   **GEMINI_API_KEY**. Only the made-up shop uses it; `/check` doesn't.
+3. Choose **Apply**. The first build takes 5 to 10 minutes.
 
-1. Go to render.com and sign up with **GitHub**. No card is needed for the free plan.
-2. When Render asks which repositories it may see, allow **ceteris**. The repository stays private.
-3. In Render, choose **New > Blueprint**, pick **ceteris**, and keep the branch **main**.
-4. Render reads `render.yaml` and shows one service, **ceteris**, on the **Free** plan. It asks for
-   **GEMINI_API_KEY**: paste your Gemini key into Render's box.
-5. Choose **Apply**. The first build takes 5 to 10 minutes.
-6. When it says **Live**, open the address it shows (like `https://ceteris-xxxx.onrender.com`) and send it to Claude,
-   so the site's "Try it on the web" button can point there.
+## Put a new version up
+New code doesn't go live by itself. Choose **Manual Deploy > Deploy latest commit**. Then check, in this order:
+1. `/healthz` answers, and `/check` opens.
+2. `/check?try=picked`, then **Check my launch**: "The launch raised renewal by 5.8 points."
+3. `/check?try=everybody`: "Orders went up by about 10%, more than usual."
+4. One file of your own near the limit (5 MB or 50,000 rows). Time it, and look at **Events** for a restart: "Ran out
+   of memory" means the limits in `check_api.py` and `check.py` are too high for the plan.
+
+**Something is broken?** In **Deploys**, choose the last good one and **Rollback**. Nothing is stored between
+versions, so there is nothing to undo.
+
+## See whether anybody uses it (once a week)
+Open **Logs** and search for one of these. Render's free plan keeps logs for 7 days, so note the numbers each week.
+
+| Search for | It means |
+|---|---|
+| `"ceteris": "page_opened"` | Somebody opened `/check` (search engines and link previews count too) |
+| `"ceteris": "file_opened", "example": false` | **Somebody added their own file** |
+| `"ceteris": "check"` with `"example": false` | They got as far as an answer |
+| `"ceteris": "useful", "yes": true` | They said it was useful |
+| `"ceteris": "feedback"` | What they wrote to you |
+| `"ceteris": "stopped"` | A file or answer couldn't be used; `why` says the reason. The same reason several times is the next thing to fix |
+| `"ceteris": "busy"` | Somebody had to wait. The page retries by itself |
+| `"ceteris": "check_failed"` | A crash: a bug to fix. The line has only the type of error, never the data |
 
 ## Good to know
-- After 15 minutes with no visitors it sleeps; the next visitor waits about a minute.
-- Settings live in the service's **Environment** tab. For example, `CETERIS_HOSTED_CALLS_PER_DAY` (500) caps model
-  calls per day, and `CETERIS_HOSTED_UPLOADS` (false) keeps visitors' own files out.
-- New code doesn't deploy by itself. Use **Manual Deploy > Deploy latest commit** after an update.
+- **It sleeps** after 15 minutes without visitors, and the next one waits about a minute. The free plan gives 750 hours
+  a month for all your free services together, and one service that never sleeps uses up to 744. Visiting it by a timer
+  to keep it awake is possible for a launch day; if you run another free service, both can be suspended.
+- **Settings** are in the **Environment** tab. `CETERIS_HOSTED_CALLS_PER_DAY` (500) caps the shop's AI calls a day.
+  Leave `CETERIS_HOSTED_UPLOADS` at `false`: `/check` works without it.
+- **Too slow or too small?** The next plan up has more memory and never sleeps. Check its price on Render first.
