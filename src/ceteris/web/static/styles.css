@@ -393,3 +393,4 @@ dialog.sheet::backdrop { background: rgba(0, 13, 16, .45); }
 .chip.on { background: var(--ink); color: #fff; }
 .th-note { font-weight: 400; white-space: normal; max-width: 180px; }
 @media (max-width: 560px) { .grp { grid-template-columns: 1fr; gap: 4px; } .tabs { overflow-x: auto; max-width: 100%; } }
+a.tab { text-decoration: none; }

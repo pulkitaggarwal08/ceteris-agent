@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install Ceteris</title>
-<meta name="description" content="Install Ceteris with one command and run it on your own launch data, on your own laptop.">
+<title>Run Ceteris on your own computer</title>
+<meta name="description" content="Install Ceteris with one command and check launches without sending your file anywhere.">
 <meta name="color-scheme" content="light">
+<link rel="canonical" href="https://ceteris.onrender.com/download.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ceteris">
+<meta property="og:title" content="Run Ceteris on your own computer">
+<meta property="og:description" content="Install Ceteris with one command and check launches without sending your file anywhere.">
+<meta property="og:url" content="https://ceteris.onrender.com/download.html">
+<meta property="og:image" content="https://ceteris.onrender.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Did your launch work? Just comparing says +13.7 points. Ceteris says +5.8. Made-up example.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
@@ -15,68 +26,40 @@
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="var(--on-mark)"/><rect x="7" y="17.8" width="18.5" height="4.2" rx="2.1" fill="var(--on-mark)"/></svg><span>Ceteris</span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="index.html#record">Track record</a><a href="download.html" aria-current="page">Install</a><a href="faq.html">Questions</a><a class="btn ink small" href="check">Check your launch</a></nav>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="index.html#record">Track record</a><a href="faq.html">Questions</a><a href="download.html" aria-current="page">Install</a><a class="btn ink small" href="check">Check your launch</a></nav>
 </div></header>
 <main id="main">
-
 <div class="wrap doc">
-  <header class="page-head"><p class="kicker">Install</p><h1>Run Ceteris on your own launch</h1>
-  <p class="lead">Free and open source. It runs on your laptop, so your rows never leave it. About five minutes to set up.</p></header>
+  <header class="page-head"><p class="kicker">Install</p><h1>Run it on your own computer</h1>
+  <p class="lead">The same check as on the website, but your file never leaves your computer. Free and open source. No account and no key.</p></header>
 
-  <h2>1. What you need</h2>
-  <ul class="plain">
-    <li>Python 3.11, 3.12 or 3.13</li>
-    <li><a href="https://docs.astral.sh/uv/">uv</a>, a free installer for Python tools</li>
-    <li>Optional: a free Gemini key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>. Without one, Ceteris asks you three short questions instead of reading your notes.</li>
-  </ul>
-
-  <h2>2. Install</h2>
+  <h2>1. Install</h2>
+  <p>You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, a free installer for Python tools. Then, in a terminal:</p>
   <pre><code>uv tool install git+https://github.com/pulkitaggarwal08/ceteris-agent</code></pre>
-  <p>The command it adds is <code>ceteris</code>. To try one file without installing anything, <a href="check">check your launch on the web</a>.</p>
 
-  <h2>3. Optional: add a key</h2>
-  <p>Skip this to start. With a key, Ceteris reads your question and launch note and drafts the answers for you to confirm. Without one, you answer three short questions yourself and nothing leaves your laptop. To add one, put this line in a file called <code>.env</code> in the folder <code>~/.ceteris</code>:</p>
-  <pre><code>GEMINI_API_KEY=your-key</code></pre>
-  <p>Why your own key? A key built into a public download could be copied and used up by anyone. Then check everything is in place. It says where a key was found, never the key itself.</p>
-  <pre><code>ceteris doctor</code></pre>
-
-  <h2>4. Ask about a launch</h2>
-  <p>You bring two things. <strong>A CSV file</strong> with one row per customer (or user, or store): a column saying who got the change, the outcome you care about, and traits known before the launch. <strong>A launch note</strong> (<code>launch-note.md</code>, any text file): paste in the ticket, Slack message or doc that says who got the change and why. Then:</p>
-  <pre><code>ceteris ask "Did the new onboarding increase week-4 retention?" \
-  --data users.csv --rollout launch-note.md</code></pre>
-  <p>Ceteris shows what it read at each step (the question, which column is the change, how people got it, which columns to compare on) and lets you correct it before it computes anything. Then it answers with a range, or refuses and says what to measure next time.</p>
-  <p><strong>Tip:</strong> name the change column in your question, for example "Did getting the email (<code>got_email</code>) increase visits?". In testing, a vague question once made it pick the wrong column; the step-by-step check is there to catch that, so read it rather than skipping it with <code>--yes</code>.</p>
-
-  <h2>Or use it in your browser, still on your laptop</h2>
+  <h2>2. Start it</h2>
   <pre><code>ceteris serve</code></pre>
-  <p>Then open <code>http://127.0.0.1:8765</code>. Choose <strong>For analysts: one file, step by step</strong> for your own file. It only answers on your own computer. In the browser, drafting needs an AI key; without one, use <code>ceteris ask</code> in the terminal.</p>
+  <p>Open <code>http://127.0.0.1:8765/check</code> in your browser. It is the page you see <a href="check">here</a>, and it only answers on your own computer. Press Ctrl+C in the terminal to stop it.</p>
 
-  <h2>What to bring</h2>
-  <ul class="plain">
-    <li><strong>One row per customer,</strong> with a random code instead of a name or email.</li>
-    <li><strong>Who got the change:</strong> yes or no (or test and control).</li>
-    <li><strong>The outcome:</strong> orders, visits, retention, measured after the launch.</li>
-    <li><strong>Traits measured before the launch:</strong> plan, country, past activity.</li>
-    <li><strong>The launch note:</strong> the ticket or message that says who got it and why. If nothing says why, Ceteris will ask you.</li>
-  </ul>
-  <p>Start with a launch whose answer you already trust, such as an old A/B test, and see whether Ceteris agrees.</p>
+  <h2>Something went wrong?</h2>
+  <p>Run <code>ceteris doctor</code>: each line says OK or what's wrong. To get the newest version, run <code>uv tool upgrade ceteris</code>. See also <a href="faq.html">Questions</a>, or open an issue on <a href="https://github.com/pulkitaggarwal08/ceteris-agent/issues">GitHub</a>.</p>
 
-  <h2>What leaves the laptop</h2>
-  <p>Rows stay. Your question, column names, category labels, totals and the notes it reads go to Google's AI (or Groq, if you add a backup key). On a free key Google may use that text, so ask whoever looks after your company's data first.</p>
-
-  <h2>Experimental: agent mode</h2>
-  <p><code>ceteris agent</code> tries to find the launch and the data itself. On unfamiliar test companies it was right in 11 to 14 of 20 runs, so it isn't the recommended path yet.</p>
-
-  <h2>If something goes wrong</h2>
-  <p>Run <code>ceteris doctor</code> first: each line says OK or what's wrong. See also <a href="faq.html">Questions</a>, or open an issue on <a href="https://github.com/pulkitaggarwal08/ceteris-agent/issues">GitHub</a>.</p>
+  <h2 id="more">For analysts: more than the page does</h2>
+  <p>In the terminal, Ceteris can also read your launch note (the ticket or message that says who got the change and why) and draft the answers for you to confirm:</p>
+  <pre><code>ceteris ask "Did the new onboarding (got_onboarding) increase week-4 retention?" \
+  --data users.csv --rollout launch-note.md</code></pre>
+  <p>Name the change column in the question, as above. Without a key it asks you three short questions instead, and nothing leaves your computer. With a free Gemini key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>, it reads the note itself. Put this line in a file called <code>.env</code> in the folder <code>~/.ceteris</code>:</p>
+  <pre><code>GEMINI_API_KEY=your-key</code></pre>
+  <p><strong>With a key, some text leaves your computer.</strong> Your rows stay. Your question, column names, category labels, totals and the notes it reads go to Google's AI (or Groq, if you add a backup key). On a free key Google may use that text, so ask whoever looks after your company's data first.</p>
+  <p>The rest of <code>ceteris serve</code> also plans launches and keeps past results. <code>ceteris agent</code>, which tries to find the launch and the data itself, was right in 11 to 14 of 20 runs on unfamiliar test companies, so it isn't recommended yet.</p>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="foot-cols">
-    <nav aria-label="Product"><h2>Product</h2><a href="check">Check your launch</a><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="app">Made-up shop</a></nav>
-    <nav aria-label="Use it"><h2>Use it</h2><a href="download.html">Install</a><a href="faq.html">Questions</a></nav>
-    <nav aria-label="Trust"><h2>Trust</h2><a href="index.html#record">Track record</a><a href="privacy.html">Privacy</a></nav>
-    <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Early: expect rough edges. Results on the made-up shop are labelled as made up.</p>
+    <nav aria-label="Use it"><h2>Use it</h2><a href="check">Check your launch</a><a href="download.html">Install</a><a href="how-to-use.html">How it works</a></nav>
+    <nav aria-label="Look closer"><h2>Look closer</h2><a href="index.html#record">Track record</a><a href="replay.html">Recorded examples</a><a href="app">Made-up shop</a></nav>
+    <nav aria-label="Fine print"><h2>Fine print</h2><a href="faq.html">Questions</a><a href="privacy.html">Privacy</a><a href="privacy.html#small-print">Small print</a></nav>
+    <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Built by one person, and early: expect rough edges. Every made-up example is labelled as made up.</p>
   </div>
   <p class="foot-word" aria-hidden="true">Ceteris</p>
 </div></footer>

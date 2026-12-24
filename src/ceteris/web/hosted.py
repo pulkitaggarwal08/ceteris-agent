@@ -35,10 +35,9 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from starlette.concurrency import run_in_threadpool
 
-from ceteris.web import check
-from ceteris.web.workspace_api import Limits, read_capped
+from ceteris.web.check_api import Checker, add_check_routes
+from ceteris.web.limits import Limits
 
 HERE = Path(__file__).parent
 STATIC = HERE / "static"
@@ -304,7 +303,7 @@ class Hosted:
         self.sessions: dict[str, Session] = {}
         self.ip_log: dict[str, list[float]] = {}
         self.check_log: dict[str, list[float]] = {}
-        self.checker = check.Checker()
+        self.checker = Checker()
         self.lock = threading.Lock()
         self.sessions_dir = settings.root / "sessions"
         if (
@@ -557,8 +556,8 @@ class Hosted:
             resp.delete_cookie(COOKIE, path="/")
             return resp
 
-        # ----- check your own launch: no session, no AI, nothing stored (ADR-057) -----
-        def check_allowed(request: Request) -> None:
+        # ----- check your own launch: no session, no AI, nothing stored (ADR-057, ADR-059) -----
+        def check_allowed(request: Request) -> str:
             need_write_header(request)
             ip, now = self._ip(request.scope), self.clock()
             with self.lock:
@@ -568,42 +567,13 @@ class Hosted:
                         429, "That's a lot of checks from your network this hour. Try again later."
                     )
                 self.check_log[ip] = [*recent, now]
+            return ip
 
-        async def checked(request: Request, work, limit: int):
-            check_allowed(request)
-            body = await read_capped(request, limit)
-            try:
-                return JSONResponse(await run_in_threadpool(work, body))
-            except check.CheckError as e:
-                return JSONResponse(
-                    {"detail": str(e), "can_drop_rows": e.can_drop_rows}, status_code=400
-                )
-            except check.Busy as e:
-                return _json(503, str(e))
-            except Exception as e:  # noqa: BLE001 - its text can quote the visitor's data, so only its type is logged
-                self.checker.log("check_failed", error=type(e).__name__)
-                return _json(
-                    500,
-                    "Something went wrong on our side, and this file set it off. Trying again won't help.",
-                )
-
-        @site.post("/api/hosted/check/columns")
-        async def check_columns(request: Request):
-            return await checked(request, self.checker.columns, check.MAX_BYTES)
-
-        @site.post("/api/hosted/check/run")
-        async def check_run(request: Request):
-            limit = check.MAX_BYTES + check.MAX_ANSWERS + 1
-            return await checked(request, self.checker.run, limit)
-
-        @site.post("/api/hosted/check/useful")
-        async def check_useful(request: Request, yes: bool):
-            check_allowed(request)
-            self.checker.log("useful", yes=yes)
-            return {"thanks": True}
+        add_check_routes(site, self.checker, check_allowed)
 
         @site.get("/check")
         def check_page():
+            self.checker.log("page_opened")
             return HTMLResponse((SITE / "check.html").read_text())
 
         @site.get("/healthz")
@@ -617,6 +587,13 @@ class Hosted:
         site.mount("/static", StaticFiles(directory=STATIC), name="static")
         site.mount("/hosted", StaticFiles(directory=HOSTED_STATIC), name="hosted")
         site.mount("/", StaticFiles(directory=SITE, html=True), name="site")
+
+        @site.exception_handler(404)
+        def not_found(request: Request, exc: HTTPException):
+            if request.url.path.startswith("/api/"):
+                return _json(404, str(exc.detail))
+            return HTMLResponse((SITE / "404.html").read_text(), status_code=404)
+
         return site
 
 

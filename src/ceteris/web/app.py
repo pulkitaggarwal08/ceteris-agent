@@ -1066,6 +1066,13 @@ def create_app(
             response.headers["Cache-Control"] = "no-cache"
         return response
 
+    if not hosted:  # the website serves its own /check
+        from ceteris.web.check_api import Checker, add_check_routes
+        from ceteris.web.local_check import add_local_page
+
+        add_check_routes(app, Checker(quiet=True), lambda request: "this computer")
+        add_local_page(app)
+
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     @app.get("/")

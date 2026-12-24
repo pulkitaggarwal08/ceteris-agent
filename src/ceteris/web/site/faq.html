@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ceteris: questions</title>
-<meta name="description" content="Short answers about data, trust, refusals, keys and limits.">
+<title>Questions about Ceteris</title>
+<meta name="description" content="Short answers about your data, trust, limits and how the numbers are worked out.">
 <meta name="color-scheme" content="light">
+<link rel="canonical" href="https://ceteris.onrender.com/faq.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ceteris">
+<meta property="og:title" content="Questions about Ceteris">
+<meta property="og:description" content="Short answers about your data, trust, limits and how the numbers are worked out.">
+<meta property="og:url" content="https://ceteris.onrender.com/faq.html">
+<meta property="og:image" content="https://ceteris.onrender.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Did your launch work? Just comparing says +13.7 points. Ceteris says +5.8. Made-up example.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
@@ -15,21 +26,31 @@
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="var(--on-mark)"/><rect x="7" y="17.8" width="18.5" height="4.2" rx="2.1" fill="var(--on-mark)"/></svg><span>Ceteris</span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="index.html#record">Track record</a><a href="download.html">Install</a><a href="faq.html" aria-current="page">Questions</a><a class="btn ink small" href="check">Check your launch</a></nav>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="index.html#record">Track record</a><a href="faq.html" aria-current="page">Questions</a><a href="download.html">Install</a><a class="btn ink small" href="check">Check your launch</a></nav>
 </div></header>
 <main id="main">
-
 <div class="wrap doc">
   <header class="page-head"><p class="kicker">Questions</p><h1>Questions people ask</h1></header>
-  <div class="faqs"><details class="faq" id="data"><summary>Does my data leave my computer?</summary><div><p>Installed: your data rows never do. The AI receives your question, the names of your tables and columns, the meanings you write, and the notes it reads. Emails, phone numbers and long numbers in notes are masked first. Names and addresses aren't, so leave them out.</p><p>On the web, <a href="check">Check your launch</a> sends your file to our server, where it is checked in memory and never saved. No AI is used there. <a href="privacy.html">Details</a>.</p></div></details><details class="faq" id="numbers"><summary>Can the AI make up a number?</summary><div><p>No. The AI describes which data to use; ordinary code builds the table, computes every number, and refuses a table that counts a customer twice or uses data from after the launch.</p></div></details><details class="faq" id="refuse"><summary>Why did it say my data can't tell?</summary><div><p>Usually one of three reasons: a check failed, your notes say customers were chosen by something that isn't in your data, or nothing says how customers got the change. The answer says which, and how to set up the next launch so it can be measured.</p></div></details><details class="faq" id="trust"><summary>Can I trust a yes?</summary><div><p>As far as what it rests on, which every answer states in one sentence. If something nobody wrote down decided who got the change, the answer can be wrong. The track record on the home page shows this limit.</p></div></details><details class="faq" id="assumption"><summary>I disagree with an assumption.</summary><div><p>Click "Change assumptions", edit it, and run it again. This uses no AI, and the saved result is marked as edited.</p></div></details><details class="faq" id="key"><summary>Do I need an AI key?</summary><div><p>No. In the terminal, <code>ceteris ask</code> works without one: it asks you three short questions instead of reading your notes, and nothing leaves your computer. A free Google key lets it read your notes and draft those answers for you; Ask in the browser needs one. Each person uses their own key, because a key inside a public download could be used by anyone. The web version uses its own key, with a limit per visit.</p></div></details><details class="faq" id="model"><summary>Which AI does it use?</summary><div><p>Google's Gemini (gemini-3.5-flash-lite), picked because it did best in our tests. The AI only reads; it never does the maths.</p></div></details><details class="faq" id="csv"><summary>My data isn't in CSV.</summary><div><p>Save it as CSV from your spreadsheet or warehouse. Excel and other formats aren't read yet.</p></div></details><details class="faq" id="slow"><summary>Why does a question take a minute?</summary><div><p>It reads your notes one at a time before it computes anything. The page shows what it is reading.</p></div></details><details class="faq" id="share"><summary>How do I share a result?</summary><div><p>Open it under "Past results" and choose "Save as a page". You get one file that opens in any browser.</p></div></details><details class="faq" id="limits-web"><summary>What are the web version's limits?</summary><div><p><a href="check">Check your launch</a> takes one CSV up to 5 MB and 50,000 rows. The made-up shop allows 6 questions per visit, and what you do there is deleted within 3 hours.</p></div></details><details class="faq" id="free"><summary>What does it cost?</summary><div><p>Nothing. It's in testing and there is no paid plan.</p></div></details></div>
+  <div class="faqs"><details class="faq" id="data"><summary>What happens to my file?</summary><div><p>It is sent to our server, checked in memory, and gone when you get the answer. It is never saved and no AI sees it. Leave out names, emails and phone numbers; Ceteris doesn't need them. <a href="privacy.html">Details</a>.</p><p>If your company doesn't allow that, <a href="download.html">run the same page on your own computer</a>.</p></div></details>
+  <details class="faq" id="everybody"><summary>Everybody got the launch. Can it still help?</summary><div><p>Yes, with a weaker answer. It can tell you whether the number moved more than it usually does. It can't tell you why, because there is nobody who didn't get the launch to compare with. <a href="how-to-use.html#everybody">What to bring</a>.</p></div></details>
+  <details class="faq" id="export"><summary>How do I get a file like that?</summary><div><p>For a number per day, export the chart from your dashboard as CSV. For a row per customer, export the customers and make a pivot table that adds up what each one did. <a href="how-to-use.html">What each file needs</a>. You can also copy the cells and paste them into the page.</p></div></details>
+  <details class="faq" id="ab"><summary>Isn't this just an A/B test?</summary><div><p>No. An A/B test splits customers at random before the launch. Ceteris is for launches where nobody did that. If you did run a test, it can check that too, and that is the strongest answer you can get.</p></div></details>
+  <details class="faq" id="refuse"><summary>Why did it say my data can't tell?</summary><div><p>Usually because customers were chosen by something that isn't in your file, because the two groups were too different, or because a check failed. The answer says which, and what would settle it. A wrong number would be worse than none.</p></div></details>
+  <details class="faq" id="trust"><summary>Can I trust the answer?</summary><div><p>As far as what it rests on, which every answer states. If something nobody mentioned decided who got the launch, the answer can be wrong and no check would notice. The <a href="index.html#record">track record</a> lists what it got right and wrong on real experiments.</p></div></details>
+  <details class="faq" id="repeat"><summary>Why does it refuse a file with the same customer twice?</summary><div><p>It would count one customer as several and look surer than it should be. Make it one row per customer, for example with a pivot table.</p></div></details>
+  <details class="faq" id="method"><summary>How are the numbers worked out?</summary><div><p>Random split: the difference between the two groups. Picked or chosen: a doubly robust estimate (AIPW) for the customers who got it, with checks for overlap, balance and a hidden cause. Some groups on a date: adjusted difference-in-differences. Everybody: whole weeks after against whole weeks before, judged against the same measure at every earlier date. The code is <a href="https://github.com/pulkitaggarwal08/ceteris-agent">open</a>.</p></div></details>
+  <details class="faq" id="limits-web"><summary>What are the limits?</summary><div><p>One file up to 5 MB, 50,000 rows and 60 columns. It reads CSV files, not Excel ones. The server is a small free one: the first page can take a minute to wake up, and a big file can take a minute or two. <a href="download.html">Installed</a>, it is faster.</p></div></details>
+  <details class="faq" id="ai"><summary>Where does the AI come in?</summary><div><p>Not in this check. There is a separate, older part of Ceteris that reads launch notes and answers questions about a <a href="app">made-up shop</a>, and that uses Google's Gemini. Even there, ordinary code works out every number.</p></div></details>
+  <details class="faq" id="free"><summary>What does it cost?</summary><div><p>Nothing, and there is no paid plan.</p></div></details>
+  <details class="faq" id="help"><summary>Something went wrong. Who do I tell?</summary><div><p>Use the box under your answer. If you have a GitHub account, you can also <a href="https://github.com/pulkitaggarwal08/ceteris-agent/issues">open an issue</a>. Don't attach your data.</p></div></details></div>
 </div>
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="foot-cols">
-    <nav aria-label="Product"><h2>Product</h2><a href="check">Check your launch</a><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="app">Made-up shop</a></nav>
-    <nav aria-label="Use it"><h2>Use it</h2><a href="download.html">Install</a><a href="faq.html">Questions</a></nav>
-    <nav aria-label="Trust"><h2>Trust</h2><a href="index.html#record">Track record</a><a href="privacy.html">Privacy</a></nav>
-    <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Early: expect rough edges. Results on the made-up shop are labelled as made up.</p>
+    <nav aria-label="Use it"><h2>Use it</h2><a href="check">Check your launch</a><a href="download.html">Install</a><a href="how-to-use.html">How it works</a></nav>
+    <nav aria-label="Look closer"><h2>Look closer</h2><a href="index.html#record">Track record</a><a href="replay.html">Recorded examples</a><a href="app">Made-up shop</a></nav>
+    <nav aria-label="Fine print"><h2>Fine print</h2><a href="faq.html">Questions</a><a href="privacy.html">Privacy</a><a href="privacy.html#small-print">Small print</a></nav>
+    <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Built by one person, and early: expect rough edges. Every made-up example is labelled as made up.</p>
   </div>
   <p class="foot-word" aria-hidden="true">Ceteris</p>
 </div></footer>

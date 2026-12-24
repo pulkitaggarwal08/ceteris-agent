@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Check your own launch</title>
-<meta name="description" content="Upload one CSV, answer three questions, and see whether your launch worked. No account, no AI, nothing stored.">
+<title>Check your launch: Ceteris</title>
+<meta name="description" content="Add one CSV, answer a few questions, and see whether your launch changed your numbers, even if everybody got it. Free, no account, nothing stored.">
 <meta name="color-scheme" content="light">
+<link rel="canonical" href="https://ceteris.onrender.com/check">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ceteris">
+<meta property="og:title" content="Check your launch: Ceteris">
+<meta property="og:description" content="Add one CSV, answer a few questions, and see whether your launch changed your numbers, even if everybody got it. Free, no account, nothing stored.">
+<meta property="og:url" content="https://ceteris.onrender.com/check">
+<meta property="og:image" content="https://ceteris.onrender.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Did your launch work? Just comparing says +13.7 points. Ceteris says +5.8. Made-up example.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
@@ -16,32 +27,54 @@
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="var(--on-mark)"/><rect x="7" y="17.8" width="18.5" height="4.2" rx="2.1" fill="var(--on-mark)"/></svg><span>Ceteris</span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="index.html#record">Track record</a><a href="download.html">Install</a><a href="faq.html">Questions</a><a class="btn ink small" href="check" aria-current="page">Check your launch</a></nav>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="index.html#record">Track record</a><a href="faq.html">Questions</a><a href="download.html">Install</a><a class="btn ink small" href="check" aria-current="page">Check your launch</a></nav>
 </div></header>
 <main id="main">
 
 <div class="wrap doc check">
   <header class="page-head"><p class="kicker">Free, no account</p><h1>Did your launch work?</h1>
-  <p class="lead">Add one file and answer three questions. You get how much the launch changed your result, or a plain "your data can't tell" and what would settle it.</p></header>
+  <p class="lead">Add one file and answer a few questions. You get how much your result really changed, or a plain "your data can't tell" and what would settle it.</p></header>
 
   <section id="step-file" aria-labelledby="h-file">
     <h2 id="h-file">1. Your file</h2>
-    <p>A CSV with one row per customer. It needs a column for who got the launch, a column for the result you care about, and a few things you knew about each customer beforehand.</p>
-    <div class="scroll"><table class="sheet"><caption class="small muted">For example</caption>
-      <thead><tr><th scope="col">customer</th><th scope="col">got_new_checkout</th><th scope="col">ordered_in_30_days</th><th scope="col">platform</th><th scope="col">orders_before</th></tr></thead>
-      <tbody><tr><td>a81</td><td>yes</td><td>1</td><td>ios</td><td>4</td></tr><tr><td>b20</td><td>no</td><td>0</td><td>android</td><td>1</td></tr></tbody></table></div>
-    <div class="actions"><label class="btn ink" for="file">Choose a CSV</label><input id="file" class="file" type="file" accept=".csv,text/csv">
-      <button class="btn ghost" type="button" id="example">Try a made-up example</button></div>
-    <p class="small muted">Up to 5 MB and 50,000 rows. Leave out names, emails and phone numbers. Your file is sent to our server, checked in memory and never saved. No AI sees it. <a href="privacy.html#check">Details</a>.</p>
+    <div class="kinds">
+      <div><h3>Everybody got the launch</h3><p>One row per day, with a number for each. A list of orders or sign-ups with dates works too. Include at least 12 weeks before the launch and 2 weeks after.</p>
+        <div class="scroll"><table class="sheet"><thead><tr><th scope="col">day</th><th scope="col">orders</th></tr></thead><tbody><tr><td>2026-08-09</td><td>412</td></tr><tr><td>2026-08-10</td><td>468</td></tr></tbody></table></div>
+        <button class="btn ghost small" type="button" data-example="everybody">Try a made-up example</button></div>
+      <div><h3>Only some customers got it</h3><p>One row per customer: who got it, how they turned out, and a few things you knew about them beforehand.</p>
+        <div class="scroll"><table class="sheet"><thead><tr><th scope="col">got_it</th><th scope="col">renewed</th><th scope="col">plan</th></tr></thead><tbody><tr><td>yes</td><td>yes</td><td>pro</td></tr><tr><td>no</td><td>no</td><td>free</td></tr></tbody></table></div>
+        <button class="btn ghost small" type="button" data-example="picked">Try a made-up example</button></div>
+    </div>
+    <div class="actions"><label class="btn ink" for="file">Choose a CSV</label><input id="file" class="file" type="file" accept=".csv,.tsv,.txt,text/csv"></div>
+    <details class="field"><summary>Or paste cells from a spreadsheet</summary><div class="field"><label for="paste">Copy the cells, with the column names, and paste them here</label><textarea id="paste" rows="5" spellcheck="false" autocomplete="off"></textarea><button class="btn ghost small" type="button" id="use-paste">Use these cells</button></div></details>
+    <!-- privacy --><p class="small muted">Up to 5 MB and 50,000 rows. Leave out names, emails and phone numbers. Your file is sent to our server, checked in memory and never saved. No AI sees it. <a href="privacy.html#check">Details</a>. If your company doesn't allow uploads, <a href="download.html">run this same page on your own computer</a>.</p><!-- /privacy -->
     <p id="file-status" class="status" role="status"></p>
   </section>
 
   <form id="form" hidden novalidate>
     <section aria-labelledby="h-what">
-      <h2 id="h-what">2. What launched, and who got it</h2>
-      <div class="field"><label for="change">Which column says who got the launch?</label><select id="change" required></select><p class="small muted">It needs two values, such as yes and no. If everybody got the launch, there is nobody to compare them with, and this page can't judge it.</p></div>
+      <h2 id="h-what">2. Who got the launch</h2>
+      <fieldset class="field" id="who"><legend class="sr">Who got the launch?</legend>
+        <label class="pick"><input type="radio" name="who" value="everybody"><span><b>Everybody, from one day on</b> The number is compared with its own past.</span></label>
+        <label class="pick"><input type="radio" name="who" value="some"><span><b>Some customers got it and some didn't</b> The two groups are compared. This gives a stronger answer.</span></label>
+      </fieldset>
+      <p id="who-note" class="problem" hidden></p>
+    </section>
+
+    <section id="s-everybody" aria-labelledby="h-every" hidden>
+      <h2 id="h-every">3. What to look at</h2>
+      <div class="field"><label for="when">Which column has the dates?</label><select id="when"></select></div>
+      <div class="field"><label for="number">Which number do you care about?</label><select id="number"></select><p class="small muted" id="number-note" hidden></p></div>
+      <div class="field"><label for="launched">What day did it launch?</label><input id="launched" type="date"></div>
+      <div class="field"><label for="compare">Is there a number here the launch couldn't have touched? (this helps a lot)</label><select id="compare"></select><p class="small muted">Such as orders in a country that didn't get the launch. Without one, a sale or a holiday in the same week looks exactly like your launch working.</p></div>
+      <div class="field"><label for="happened">Did anything else happen around then? (optional)</label><input id="happened" type="text" maxlength="200" placeholder="For example: a sale, a holiday, a price change" autocomplete="off"></div>
+    </section>
+
+    <section id="s-some" aria-labelledby="h-some" hidden>
+      <h2 id="h-some">3. The two groups</h2>
+      <div class="field"><label for="change">Which column says who got the launch?</label><select id="change"></select></div>
       <div class="field" id="f-got" hidden><label for="got">Which value means they got it?</label><select id="got"></select></div>
-      <div class="field"><label for="result">Which column is the result you care about?</label><select id="result" required></select></div>
+      <div class="field"><label for="result">Which column is the result you care about?</label><select id="result"></select></div>
       <fieldset class="field" id="how"><legend>How did people end up with it?</legend>
         <label class="pick"><input type="radio" name="how" value="randomized"><span><b>At random</b> An A/B test or a random split decided.</span></label>
         <label class="pick"><input type="radio" name="how" value="targeted"><span><b>We picked them</b> A plan, a platform, heavy users, a city.</span></label>
@@ -58,15 +91,15 @@
         <div class="field"><label for="before2">And once more, further back</label><select id="before2"></select><p class="small muted">Two earlier measurements show whether the groups were already moving apart.</p></div>
         <div class="field"><label for="group">Which column names the groups, such as the city? (optional)</label><select id="group"></select></div>
       </div>
+      <div id="s-traits">
+        <fieldset class="field"><legend>Which of these were already true before the launch?</legend><p class="small muted">Ceteris compares people who are alike on these. Leave out anything the launch could have changed, such as later visits or spending.</p><div id="traits" class="ticks-list"></div></fieldset>
+        <label class="pick" id="f-known"><input type="checkbox" id="known"><span>Everything I ticked was known before the launch.</span></label>
+        <details class="field"><summary>Add a test for false alarms (optional)</summary><div class="field"><label for="test">A number from before the launch, such as last month's orders</label><select id="test"></select><p class="small muted">The launch can't have changed it, so finding an "effect" on it means the comparison is unfair.</p></div></details>
+      </div>
     </section>
-    <section aria-labelledby="h-traits" id="s-traits">
-      <h2 id="h-traits">3. What you knew beforehand</h2>
-      <fieldset class="field"><legend>Which of these were already true before the launch?</legend><p class="small muted">Ceteris compares people who are alike on these. Leave out anything the launch could have changed, such as later visits or spending.</p><div id="traits" class="ticks-list"></div></fieldset>
-      <label class="pick" id="f-known"><input type="checkbox" id="known"><span>Everything I ticked was known before the launch.</span></label>
-      <details class="field"><summary>Add a test for false alarms (optional)</summary><div class="field"><label for="test">A number from before the launch, such as last month's orders</label><select id="test"></select><p class="small muted">The launch can't have changed it, so finding an "effect" on it means the comparison is unfair.</p></div></details>
-    </section>
+
     <p id="problem" class="problem" role="alert" hidden></p>
-    <div class="actions"><button class="btn ink" type="submit" id="go">Check my launch</button><button class="btn ghost" type="button" id="drop" hidden>Leave those rows out and check</button></div>
+    <div class="actions" id="f-go" hidden><button class="btn ink" type="submit" id="go">Check my launch</button><button class="btn ghost" type="button" id="drop" hidden>Leave those rows out and check</button></div>
     <p id="run-status" class="status" role="status"></p>
   </form>
 
@@ -75,10 +108,10 @@
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="foot-cols">
-    <nav aria-label="Product"><h2>Product</h2><a href="check">Check your launch</a><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="app">Made-up shop</a></nav>
-    <nav aria-label="Use it"><h2>Use it</h2><a href="download.html">Install</a><a href="faq.html">Questions</a></nav>
-    <nav aria-label="Trust"><h2>Trust</h2><a href="index.html#record">Track record</a><a href="privacy.html">Privacy</a></nav>
-    <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Early: expect rough edges. Results on the made-up shop are labelled as made up.</p>
+    <nav aria-label="Use it"><h2>Use it</h2><a href="check">Check your launch</a><a href="download.html">Install</a><a href="how-to-use.html">How it works</a></nav>
+    <nav aria-label="Look closer"><h2>Look closer</h2><a href="index.html#record">Track record</a><a href="replay.html">Recorded examples</a><a href="app">Made-up shop</a></nav>
+    <nav aria-label="Fine print"><h2>Fine print</h2><a href="faq.html">Questions</a><a href="privacy.html">Privacy</a><a href="privacy.html#small-print">Small print</a></nav>
+    <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Built by one person, and early: expect rough edges. Every made-up example is labelled as made up.</p>
   </div>
   <p class="foot-word" aria-hidden="true">Ceteris</p>
 </div></footer>

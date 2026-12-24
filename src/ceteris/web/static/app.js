@@ -61,7 +61,7 @@ if (NO_UPLOADS) { const t = document.querySelector('.tab[data-view="data"]'); if
 
 // ---------- navigation ----------
 function selectTab(name) {
-  document.querySelectorAll(".tab").forEach((x) => {
+  document.querySelectorAll("button.tab").forEach((x) => {
     const on = x.dataset.view === name;
     x.classList.toggle("active", on); x.setAttribute("aria-selected", String(on));
   });
@@ -73,7 +73,7 @@ function selectTab(name) {
   if (name === "plan") renderPlan();
   if (name === "log") { L.open = null; renderLog(); }
 }
-document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.view)));
+document.querySelectorAll("button.tab").forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.view)));
 
 function renderRail() {
   document.querySelectorAll("#steps button").forEach((b) => {

@@ -82,6 +82,7 @@ def serve(
         typer.echo(f"Visitor data: {settings.root / 'sessions'} (emptied now, swept each minute)")
         site = Hosted(settings)
         site.start_sweeper()
+        site.checker.warm()
         uvicorn.run(site, host=host, port=port, log_level="warning", proxy_headers=False)
         return
     if host != "127.0.0.1":
@@ -89,6 +90,9 @@ def serve(
 
     what = f"workspace {workspace}" if workspace else "the simulated demo company"
     typer.echo(f"Ceteris is running at http://127.0.0.1:{port} on {what}  (Ctrl+C to stop)")
+    typer.echo(
+        f"Check your own launch at http://127.0.0.1:{port}/check  (no key; your file stays here)"
+    )
     app_ = create_app(trace_dir=runs_dir(), company_dir=workspace)
     uvicorn.run(app_, host="127.0.0.1", port=port, log_level="warning")
 

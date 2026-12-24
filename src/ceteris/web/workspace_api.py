@@ -13,14 +13,13 @@ import json
 import re
 import shutil
 import sqlite3
-from dataclasses import dataclass, field
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from ceteris.web.limits import Limits, read_capped
 from ceteris.workspace import (
-    MAX_CSV_BYTES,
     WorkspaceError,
     dictionary_template,
     exposure_log,
@@ -34,33 +33,6 @@ MAX_NOTE_BYTES = 2 * 1024 * 1024
 MAX_FILES = 200
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 KINDS = {"csv": (".csv",), "note": (".md", ".txt"), "flags": (".json",)}
-
-
-@dataclass(frozen=True)
-class Limits:
-    """Upload limits. The defaults are the local app's (unchanged); hosted mode passes smaller ones (ADR-045)."""
-
-    upload_bytes: int = 50 * 1024 * 1024  # one CSV in "Analyse one CSV"
-    # Read when made, not when defined, so the module's constants stay the one place to change them.
-    csv_bytes: int = field(default_factory=lambda: MAX_CSV_BYTES)  # one CSV in a workspace
-    note_bytes: int = field(default_factory=lambda: MAX_NOTE_BYTES)
-    max_files: int = field(default_factory=lambda: MAX_FILES)  # files in one workspace
-    max_rows: int | None = None  # rows in any one table
-    max_columns: int | None = None
-    max_datasets: int = 10  # tables held in memory for "Analyse one CSV"
-    max_workspaces: int | None = None  # workspaces (built or draft) one person can have
-
-    def check_shape(self, rows: int, columns: int, what: str) -> None:
-        if self.max_rows is not None and rows > self.max_rows:
-            raise HTTPException(
-                413,
-                f"{what} has {rows:,} rows; the web version takes at most {self.max_rows:,} per table. Install Ceteris to use larger files.",
-            )
-        if self.max_columns is not None and columns > self.max_columns:
-            raise HTTPException(
-                413,
-                f"{what} has {columns} columns; the web version takes at most {self.max_columns}. Upload only the columns you need.",
-            )
 
 
 class NewWorkspace(BaseModel):
@@ -86,24 +58,6 @@ class LogIn(BaseModel):
 
 class _Suggest(BaseModel):
     meanings: dict[str, str]
-
-
-async def read_capped(request: Request, limit: int) -> bytes:
-    """The request body, refused with 413 as soon as it passes `limit` bytes (security review P5.1: the
-    whole body used to be read into memory first, then measured)."""
-    too_big = HTTPException(413, f"That file is larger than {limit // (1024 * 1024)} MB.")
-    try:
-        if int(request.headers.get("content-length") or 0) > limit:
-            raise too_big
-    except ValueError:
-        raise HTTPException(400, "Bad Content-Length header.") from None
-    chunks, size = [], 0
-    async for chunk in request.stream():
-        size += len(chunk)
-        if size > limit:
-            raise too_big
-        chunks.append(chunk)
-    return b"".join(chunks)
 
 
 def slugify(name: str) -> str:

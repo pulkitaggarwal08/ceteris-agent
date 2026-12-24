@@ -2,6 +2,9 @@
 """Check your own launch (ADR-057): one CSV, no AI, nothing stored, and the same answer as the terminal's."""
 
 import json
+import re
+import subprocess
+import sys
 
 import numpy as np
 import pandas as pd
@@ -10,7 +13,10 @@ from fastapi.testclient import TestClient
 
 from ceteris.templates import synthetic_onboarding
 from ceteris.web import check
+from ceteris.web.check_api import MAX_BYTES, SITE
 from ceteris.web.hosted import Hosted, HostedSettings
+from ceteris.web.limits import CheckError
+from ceteris.web.reading import read_table
 
 HOST = "ceteris.test"
 W = {"x-ceteris": "1"}
@@ -41,7 +47,7 @@ def site(tmp_path):
 
 def _run(c, csv, **answers):
     body = json.dumps(GOOD | answers).encode() + b"\n" + csv
-    return c.post("/api/hosted/check/run", content=body, headers=W)
+    return c.post("/check/run", content=body, headers=W)
 
 
 def _files(h):
@@ -51,7 +57,7 @@ def _files(h):
 def test_a_targeted_launch_is_answered_near_the_truth_and_nothing_is_kept(site, onboarding, capsys):
     h, c = site
     _, csv, truth = onboarding
-    cols = c.post("/api/hosted/check/columns", content=csv, headers=W).json()
+    cols = c.post("/check/columns", content=csv, headers=W).json()
     assert cols["rows"] == 6000
     assert next(x for x in cols["columns"] if x["name"] == "user_id")["usable"] is False
     out = _run(c, csv).json()
@@ -65,7 +71,7 @@ def test_a_targeted_launch_is_answered_near_the_truth_and_nothing_is_kept(site, 
     naive = df.groupby("new_onboarding").retained_d30.mean().diff().iloc[-1] * 100
     assert out["plain_comparison"] == f"{naive:+.1f} points"
     assert "add a number from before the launch" in out["doubts"]
-    assert "no check would notice" in out["doubts"]
+    assert "no check would notice" in out["rests_on"]
     assert _files(h) == [] and h.sessions == {}
     log = capsys.readouterr().out
     assert '"result": "answer"' in log
@@ -140,50 +146,73 @@ def test_empty_cells_offer_to_drop_the_rows(site, onboarding):
     ],
 )
 def test_bad_files_get_a_plain_sentence(site, body, says):
-    r = site[1].post("/api/hosted/check/columns", content=body, headers=W)
+    r = site[1].post("/check/columns", content=body, headers=W)
     assert r.status_code == 400 and says in r.json()["detail"], r.text
 
 
 def test_excel_style_text_encoding_is_read(site):
-    r = site[1].post(
-        "/api/hosted/check/columns", content="café,b\n1,2\n".encode("cp1252"), headers=W
-    )
+    r = site[1].post("/check/columns", content="café,b\n1,2\n".encode("cp1252"), headers=W)
     assert r.json()["columns"][0]["name"] == "café"
 
 
-def test_limits_and_who_may_call(site, monkeypatch):
+def test_limits_and_who_may_call(site):
     h, c = site
-    assert c.post("/api/hosted/check/columns", content=b"a,b\n1,2\n").status_code == 403
-    assert c.post("/api/hosted/check/columns", content=b"a,b\n1,2\n",
+    assert c.post("/check/columns", content=b"a,b\n1,2\n").status_code == 403
+    assert c.post("/check/columns", content=b"a,b\n1,2\n",
                   headers=W | {"origin": "https://evil.test"}).status_code == 403  # fmt: skip
-    big = b"a,b\n" + b"1" * (check.MAX_BYTES + 1)
-    assert c.post("/api/hosted/check/columns", content=big, headers=W).status_code == 413
-    assert (
-        c.post("/api/hosted/check/run", content=b'{"x":1}\na,b\n1,2\n', headers=W).status_code
-        == 400
-    )
-    monkeypatch.setattr(check, "WAIT_SECONDS", 0.01)
-    with h.checker.gate:
-        assert (
-            c.post("/api/hosted/check/columns", content=b"a,b\n1,2\n", headers=W).status_code == 503
-        )
-    codes = [c.post("/api/hosted/check/useful?yes=true", headers=W).status_code for _ in range(70)]
+    big = b"a,b\n" + b"1" * (MAX_BYTES + 1)
+    assert c.post("/check/columns", content=big, headers=W).status_code == 413
+    assert c.post("/check/run", content=b'{"x":1}\na,b\n1,2\n', headers=W).status_code == 400
+    for who in "wxyz":
+        h.checker.enter(who)
+    r = c.post("/check/columns", content=b"a,b\n1,2\n", headers=W)
+    assert r.status_code == 503 and r.headers["retry-after"]
+    for who in "wxyz":
+        h.checker.leave(who)
+    assert not h.checker.inside
+    codes = [c.post("/check/useful?yes=true", headers=W).status_code for _ in range(70)]
     assert codes[0] == 200 and codes[-1] == 429
 
 
 def test_too_many_traits_for_the_server_is_refused_before_computing(monkeypatch, onboarding):
     monkeypatch.setattr(check, "MAX_CELLS", 1000)
-    with pytest.raises(check.CheckError, match="fewer traits"):
+    with pytest.raises(CheckError, match="fewer traits"):
         check.run(onboarding[0], check.Answers(**GOOD))
 
 
-def test_the_made_up_example_is_counted_apart_from_a_visitors_own_file(site, onboarding, capsys):
-    _, c = site
-    assert _run(c, check.EXAMPLE.read_bytes()).json()["example"] is True
-    assert '"example": true' in capsys.readouterr().out
-    _, csv, _ = onboarding
-    assert _run(c, csv + b"\n").json()["example"] is False
-    assert '"example": false' in capsys.readouterr().out
+def test_the_made_up_examples_are_ready_and_counted_apart(site, capsys):
+    h, c = site
+    h.checker.warm().result()
+    for name, e in h.checker.examples.items():
+        csv = h.checker.example_files[name]
+        head = json.dumps(e["answers"] | {"drop_rows": False, "compare": ""}).encode()
+        assert h.checker._ready_answer(name, head)
+        got = c.post("/check/run", content=head + b"\n" + csv, headers=W).json()
+        fresh = check.answer(head, csv)
+        assert got.pop("example") is True and got == json.loads(json.dumps(fresh))
+        other = c.post("/check/run", content=head + b"\n" + csv + b"\n", headers=W).json()
+        assert other["example"] is False
+    log = capsys.readouterr().out
+    assert log.count('"example": true') == 2 and log.count('"example": false') == 2
+
+
+def test_the_home_page_quotes_what_the_example_really_says(site):
+    e = site[0].checker.examples["picked"]
+    out = check.answer(json.dumps(e["answers"]).encode(), site[0].checker.example_files["picked"])
+    home = (SITE / "index.html").read_text()
+    lo, hi = re.findall(r"[+-][\d.]+\d", out["range"])
+    for number in (out["effect"].split()[0], out["plain_comparison"].split()[0], lo, hi):
+        assert number in home, number
+    assert out["differed_on"] == "plan"
+
+
+def test_a_chosen_change_to_the_example_is_worked_out_afresh(site):
+    h, c = site
+    h.checker.warm().result()
+    e = h.checker.examples["picked"]
+    head = json.dumps(e["answers"] | {"how": "unknown"}).encode()
+    out = c.post("/check/run", content=head + b"\n" + h.checker.example_files["picked"], headers=W)
+    assert out.json()["kind"] == "refused"
 
 
 def test_a_crash_never_puts_the_visitors_data_in_the_log_or_the_reply(
@@ -197,3 +226,136 @@ def test_a_crash_never_puts_the_visitors_data_in_the_log_or_the_reply(
     seen = capsys.readouterr()
     assert r.status_code == 500 and "SECRET" not in r.text + seen.out + seen.err
     assert '"error": "ValueError"' in seen.out
+
+
+# ----- files as people really export them (ADR-059) -----
+def _table(text):
+    return read_table(text if isinstance(text, bytes) else text.encode(), check.SHAPE)
+
+
+@pytest.mark.parametrize(
+    "text, first, note",
+    [
+        ("a;b\n1.200,50;x\n3,5;y\n", [1200.5, "x"], "'a' as numbers"),
+        ("a\tb\n1\t2\n", [1, 2], ""),
+        ("a,b\n1,2\n".encode("utf-16"), [1, 2], ""),
+        ('a,b\n"$1,200",12%\n$3,5%\n', [1200, 12], "'b' as numbers"),
+        ('a,b\n"Rs. 1,20,000",1\n', [120000, 1], "numbers"),
+        ("a,b\n(300),NA\n200,5\n", [-300, None], ""),
+        ("My report,,\n\nid,b,c\n1,2,3\nTotal,2,3\n", [1, 2, 3], "which is a total"),
+        ("a,b\n1,2,\n3,4,\n", [1, 2], ""),
+        ("plan,b\nNone,1\npro,2\n", ["None", 1], ""),
+        ("phone,b\n555-1234,1\n", ["555-1234", 1], ""),
+    ],
+)
+def test_real_exports_are_read_and_every_change_is_told(text, first, note):
+    t = _table(text)
+    got = [None if pd.isna(v) else v for v in t.df.iloc[0]]
+    assert got == first and note in " ".join(t.notes)
+
+
+def test_a_loose_comma_never_shifts_values_silently():
+    with pytest.raises(CheckError, match="more values than there are column names"):
+        _table("a,b\nRs. 1,200,1\n")
+    with pytest.raises(CheckError, match="more values than there are column names"):
+        _table("a,b\n1,2\n1,2\n1,200,3\n")
+
+
+def test_repeated_customers_are_refused_because_the_range_would_be_too_narrow(site, onboarding):
+    df = pd.concat([onboarding[0].head(1500)] * 4)
+    r = _run(site[1], df.to_csv(index=False).encode())
+    assert r.status_code == 400 and "more than once" in r.json()["detail"]
+    # a company column that repeats is fine when something else identifies the row
+    df = onboarding[0].head(3000).assign(company=np.arange(3000) % 200)
+    assert _run(site[1], df.to_csv(index=False).encode()).status_code == 200
+
+
+def test_where_people_get_stuck_is_counted_without_their_words(site, capsys):
+    _run(site[1], b"secret_column,b\n1,2\n")
+    log = capsys.readouterr().out
+    assert '"stopped"' in log and '"wrong_file"' in log and "secret" not in log
+
+
+def test_feedback_is_masked_and_limited(site, capsys):
+    c = site[1]
+    assert c.post("/check/feedback", content=b"It broke.\nMail me: jo@example.com", headers=W).json()["thanks"]  # fmt: skip
+    log = capsys.readouterr().out
+    assert "It broke. Mail me:" in log and "jo@example.com" not in log and log.count("\n") == 1
+    assert c.post("/check/feedback", content=b"x" * 5000, headers=W).status_code == 413
+    assert c.post("/check/feedback", content=b"hi").status_code == 403
+
+
+def test_pages_answer_while_a_check_runs_and_extra_uploads_are_turned_away(site, monkeypatch):
+    import threading
+
+    h, c = site
+    going, free = threading.Event(), threading.Event()
+
+    def slow(*_):
+        going.set()
+        free.wait(20)
+        return {"rows": 1, "columns": [], "notes": [], "dates": []}
+
+    monkeypatch.setattr(check, "open_file", slow)
+    codes = []
+    ts = [threading.Thread(target=lambda: codes.append(c.post("/check/columns", content=b"a,b\n1,2\n", headers=W).status_code)) for _ in range(2)]  # fmt: skip
+    [t.start() for t in ts]
+    assert going.wait(10)
+    while h.checker.inside.total() < 2:
+        pass
+    assert c.get("/healthz").status_code == 200 and c.get("/check").status_code == 200
+    assert c.post("/check/columns", content=b"a,b\n1,2\n", headers=W).status_code == 503
+    free.set()
+    [t.join() for t in ts]
+    assert codes == [200, 200] and not h.checker.inside
+
+
+def test_the_server_starts_without_the_heavy_libraries():
+    code = "import ceteris.web.hosted, sys; print([m for m in ('pandas', 'sklearn', 'statsmodels') if m in sys.modules])"
+    assert subprocess.run([sys.executable, "-c", code], capture_output=True, text=True).stdout.strip() == "[]"  # fmt: skip
+
+
+# ----- the site around it -----
+def test_pages_share_one_header_and_every_link_leads_somewhere(site):
+    root = SITE.parents[3]
+    done = subprocess.run([sys.executable, "scripts/site_shell.py", "--check"], cwd=root, capture_output=True, text=True)  # fmt: skip
+    assert done.returncode == 0, done.stdout
+    c = site[1]
+    for page in SITE.glob("*.html"):
+        text = page.read_text()
+        for url in set(re.findall(r'(?:href|src)="([^"]+)"', text)):
+            if url.startswith(("http", "#")):
+                continue
+            path, _, anchor = url.partition("#")
+            r = c.get("/" + path.lstrip("/"))
+            assert r.status_code == 200, (page.name, url)
+            assert not anchor or f'id="{anchor}"' in r.text, (page.name, url)
+
+
+def test_unknown_pages_get_a_page_and_share_files_exist(site):
+    c = site[1]
+    r = c.get("/no/such/page")
+    assert r.status_code == 404 and "doesn't exist" in r.text and 'href="/site.css"' in r.text
+    for f in ("robots.txt", "sitemap.xml", "share.png"):
+        assert c.get("/" + f).status_code == 200
+
+
+def test_the_installed_copy_has_the_same_page_with_words_true_there(tmp_path, capsys):
+    from ceteris.web.app import create_app
+
+    c = TestClient(create_app(home=tmp_path, trace_dir=None), base_url="http://127.0.0.1")
+    page = c.get("/check").text
+    assert (
+        "stays on this computer" in page
+        and "sent to our server" not in page
+        and "data-local" in page
+    )
+    for url in set(re.findall(r'(?:href|src)="([^"#?]+)"', page)):
+        if not url.startswith("http"):
+            assert c.get("/" + url.lstrip("/")).status_code == 200, url
+    examples = c.get("/examples.json").json()
+    for e in examples.values():
+        body = json.dumps(e["answers"]).encode() + b"\n" + c.get("/" + e["file"]).content
+        assert c.post("/check/run", content=body, headers=W).json()["kind"] == "answer"
+        assert c.post("/check/run", content=body).status_code == 403
+    assert capsys.readouterr().out == ""
