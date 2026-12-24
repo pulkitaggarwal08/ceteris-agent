@@ -21,7 +21,7 @@ from ceteris.agents.data import DROP_ROWS_HINT, guess_yes, prepare, profile
 from ceteris.orchestrator import AskError, AskInputs, ask
 from ceteris.schema import CausalQuestion, Evidence, RolloutStory
 from ceteris.trace import Trace
-from ceteris.web import dated
+from ceteris.web import choices, dated, report
 from ceteris.web.check_api import MAX_BYTES
 from ceteris.web.limits import CheckError
 from ceteris.web.plain import plain_doubts, plain_feature, plain_reason, plain_settle
@@ -57,6 +57,8 @@ class Answers(BaseModel):
     change: str = Name
     result: str = Name
     got_it: str | None = Field(None, max_length=300)
+    didnt: str = Name  # only when the column has more than two kinds of value, blanks included
+    result_yes: str = Name  # for a result in words: the one that counts
     decided_by: list[str] = Field(default=[], max_length=MAX_TRAITS)
     decided_by_other: str = Name  # something that isn't in the file: leads to a refusal
     traits: list[str] = Field(default=[], max_length=MAX_TRAITS)
@@ -77,7 +79,27 @@ class Answers(BaseModel):
 def open_file(body: bytes) -> dict:
     """What the page needs to ask its questions, once the file is chosen."""
     t = read_table(body, SHAPE)
-    return columns(t.df) | {"notes": t.notes, "dates": dated.date_columns(t.df)}
+    dates = dated.date_columns(t.df)
+    notes = [*t.notes, *_status_note(t.df)]
+    return columns(t.df) | {"notes": notes, "dates": dates}
+
+
+STATUS = re.compile(r"(?:^|[ _.-])(?:status|state)$", re.I)
+NOT_DONE = re.compile(
+    r"fail|refund|cancel|void|declin|disput|charge.?back|incomplete|uncaptured|^test$", re.I
+)
+
+
+def _status_note(df: pd.DataFrame) -> list[str]:
+    """A payments export holds failed and refunded rows too. Nothing is dropped, so say so before they are counted."""
+    for c in df.columns:
+        if STATUS.search(c) and df[c].nunique() <= choices.MOST_VALUES:
+            bad = [str(v) for v in df[c].dropna().unique() if NOT_DONE.search(str(v))]
+            if bad and len(bad) < df[c].nunique():
+                return [
+                    f"'{c}' has rows marked {' and '.join(bad[:3])}. Every row is counted, so remove the ones that shouldn't be, unless '{c}' is your result."
+                ]
+    return []
 
 
 def answer(head: bytes, csv: bytes) -> dict:
@@ -92,14 +114,52 @@ def answer(head: bytes, csv: bytes) -> dict:
     if a.how == "everybody":
         if not (a.when and a.number and a.launched):
             raise CheckError("Choose the date column, the number and the launch date.", "answers")
-        out = dated.run(t.df, a.when, a.number, a.launched, a.compare, a.happened)
-        out["report"] = dated.report(out, a.launched)
+        out = dated.run(t.df, a.when, a.number, a.launched, a.compare, a.happened, t.percent)
+        out["notes"] = t.notes + out["notes"]
+        out["report"] = report.page(
+            out,
+            [
+                f"Launch date: {a.launched:%-d %B %Y}.",
+                f"Number: {'rows in each day' if a.number == dated.COUNT_ROWS else a.number}. Dates: {a.when}.",
+                *([f"Compared with: {a.compare}."] if a.compare else []),
+            ],
+            "The log ratio of the mean of the whole weeks after the launch to the mean of as many weeks before it, compared with the same ratio at every earlier date in the file (ADR-058).",
+            [],
+        )
     else:
         if not (a.change and a.result):
             raise CheckError("Choose who got the launch and the result you care about.", "answers")
+        for n in (a.change, a.result):
+            if n not in t.df.columns:
+                raise CheckError(f"'{n}' isn't a column in this file. Choose the file again.", "wrong_file")  # fmt: skip
         refuse_repeated_people(t.df)
-        out = run(t.df, a)
-    return out | {"how": a.how, "notes": t.notes}
+        df, notes = t.df, list(t.notes)
+        if a.didnt:
+            df, said = choices.who_got_it(df, a.change, a.got_it or "", a.didnt)
+            a = a.model_copy(update={"got_it": None, "didnt": ""})
+            notes.append(said)
+        if a.result_yes:
+            if a.result in (a.change, *a.decided_by, *a.traits):
+                raise CheckError("The result can't also be the launch or a trait.", "same_column")
+            df, name = choices.result_as_yes_no(df, a.result, a.result_yes)
+            a = a.model_copy(update={"result": name, "result_yes": ""})
+        out = run(df, a)
+        used = out.pop("rows_used", None)
+        if used is not None and used < len(df):
+            notes.append(f"{len(df) - used:,} rows with empty cells were left out.")
+        out["notes"] = notes
+        out["report"] = report.page(
+            out,
+            [
+                f"Launch: {a.change}. Result: {a.result}.",
+                f"How people got it: {HOW[a.how].lower()}.",
+                *([f"What decided it: {', '.join([*a.decided_by, a.decided_by_other]).strip(', ')}."] if a.how in ("opt_in", "targeted") and (a.decided_by or a.decided_by_other) else []),
+                *([f"Known before the launch: {', '.join(a.traits)}."] if a.traits and a.how != "unknown" else []),
+            ],
+            out.pop("method", ""),
+            report.technical_lines(out["report"]),
+        )  # fmt: skip
+    return out | {"how": a.how}
 
 
 def columns(df: pd.DataFrame) -> dict:
@@ -110,6 +170,27 @@ def columns(df: pd.DataFrame) -> dict:
         item = {"name": p.name, "number": p.type in ("integer", "number"), "missing": p.missing,
                 "two_values": p.distinct == 2, "usable": p.unusable_reason is None,
                 "why_not": p.unusable_reason or ""}  # fmt: skip
+        few = 1 <= p.distinct <= choices.MOST_VALUES
+        words = p.type not in ("integer", "number")
+        if p.distinct == 2 and not words:  # 0 and 1 need no question; 1 and 2 do
+            words = guess_yes(list(pd.unique(s))) is None
+        obvious = (
+            p.distinct == 2 and guess_yes(list(pd.unique(s))) is not None
+        )  # yes/no, true/false
+        if few and words and p.distinct > 1 and not obvious:
+            item["result_values"] = _values(s)
+        # Who got it, in anything but two tidy values: "Yes" or blank, a date or blank, control/A/B
+        if item["number"] and len(s) and (s.abs().max() > 10 or not (s % 1 == 0).all()):
+            few = False  # an amount, not a variant's number
+        blank_means_no = bool(p.missing) and (p.distinct == 1 or not item["number"])
+        if p.distinct != 2 and ((few and p.distinct > 1 and p.distinct <= (MOST_VARIANTS if item["number"] else choices.MOST_VALUES)) or blank_means_no):  # fmt: skip
+            vals = _values(s) if few else []
+            no = next((v for v in vals if v.lower() in CONTROL), "")
+            item["split"] = {
+                "values": vals, "blank": bool(p.missing),
+                "got": "" if len(vals) > 1 else vals[0] if vals else choices.ANY,
+                "didnt": no or (choices.BLANK if p.missing and len(vals) <= 1 else ""),
+            }  # fmt: skip
         if p.distinct == 2:
             vals = list(pd.unique(s))
             guess = guess_yes(vals)
@@ -117,6 +198,14 @@ def columns(df: pd.DataFrame) -> dict:
             item["got_it_guess"] = None if guess is None else str(guess)
         out.append(item)
     return {"rows": len(df), "columns": out}
+
+
+MOST_VARIANTS = 6  # a number with more values than this is an amount, not a list of variants
+CONTROL = {"control", "holdout", "none", "no", "off", "0", "baseline", "original", "false", "default"}  # fmt: skip
+
+
+def _values(s: pd.Series) -> list[str]:
+    return sorted({choices.label(v) for v in pd.unique(s)})
 
 
 class _Visitor:
@@ -187,7 +276,9 @@ def _as_they_are(df: pd.DataFrame, a: Answers, traits: list[str]) -> tuple[float
 
 
 def _rests_on(said: str, a: Answers, traits: list[str], needs_driver: bool) -> str:
-    """The method's own sentence is hard going for picked, chosen and dated launches; this says the same plainly."""
+    """The method's own sentence is hard going; this says the same plainly."""
+    if a.how == "randomized":
+        return "This is right only if chance alone decided who got it."
     if a.how == "staggered":
         return (
             "This is right only if both groups would have changed by the same amount without the launch, and nobody can "
@@ -201,6 +292,20 @@ def _rests_on(said: str, a: Answers, traits: list[str], needs_driver: bool) -> s
         f"This is right only if you named everything that mattered. It compares customers who were alike on {these}. If "
         f"anything else both decided who got the launch and affects {plain_feature(a.result)}, the number is off and no check would notice."
     )
+
+
+def _plain_check(name: str, status: str, plain: str, detail: str, clear: bool) -> str:
+    """The two checks whose short wording claims more than they show."""
+    if name == "sensitivity" and status == "pass":
+        return (
+            "Only one that mattered more than everything you ticked. Ceteris can't see whether there is one: that part "
+            "is up to you."
+        )
+    if name == "model_agreement" and status == "pass" and clear:
+        m = re.search(r"boosted fit gives \S+ \((\S+) to (\S+)\)", detail)
+        if m and float(m.group(1)) <= 0 <= float(m.group(2)):
+            return "Partly. A more flexible model gives a similar size, but it is less sure: its own range includes no effect."
+    return plain
 
 
 def _number(x: float, half: float, binary: bool) -> str:
@@ -324,8 +429,11 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
         empty = DROP_ROWS_HINT in res.error
         raise CheckError(res.error, "empty_cells" if empty else "not_usable", can_drop_rows=empty)
     v, ro = res.verdict, res.readout or {}
-    checks = [{"question": c["question"], "status": c["status"], "words": c["status_words"], "plain": c["plain"]} for c in ro["checks"]]  # fmt: skip
-    base = {"checks": checks, "report": res.markdown}
+    e = v.estimate
+    clear = e is not None and not e.ci_low <= 0 <= e.ci_high
+    checks = [{"question": c["question"], "status": c["status"], "words": c["status_words"],
+               "plain": _plain_check(c["name"], c["status"], c["plain"], c["detail"], clear)} for c in ro["checks"]]  # fmt: skip
+    base = {"checks": checks, "report": res.markdown, "method": ro["body"]}
     if v.label == "refused":
         return base | {
             "kind": "refused",
@@ -334,14 +442,12 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
             "can_say": _can_say(ro["can_say"]),
             "settle": [_settle(x, plain_feature(a.result)) for x in ro["settle"]],
         }
-    e = v.estimate
-    clear = not e.ci_low <= 0 <= e.ci_high
     binary = "percentage points" in ro["effect"]
     half = (e.ci_high - e.ci_low) / 2
     said, differed = _as_they_are(df, a, traits) if needs_driver else (None, "")
     effect, low, high = (_number(x, half, binary) for x in (e.value, e.ci_low, e.ci_high))
     return base | {
-        "kind": "answer" if clear else "unclear",
+        "kind": "answer" if clear else "unclear", "rows_used": e.n_treated + e.n_control,
         "headline": _headline(plain_feature(a.result), e.value, e.ci_low, e.ci_high, effect),
         "effect": effect,
         "range": f"Most likely between {low.removesuffix(' points')} and {high}.",

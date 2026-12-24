@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 
 from ceteris.web.check_api import SITE
 
-FILES = ("site.css", "site.js", "check.js", "favicon.svg", "examples.json", "example-picked.csv",
+FILES = ("site.css", "site.js", "check.js", "xlsx.js", "favicon.svg", "examples.json", "example-picked.csv",
          "example-everybody.csv")  # fmt: skip
 NAV = '<nav id="site-nav" class="site-nav" aria-label="Main"><a href="/">Ask, plan and past results</a></nav>'
 PRIVACY = (

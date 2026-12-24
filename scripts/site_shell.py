@@ -16,8 +16,8 @@ URL = "https://ceteris.onrender.com"
 CODE = "https://github.com/pulkitaggarwal08/ceteris-agent"
 
 PAGES = {  # file: (address, title, description)
-    "index.html": ("/", "Ceteris: did your launch work?", "You shipped without an A/B test. Add a spreadsheet and see how much the launch really changed your numbers, or be told plainly that your data can't tell. Free, no account."),
-    "check.html": ("/check", "Check your launch: Ceteris", "Add one CSV, answer a few questions, and see whether your launch changed your numbers, even if everybody got it. Free, no account, nothing stored."),
+    "index.html": ("/", "Ceteris: did your launch work?", "You shipped without an A/B test. Add a spreadsheet and see whether the launch changed your numbers, and by about how much, or be told plainly that your data can't tell. Free, no account."),
+    "check.html": ("/check", "Check your launch: Ceteris", "Add one file, answer a few questions, and see whether your launch changed your numbers, even if everybody got it. Free, no account, nothing stored."),
     "how-to-use.html": ("/how-to-use.html", "How Ceteris works", "Which file to bring, how the comparison is made, how to read the answer, and what it can't tell you."),
     "faq.html": ("/faq.html", "Questions about Ceteris", "Short answers about your data, trust, limits and how the numbers are worked out."),
     "download.html": ("/download.html", "Run Ceteris on your own computer", "Install Ceteris with one command and check launches without sending your file anywhere."),

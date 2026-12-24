@@ -1,8 +1,8 @@
 # Changelog
 
 ## 0.1.0 (not yet released)
-**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-059)**
-- `/check`, on the website and in `ceteris serve`: one CSV and a few questions. No account, no AI, and the file is
+**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-060)**
+- `/check`, on the website and in `ceteris serve`: one file and a few questions. No account, no AI, and the file is
   never saved.
 - **Launches everybody got:** compares the weeks after with the weeks before, and that change with the same measure
   at every earlier date. It says whether the number moved more than usual, never why. Its pass marks were set before
@@ -12,6 +12,14 @@
   customer appears twice, or where a loose comma shifts the columns, is refused with the reason.
 - **Holds up on a small server:** pages are served while a check runs, extra uploads wait their turn, and the server
   starts without loading the statistics libraries. The examples' answers are worked out when the image is built.
+- **Excel files** open too. The browser turns the first sheet into CSV, so the server never unpacks one. Files can be
+  dropped on the page.
+- **Any column can say who got it:** a word or a blank, a date or a blank, or one variant out of several. A result in
+  words, such as Active or Cancelled, asks which one counts.
+- **Two silent wrong answers fixed before release.** An export of orders passed as one row per customer when each
+  order had its own number. And `1.030`, as much of Europe writes 1,030, was read as a little over one.
+- **Weekly numbers:** the week of a midweek launch is left out, because it is partly before and partly after.
+- The downloaded report is a page that says what the answer says, with the raw figures at the end.
 - The website is rewritten around the check, with share previews, a page for wrong addresses, and small print.
 - The install command now installs from GitHub; the PyPI package was never published.
 

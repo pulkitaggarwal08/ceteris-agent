@@ -566,24 +566,27 @@ class Hosted:
             with self.lock:
                 recent = [t for t in self.check_log.get(ip, []) if now - t < 3600]
                 if len(recent) >= self.s.checks_per_ip_per_hour:
+                    wait = max(1, round((3600 - (now - min(recent))) / 60))
                     raise HTTPException(
-                        429, "That's a lot of checks from your network this hour. Try again later."
+                        429,
+                        f"That's a lot of checks from your network this hour. Try again in about {wait} minute{'s' if wait > 1 else ''}.",
                     )
                 self.check_log[ip] = [*recent, now]
             return ip
 
         add_check_routes(site, self.checker, check_allowed)
 
-        @site.get("/check")
-        def check_page():
-            self.checker.log("page_opened")
+        @site.api_route("/check", methods=["GET", "HEAD"])
+        def check_page(request: Request):
+            if request.method == "GET":
+                self.checker.log("page_opened")
             return HTMLResponse((SITE / "check.html").read_text())
 
-        @site.get("/healthz")
+        @site.api_route("/healthz", methods=["GET", "HEAD"])
         def healthz():
             return {"ok": True, "sessions": len(self.sessions)}
 
-        @site.get("/app")
+        @site.api_route("/app", methods=["GET", "HEAD"])
         def app_page():
             return HTMLResponse(hosted_index(), headers={"Cache-Control": "no-cache"})
 

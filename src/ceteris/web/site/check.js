@@ -6,6 +6,7 @@
   const form = $("form");
   const LOCAL = document.body.hasAttribute("data-local"); // an installed copy: nothing is counted or sent
   const ROWS = "\u0000rows"; // "how many rows there are each day"; the server knows this name
+  const ANY = "\u0000any", BLANK = "\u0000blank", REST = "\u0000rest"; // web/choices.py knows these too
   const MAX = 5 * 1024 * 1024;
   let file = null;
   let cols = [];
@@ -66,8 +67,9 @@
 
   function options(sel, names, empty) {
     const old = sel.value;
-    sel.replaceChildren(h("option", { value: "" }, empty), ...names.map((n) => h("option", { value: n }, n)));
-    if (names.includes(old)) sel.value = old;
+    const pairs = names.map((n) => (Array.isArray(n) ? n : [n, n]));
+    sel.replaceChildren(h("option", { value: "" }, empty), ...pairs.map(([v, t]) => h("option", { value: v }, t)));
+    if (pairs.some(([v]) => v === old)) sel.value = old;
   }
 
   const chosen = (name) => (form.querySelector(`input[name=${name}]:checked`) || {}).value || "";
@@ -75,16 +77,21 @@
   const ticked = (id) => [...$(id).querySelectorAll("input:checked")].map((x) => x.value);
 
   function ticks(id, list, keep) {
+    const on = $(id).contains(document.activeElement) ? document.activeElement.value : null; // keep the keyboard's place
     $(id).replaceChildren(...list.map((c) => h("label", { class: "tick" },
       h("input", { type: "checkbox", value: c.name, checked: c.usable && keep.includes(c.name), disabled: !c.usable }),
-      h("span", {}, c.name, c.usable ? null : h("small", {}, " (can't be used: " + c.why_not + ")")))));
+      h("span", {}, c.name, h("small", {}, !c.usable ? ` (can't be used: ${c.why_not})` : c.missing ? ` (${c.missing.toLocaleString()} empty)` : "")))));
+    if (on !== null) [...$(id).querySelectorAll("input")].find((x) => x.value === on)?.focus();
   }
 
-  const twoValued = () => cols.filter((c) => c.two_values).map((c) => c.name);
+  // Two tidy values first; then a date or blank, a word or blank, or several variants.
+  const canSplit = () => [...cols.filter((c) => c.two_values), ...cols.filter((c) => c.split)].map((c) => c.name);
+  const canCount = () => cols.filter((c) => (c.number && c.usable) || c.two_values || c.result_values).map((c) => c.name);
 
   function whoNote(who) {
     if (who === "everybody" && !dates.length) return "This file has no column of dates. Export the number for each day (or each week), with the date beside it, and choose the file again.";
-    if (who === "some" && !twoValued().length) return "No column in this file has exactly two values, so nothing says who got the launch and who didn't. Add a yes/no column and choose the file again.";
+    if (who === "everybody" && dates.every((d) => d.step === "other")) return "The dates in this file are more than a week apart. Monthly numbers hide too much to judge one launch, so export the same number for each day or each week and choose the file again.";
+    if (who === "some" && !canSplit().length) return "Nothing in this file says who got the launch and who didn't. Add a column with yes or no for each customer and choose the file again.";
     return "";
   }
 
@@ -101,14 +108,15 @@
 
   function refreshEverybody() {
     const d = dates.find((x) => x.name === $("when").value);
-    const names = cols.filter((c) => c.number && c.name !== $("when").value).map((c) => c.name);
+    const names = cols.filter((c) => c.number && c.usable && c.name !== $("when").value).map((c) => c.name);
     const old = $("number").value;
     options($("number"), names, "Choose");
     if (d && d.repeats) $("number").append(h("option", { value: ROWS }, "How many rows there are each day"));
     if (old === ROWS && d && d.repeats) $("number").value = ROWS;
     else if (!old && names.length === 1 && !(d && d.repeats)) $("number").value = names[0];
     $("number-note").hidden = !(d && d.repeats);
-    $("number-note").textContent = "Some days have several rows. They are added up for each day, so choose an amount or the row count, not an average or a rate.";
+    $("number-note").textContent = d && d.by ? `Each date has a row for every ${d.by}. They are added up. If only some of them got the launch, give each ${d.by} its own column (a pivot table does this), then choose the one that got it here and another one as the comparison.`
+      : "Some dates have several rows. They are added up for each date, or averaged if the name says it is an average or a rate.";
     options($("compare"), names.filter((n) => n !== $("number").value), "No");
     if (d) { $("launched").min = d.first; $("launched").max = d.last; }
   }
@@ -116,19 +124,32 @@
   function refreshSome() {
     const change = $("change").value, result = $("result").value, kind = how();
     const c = cols.find((x) => x.name === change);
-    const ask = Boolean(c && c.values && !(c.values.every((v) => ["0", "1", "0.0", "1.0"].includes(v))));
+    const s = c && c.split;
+    const ask = Boolean(s || (c && c.values && !(c.values.every((v) => ["0", "1", "0.0", "1.0"].includes(v)))));
     $("f-got").hidden = !ask;
+    $("f-didnt").hidden = !s;
     if (ask && $("got").dataset.for !== change) {
-      options($("got"), c.values, "Choose");
-      $("got").value = c.got_it_guess || "";
+      const any = s && (s.blank || s.values.length > 2) ? [[ANY, s.blank && !s.values.includes(s.didnt) ? "Anything filled in" : "Any other value"]] : [];
+      options($("got"), s ? [...s.values, ...any] : c.values, "Choose");
+      $("got").value = (s ? s.got : c.got_it_guess) || "";
+      if (s) {
+        options($("didnt"), [...s.values, ...(s.blank ? [[BLANK, "Blank"]] : []), [REST, "Everyone else"]], "Choose");
+        $("didnt").value = s.didnt;
+      }
       $("got").dataset.for = change;
+    }
+    const r = cols.find((x) => x.name === result), words = Boolean(r && r.result_values);
+    $("f-counts").hidden = !words;
+    if (words && $("counts").dataset.for !== result) {
+      options($("counts"), r.result_values, "Choose");
+      $("counts").dataset.for = result;
     }
     const picked = kind === "targeted" || kind === "opt_in";
     const dated = kind === "staggered";
     $("f-decided").hidden = !picked;
     $("f-dated").hidden = !dated;
     $("s-traits").hidden = kind === "unknown" || !kind;
-    const numbers = cols.filter((x) => x.number && x.name !== change && x.name !== result).map((x) => x.name);
+    const numbers = cols.filter((x) => x.number && x.usable && x.name !== change && x.name !== result).map((x) => x.name);
     options($("before"), numbers, "Choose");
     options($("before2"), numbers.filter((n) => n !== $("before").value), "Choose");
     options($("group"), cols.map((x) => x.name).filter((n) => n !== change && n !== result), "None");
@@ -150,12 +171,26 @@
 
   async function openFile(f, example) {
     const mine = ++turn;
+    let read = "";
     file = null;
     story = example || null;
     form.hidden = true;
     $("answer").hidden = true;
     problem("");
     const status = $("file-status");
+    if (/\.(xlsx|xlsm)$/i.test(f.name)) {
+      status.textContent = "Reading " + f.name + "…";
+      try {
+        if (!window.readWorkbook) await new Promise((ok, no) => document.head.append(h("script", { src: "xlsx.js", onload: ok, onerror: () => no(new Error("Couldn't load the Excel reader. Try again in a minute.")) })));
+        const got = await window.readWorkbook(f);
+        f = got.csv;
+        read = got.note;
+      } catch (e) {
+        if (mine === turn) status.textContent = e instanceof RangeError || e instanceof TypeError ? "That Excel file is damaged. Save it as CSV and add that file." : e.message;
+        return;
+      }
+      if (mine !== turn) return;
+    }
     if (f.size > MAX) { status.textContent = "That file is larger than 5 MB. Keep only the columns you need, or a random sample of customers."; return; }
     const done = waiting(status, "Reading " + f.name + "…");
     try {
@@ -166,21 +201,22 @@
       cols = got.columns;
       dates = got.dates;
       form.reset();
-      for (const id of ["change", "result", "before", "before2", "group", "test", "got", "when", "number", "compare"]) { $(id).replaceChildren(); delete $(id).dataset.for; }
+      for (const id of ["change", "result", "before", "before2", "group", "test", "got", "didnt", "counts", "when", "number", "compare"]) { $(id).replaceChildren(); delete $(id).dataset.for; }
       $("decided").replaceChildren();
       $("traits").replaceChildren();
-      options($("change"), twoValued(), "Choose");
-      options($("result"), cols.filter((c) => c.number || c.two_values).map((c) => c.name), "Choose");
+      options($("change"), canSplit(), "Choose");
+      options($("result"), canCount(), "Choose");
       options($("when"), dates.map((d) => d.name), "Choose");
       if (dates.length === 1) $("when").value = dates[0].name;
       form.hidden = false;
       const pick = (name, value) => { form.querySelector(`input[name=${name}][value=${value}]`).checked = true; };
       if (example) prefill(example.answers, pick);
-      else if (dates.length && !twoValued().length) pick("who", "everybody");
-      else if (!dates.length && twoValued().length) pick("who", "some");
+      else if (dates.length && !canSplit().length) pick("who", "everybody");
+      else if (!dates.length && canSplit().length) pick("who", "some");
       refresh();
-      status.textContent = [`${f.name}: ${got.rows.toLocaleString()} rows, ${cols.length} columns.`, ...got.notes, example ? example.story : ""].filter(Boolean).join(" ");
-      $("step-file").querySelector(".status").scrollIntoView({ block: "start" });
+      status.textContent = [`${f.name}: ${got.rows.toLocaleString()} rows, ${cols.length} columns.`, read, ...got.notes, example ? example.story : ""].filter(Boolean).join(" ");
+      $("shapes").open = false; // the questions come straight after the file
+      $("file-status").scrollIntoView({ block: "start" });
     } catch (e) {
       if (mine !== turn) return;
       done();
@@ -221,8 +257,11 @@
     }
     if (!$("change").value) return ["Choose the column that says who got the launch.", "change"];
     if (!$("f-got").hidden && !$("got").value) return ["Choose the value that means they got it.", "got"];
+    if (!$("f-didnt").hidden && !$("didnt").value) return ["Choose the value that means they didn't get it.", "didnt"];
+    if (!$("f-didnt").hidden && $("didnt").value === $("got").value) return ["Got it and didn't get it must be different values.", "didnt"];
     if (!$("result").value) return ["Choose the result you care about.", "result"];
     if ($("change").value === $("result").value) return ["The launch and the result must be different columns.", "result"];
+    if (!$("f-counts").hidden && !$("counts").value) return ["Choose the value that counts.", "counts"];
     if (!how()) return ["Say how people ended up with it.", "how"];
     if (!$("f-decided").hidden && !ticked("decided").length && !$("other").value.trim()) return ["Say what decided who got it. If it isn't in your file, name it.", "other"];
     if (!$("f-dated").hidden && !$("before").value) return ["Choose the result measured just before the launch.", "before"];
@@ -239,7 +278,7 @@
     const kind = how(), picked = !$("f-decided").hidden, dated = !$("f-dated").hidden;
     return {
       change: $("change").value, result: $("result").value, how: kind,
-      got_it: $("f-got").hidden ? null : $("got").value,
+      got_it: $("f-got").hidden ? null : $("got").value, didnt: $("f-didnt").hidden ? "" : $("didnt").value, result_yes: $("f-counts").hidden ? "" : $("counts").value,
       decided_by: picked ? ticked("decided") : [], decided_by_other: picked ? $("other").value.trim() : "",
       traits: kind === "unknown" ? [] : ticked("traits"), known_before: $("known").checked,
       before: dated ? $("before").value : "", before_that: dated ? $("before2").value : "", group: dated ? $("group").value : "",
@@ -272,8 +311,8 @@
   }
 
   function save(text) {
-    const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
-    const a = h("a", { href: url, download: "launch-check.md" });
+    const url = URL.createObjectURL(new Blob([text], { type: "text/html" }));
+    const a = h("a", { href: url, download: "launch-check.html" });
     document.body.append(a);
     a.click();
     a.remove();
@@ -286,7 +325,7 @@
   }
 
   function summary(o) {
-    const parts = o.kind === "refused" ? [o.headline, o.why, ...(o.settle || []).slice(0, 1)] : [o.headline, o.range, o.doubts.split(". ")[0].replace(/\.?$/, ".")];
+    const parts = o.kind === "refused" ? [o.headline, o.why, ...(o.settle || []).slice(0, 1)] : [o.headline, o.range, (o.rests_on || o.doubts).split(". ")[0].replace(/\.?$/, ".")];
     return parts.join("\n") + (LOCAL ? "" : `\nChecked with Ceteris: ${location.origin}/check`);
   }
 
@@ -354,7 +393,7 @@
       v.forEach((q, i) => { if (q === null) { pen = false; return; } path += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(q).toFixed(1); pen = true; });
       s.append(svg("path", { class: "daily", d: path }), svg("line", { class: "launch", x1: x(at), x2: x(at), y1: T - 8, y2: H - B }));
       const right = x(at) > W * 0.6;
-      s.append(svg("text", { class: "ax strong", x: x(at) + (right ? -6 : 6), y: T - 10, "text-anchor": right ? "end" : "start" }, "Launch, " + nice(d[at])));
+      s.append(svg("text", { class: "ax strong", x: x(at) + (right ? -6 : 6), y: T - 10, "text-anchor": right ? "end" : "start" }, "Launch, " + nice(c.launched || d[at])));
       const seg = (cls, from, to, q) => s.append(svg("line", { class: cls, x1: x(from), x2: x(to), y1: y(q), y2: y(q) }));
       seg("avg", Math.max(0, at - c.window), at - 1, c.before);
       seg("exp", at, v.length - 1, c.expected);
@@ -422,7 +461,23 @@
     if (!$("paste").value.trim()) { $("paste").focus(); return; }
     openFile(new File([$("paste").value], "pasted cells", { type: "text/csv" }));
   });
-  form.addEventListener("change", (e) => { if (e.target.id !== "known") refresh(); $("answer").hidden = true; problem(""); });
+  form.addEventListener("change", (e) => {
+    if (e.target.closest(".ticks-list")) $("known").checked = false; // it was said about the earlier ticks
+    if (e.target.id !== "known") refresh();
+    turn++; // a check still running answers the earlier choices
+    $("answer").hidden = true;
+    problem("");
+  });
+  // Drop a file anywhere on the page.
+  let over = 0;
+  const holdsFile = (e) => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+  const lit = (on) => { over = on ? over : 0; $("drop-zone").classList.toggle("over", on); };
+  addEventListener("dragenter", (e) => { if (holdsFile(e)) { over++; lit(true); } });
+  addEventListener("dragleave", (e) => { if (holdsFile(e) && --over <= 0) lit(false); });
+  addEventListener("dragover", (e) => { if (holdsFile(e)) e.preventDefault(); });
+  addEventListener("drop", (e) => { if (!holdsFile(e)) return; e.preventDefault(); lit(false); if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); });
+  // Nothing is kept, so leaving with half the answers filled in would lose them.
+  addEventListener("beforeunload", (e) => { if (file && !story && $("answer").hidden) e.preventDefault(); });
   form.addEventListener("submit", (e) => { e.preventDefault(); run(false); });
   $("drop").addEventListener("click", () => run(true));
   // check?try=picked opens an example straight away: the links on the other pages use it.

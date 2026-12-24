@@ -105,6 +105,10 @@ RANDOM_PLAIN = {
     ("balance", "warn"): (
         "Less than expected. The groups differ more than random assignment usually produces."
     ),
+    ("balance", "unavailable"): (
+        "Not tested: nothing known from before the launch was chosen, so a split that wasn't "
+        "really random can't be noticed."
+    ),
     ("balance", "fail"): (
         "No. The groups differ far more than random assignment would produce, so the 'random' "
         "claim is in doubt."
@@ -112,6 +116,10 @@ RANDOM_PLAIN = {
 }
 RANDOM_WHY_NOT_HIGH = {
     ("balance", "warn"): "the groups differ more than random assignment usually produces",
+    ("balance", "unavailable"): (
+        "nothing known from before the launch was chosen, so a split that wasn't really random "
+        "can't be noticed"
+    ),
 }
 
 EXPERIMENTAL_DID = (
