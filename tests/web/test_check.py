@@ -163,13 +163,12 @@ def test_limits_and_who_may_call(site):
     big = b"a,b\n" + b"1" * (MAX_BYTES + 1)
     assert c.post("/check/columns", content=big, headers=W).status_code == 413
     assert c.post("/check/run", content=b'{"x":1}\na,b\n1,2\n', headers=W).status_code == 400
-    for who in "wxyz":
-        h.checker.enter(who)
+    h.checker.inside.update("wxyz")
     r = c.post("/check/columns", content=b"a,b\n1,2\n", headers=W)
     assert r.status_code == 503 and r.headers["retry-after"]
-    for who in "wxyz":
-        h.checker.leave(who)
-    assert not h.checker.inside
+    h.checker.inside.clear()
+    assert c.post("/check/columns", content=b"a,b\n1,2\n", headers=W).status_code == 200
+    assert not h.checker.inside and not h.checker.arriving
     codes = [c.post("/check/useful?yes=true", headers=W).status_code for _ in range(70)]
     assert codes[0] == 200 and codes[-1] == 429
 
@@ -321,8 +320,7 @@ def test_a_refused_upload_is_read_to_the_end_so_the_reply_arrives(site):
     import asyncio
 
     h, c = site
-    for who in "wxyz":
-        h.checker.enter(who)
+    h.checker.arriving.update(ab=8)
     parts, sent = [b"x" * 1000] * 5, []
 
     async def receive():

@@ -444,14 +444,17 @@
   }
 
   async function openExample(name) {
+    const mine = ++turn;
     $("file-status").textContent = "Loading the example…";
     try {
       const all = await fetch("examples.json").then((r) => r.json());
       const r = await fetch(all[name].file);
       if (!r.ok) throw new Error();
-      openFile(new File([await r.blob()], all[name].file, { type: "text/csv" }), all[name]);
+      const csv = await r.blob();
+      if (mine !== turn) return; // they picked a file of their own meanwhile
+      openFile(new File([csv], all[name].file, { type: "text/csv" }), all[name]);
     } catch {
-      $("file-status").textContent = "Couldn't load the example. Try again in a minute.";
+      if (mine === turn) $("file-status").textContent = "Couldn't load the example. Try again in a minute.";
     }
   }
 

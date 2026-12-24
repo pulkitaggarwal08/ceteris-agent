@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from ceteris.methods.before_after import MIN_BLOCKS, WINDOWS, TooShort, before_after
-from ceteris.web.limits import CheckError
+from ceteris.web.limits import HUGE, CheckError
 
 COUNT_ROWS = "\x00rows"  # "how many rows there are each day": one row per order, sign-up or payment
 NOT_CAUSE = (
@@ -24,40 +24,63 @@ NEXT_TIME = (
 )
 
 
+WRITTEN_DAY = re.compile(
+    r"^([A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2}[ -][A-Za-z]{3,9}\.?[ -]\d{2,4})\b"
+)
+LONGEST = 60  # characters in a date with its time
+MOST_DAYS = 20 * 366  # a longer file is one wrong date, and every day in between would be filled in
+
+
 def parse_dates(s: pd.Series) -> pd.Series | None:
-    """Days, or None if this isn't a date column. 03/04/2026 is read whichever way gives evenly spaced days."""
+    """Days, or None if this isn't a date column. Each way of writing a date is read once, however often it is used."""
     if pd.api.types.is_numeric_dtype(s) or pd.api.types.is_bool_dtype(s):
         return None
     v = s.dropna().astype(str).str.strip()
-    if v.empty or not v.head(200).str.contains(r"\d").all():
+    if v.empty or v.str.len().max() > LONGEST or not v.head(200).str.contains(r"\d").all():
         return None
+    day = v.str.extract(WRITTEN_DAY)[0]  # "Jan 5 2026 10:32" and "Jan 5 2026 17:40" are one day
+    if day.notna().all():
+        v = day
+    counts = v.value_counts()
+    out = _parse(pd.Series(counts.index, dtype=object), counts.to_numpy())
+    if out is None:
+        return None
+    return v.map(dict(zip(counts.index, out, strict=True))).astype("datetime64[ns]" if out.dropna().empty else out.dtype).reindex(s.index)  # fmt: skip
+
+
+def _parse(v: pd.Series, times: np.ndarray) -> pd.Series | None:
+    """`v` holds different texts, `times` how often each is used. 03/04/2026 is read whichever way gives evenly spaced days."""
+
+    def share(ok: pd.Series) -> float:
+        return float(times[ok.to_numpy()].sum() / times.sum())
 
     def read(**kw):
+        if len(v) > 5000:  # this way of reading takes a tenth of a millisecond each
+            return None
         try:
             out = pd.to_datetime(v, errors="coerce", utc=True, **kw)
         except (ValueError, TypeError, OverflowError):
             return None
-        good = out.notna().mean()
-        return out.dt.tz_localize(None).dt.normalize() if good >= 0.99 else None
+        return out.dt.tz_localize(None).dt.normalize() if share(out.notna()) >= 0.99 else None
 
     weeks = _week_label(v)
     if weeks is not None:
-        return weeks.reindex(s.index)
-    if v.str.match(r"^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}").mean() > 0.99:
+        return weeks
+    if share(v.str.match(r"^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}")) > 0.99:
         # Only the written day matters: converting a time zone would move late orders to another day.
         days = v.str.extract(r"^(\d{4}[-/.]\d{1,2}[-/.]\d{1,2})")[0].str.replace(
             r"[/.]", "-", regex=True
         )
         out = pd.to_datetime(days, errors="coerce", format="%Y-%m-%d")
-        return out.reindex(s.index) if out.notna().mean() >= 0.99 else None
+        return out if share(out.notna()) >= 0.99 else None
     m = v.str.extract(r"^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})")
-    if m[0].notna().mean() > 0.99:
+    if share(m[0].notna()) > 0.99:
         a, b, y = (pd.to_numeric(m[i], errors="coerce") for i in range(3))
         y = y.where(y > 99, y + 2000)
         tries = []
         for mo, d in ((a, b), (b, a)):
             out = pd.to_datetime(pd.DataFrame({"year": y, "month": mo, "day": d}), errors="coerce")
-            if out.notna().mean() >= 0.99:
+            if share(out.notna()) >= 0.99:
                 gaps = np.diff(
                     np.unique(out.dropna().to_numpy().astype("datetime64[D]")).astype(int)
                 )
@@ -73,10 +96,19 @@ def parse_dates(s: pd.Series) -> pd.Series | None:
                 "Can't tell the day from the month in those dates. Write them like 2026-03-04 (year, month, day) and try again.",
                 "ambiguous_dates",
             )
-        return min(tries, key=lambda x: x[0])[1].reindex(s.index)
+        return min(tries, key=lambda x: x[0])[1]
     if v.head(200).str.contains(r"[A-Za-z]{3}|\d{4}").all() and not v.str.fullmatch(r"\d+").any():
-        out = read(format="mixed")
-        return None if out is None else out.reindex(s.index)
+        plain = v.str.replace(r"[.,]", "", regex=True).str.replace("-", " ")
+        for f in (
+            "%b %d %Y",
+            "%B %d %Y",
+            "%d %b %Y",
+            "%d %B %Y",
+        ):  # far quicker than guessing each one
+            out = pd.to_datetime(plain, errors="coerce", format=f)
+            if share(out.notna()) >= 0.99:
+                return out
+        return read(format="mixed")
     return None
 
 
@@ -181,6 +213,23 @@ def run(df: pd.DataFrame, when: str, number: str, launched: date, compare: str =
     repeats = bool(days.duplicated().any())
     rate = number != COUNT_ROWS and _is_average(number, percent)
     other_rate = bool(compare) and _is_average(compare, percent)
+    if (days.max() - days.min()).days > MOST_DAYS:
+        middle = days.median()
+        odd = max((days.min(), days.max()), key=lambda d: abs((d - middle).days))
+        raise CheckError(
+            f"One of the dates is far from the others: {odd:%Y-%m-%d}. Remove or correct that row and try again.",
+            "odd_date",
+        )
+    for c in (number, compare):
+        if (
+            c
+            and c != COUNT_ROWS
+            and pd.api.types.is_numeric_dtype(df[c])
+            and df[c].abs().max() > HUGE
+        ):
+            raise CheckError(
+                f"'{c}' has numbers too large to be real. Check the file and try again.", "huge"
+            )
     y = _series(df, days, number, repeats, rate)
     other = _series(df, days, compare, repeats, other_rate) if compare else None
     if repeats:
@@ -327,14 +376,18 @@ def _answer(
         )
     idx = list(y.index)
     n = r.weeks * per_week
+    first, last = (
+        max(0, launch - max(2 * n, 112 if unit == "day" else 26)),
+        launch + n,
+    )  # what the page draws
     out = {
         "kind": "answer" if r.beyond_usual else "unclear", "mode": "everybody", "headline": headline, "range": lead, "who": "",
         "effect": _pct(r.change), "value": r.change * 100, "low": r.low * 100, "high": r.high * 100, "unit": "%",
         "rests_on": "", "plain_comparison": "", "doubts": " ".join(doubts), "settle": [NEXT_TIME], "checks": checks,
         "chart": {
-            "dates": [f"{d:%Y-%m-%d}" for d in idx],
-            "values": [None if not np.isfinite(v) else round(float(v), 4) for v in y.to_numpy()],
-            "launch": launch, "window": n, "before": r.before, "after": r.after, "expected": r.expected, "unit": unit, "name": what,
+            "dates": [f"{d:%Y-%m-%d}" for d in idx[first:last]],
+            "values": [None if not np.isfinite(v) else round(float(v), 4) for v in y.to_numpy()[first:last]],
+            "launch": launch - first, "window": n, "before": r.before, "after": r.after, "expected": r.expected, "unit": unit, "name": what,
         },
     }  # fmt: skip
     return out

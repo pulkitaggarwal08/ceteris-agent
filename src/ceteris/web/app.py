@@ -7,6 +7,7 @@ import io
 import json
 import time
 import uuid
+from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -35,6 +36,7 @@ from ceteris.schema import CausalQuestion, Evidence, RolloutStory
 from ceteris.templates import TEMPLATES
 from ceteris.trace import Trace, dataset_fingerprint
 from ceteris.web.demos import BY_ID, DEMOS
+from ceteris.web.limits import TrialLimitReached
 
 STATIC = Path(__file__).with_name("static")
 MAX_DATASETS = 10
@@ -44,6 +46,12 @@ LOCAL_HOSTS = ("127.0.0.1", "localhost")
 ALLOWED_HOSTS = list(LOCAL_HOSTS)
 CSRF_HEADER = "x-ceteris"  # browsers can't add this cross-site without a CORS preflight
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+
+
+@cache  # one entry per example
+def _shared_example(demo_id: str) -> tuple[pd.DataFrame, float]:
+    """One table for every visitor to the website. Nothing changes it: analyses work on copies."""
+    return BY_ID[demo_id].load()
 
 
 class _Store:
@@ -499,7 +507,8 @@ def create_app(
                 if not state["cancel"]:  # a cancelled run isn't a review
                     state["review"] = _log_review(folder, body.question, res, state, trace_file)
             except Exception as e:  # noqa: BLE001 - shown to the person
-                state["error"] = f"{type(e).__name__}: {e}"[:400]
+                limit = isinstance(e, TrialLimitReached)  # already in plain words
+                state["error"] = str(e) if limit else f"{type(e).__name__}: {e}"[:400]
             finally:
                 if run_gate is not None:
                     run_gate.leave()
@@ -704,7 +713,7 @@ def create_app(
         d = BY_ID.get(demo_id)
         if d is None:
             raise HTTPException(404, "unknown demo")
-        df, truth = d.load()
+        df, truth = _shared_example(demo_id) if hosted else d.load()
         ds_id = uuid.uuid4().hex[:12]
         store.add(
             ds_id,
@@ -758,6 +767,8 @@ def create_app(
             ) from e
         except (QuestionAgentError, LLMOutputError) as e:
             raise HTTPException(422, str(e)) from e
+        except TrialLimitReached as e:
+            raise HTTPException(429, str(e)) from e
         except Exception as e:  # noqa: BLE001 - network/timeouts from the provider SDK
             raise HTTPException(
                 502, f"Gemini didn't answer ({type(e).__name__}); pick the columns yourself"
@@ -824,6 +835,8 @@ def create_app(
             ) from e
         except (RolloutAgentError, LLMOutputError) as e:
             raise HTTPException(422, str(e)[:1].upper() + str(e)[1:] + ".") from e
+        except TrialLimitReached as e:
+            raise HTTPException(429, str(e)) from e
         except Exception as e:  # noqa: BLE001 - network/timeouts from the provider SDK
             raise HTTPException(
                 502, f"Gemini didn't answer ({type(e).__name__}). Fill in the rollout yourself."
@@ -868,6 +881,8 @@ def create_app(
             ) from e
         except LLMOutputError as e:
             raise HTTPException(422, f"Gemini's answer couldn't be used ({e}).") from e
+        except TrialLimitReached as e:
+            raise HTTPException(429, str(e)) from e
         except Exception as e:  # noqa: BLE001 - network/timeouts from the provider SDK
             raise HTTPException(
                 502, f"Gemini didn't answer ({type(e).__name__}). Tick the columns yourself."

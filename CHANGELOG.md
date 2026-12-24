@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.1.0 (not yet released)
-**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-060)**
+**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-061)**
 - `/check`, on the website and in `ceteris serve`: one file and a few questions. No account, no AI, and the file is
   never saved.
 - **Launches everybody got:** compares the weeks after with the weeks before, and that change with the same measure
@@ -18,6 +18,13 @@
   words, such as Active or Cancelled, asks which one counts.
 - **Two silent wrong answers fixed before release.** An export of orders passed as one row per customer when each
   order had its own number. And `1.030`, as much of Europe writes 1,030, was read as a little over one.
+- **Three small files could stop the site, fixed before release:** a date such as 9999-12-31, a very wide row of names,
+  and a long run of spaces after "total". They are now refused at once or read normally. A check that still hangs makes
+  the server restart itself after five minutes.
+- **Fairer limits:** slow uploads no longer hold a place in the queue, an IPv6 network counts as one visitor, one
+  visitor can't use up the shop's AI allowance for everybody, and requests to the shop have a size limit.
+- **Masking says what it does:** every long number in a message to us is masked, however it is spaced. For the AI, a
+  card or phone number written with spaces can be missed, and the privacy page now says so.
 - **Weekly numbers:** the week of a midweek launch is left out, because it is partly before and partly after.
 - The downloaded report is a page that says what the answer says, with the raw figures at the end.
 - The website is rewritten around the check, with share previews, a page for wrong addresses, and small print.

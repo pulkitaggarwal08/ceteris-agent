@@ -18,7 +18,9 @@ Rows never go to the AI here either: the same code runs; only who can reach it c
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
+import ipaddress
 import json
 import os
 import re
@@ -26,6 +28,7 @@ import secrets
 import shutil
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from http.cookies import SimpleCookie
@@ -35,9 +38,10 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.requests import ClientDisconnect
 
 from ceteris.web.check_api import Checker, add_check_routes
-from ceteris.web.limits import Limits
+from ceteris.web.limits import Limits, TrialLimitReached, read_capped
 
 HERE = Path(__file__).parent
 STATIC = HERE / "static"
@@ -49,6 +53,10 @@ SID = re.compile(r"^[A-Za-z0-9_-]{32,64}$")
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; "
        "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; "
        "object-src 'none'")  # fmt: skip
+
+MAX_REQUEST = 256 * 1024  # bytes in any request to the made-up shop that isn't an uploaded file
+WAIT_FOR_TURN = 60  # seconds
+BUSY = "The web version is busy with other visitors. Try again in a minute."
 
 HOSTED_LIMITS = Limits(
     upload_bytes=10 * 1024 * 1024,
@@ -75,8 +83,13 @@ def _adds_data(path: str) -> bool:
     )
 
 
-class TrialLimitReached(RuntimeError):
-    """Raised instead of calling the AI when a cap is reached. The message is shown to the visitor."""
+def _heavy(path: str) -> bool:
+    """The shop's requests that load or compute on whole tables. They run one at a time for the whole site."""
+    return (
+        path in ("/api/analyze", "/api/plan")
+        or path.startswith("/api/datasets/")
+        or path.endswith(("/rerun", "/guardrails"))
+    )
 
 
 @dataclass(frozen=True)
@@ -98,6 +111,7 @@ class HostedSettings:
     usd_per_session: float = 0.25
     runs_at_once: int = 3
     calls_per_day: int = 3000
+    calls_per_ip_per_day: int = 200  # so one visitor can't use up everybody's day
     usd_per_day: float = 5.0
     input_usd_per_mtok: float = 0.30
     output_usd_per_mtok: float = 2.50
@@ -161,33 +175,54 @@ class Budget:
     def __init__(self, s: HostedSettings, clock: Callable[[], float]):
         self.s, self.clock, self.lock = s, clock, threading.Lock()
         self.day, self.calls_today, self.usd_today, self.running = "", 0, 0.0, 0
+        self.by_ip: Counter[str] = Counter()
 
     def _roll(self) -> None:
         today = time.strftime("%Y-%m-%d", time.gmtime(self.clock()))
         if today != self.day:
             self.day, self.calls_today, self.usd_today = today, 0, 0.0
+            self.by_ip.clear()
+
+    def _why_not(self, sess: Session) -> str:
+        self._roll()
+        if sess.ended:
+            return "This web session has ended and its data was deleted. Reload the page to start a new one."
+        if self.calls_today >= self.s.calls_per_day or self.usd_today >= self.s.usd_per_day:
+            return "The web version has used today's AI allowance. Try again tomorrow (UTC), or install Ceteris and use your own key."
+        if self.by_ip[sess.ip] >= self.s.calls_per_ip_per_day:
+            return "Your network has used its AI allowance for today. Try again tomorrow (UTC), or install Ceteris and use your own key."
+        if sess.calls >= self.s.calls_per_session or sess.usd >= self.s.usd_per_session:
+            return "This visit has used its AI allowance. Install Ceteris to keep going with your own key."
+        return ""
+
+    def refresh(self) -> None:
+        """Forget yesterday's counts and addresses even when nobody calls the AI."""
+        with self.lock:
+            self._roll()
 
     def refusal(self, sess: Session) -> str:
         """Why the next model call can't be made, or "" if it can."""
         with self.lock:
-            self._roll()
-            if sess.ended:
-                return "This web session has ended and its data was deleted. Reload the page to start a new one."
-            if self.calls_today >= self.s.calls_per_day or self.usd_today >= self.s.usd_per_day:
-                return "The web version has used today's AI allowance. Try again tomorrow (UTC), or install Ceteris and use your own key."
-            if sess.calls >= self.s.calls_per_session or sess.usd >= self.s.usd_per_session:
-                return "This visit has used its AI allowance. Install Ceteris to keep going with your own key."
-            return ""
+            return self._why_not(sess)
+
+    def take(self, sess: Session) -> None:
+        """Count a call before it is made: several at once can't slip past a cap, and one that fails still counts."""
+        with self.lock:
+            why = self._why_not(sess)
+            if why:
+                raise TrialLimitReached(why)
+            sess.calls += 1
+            self.calls_today += 1
+            self.by_ip[sess.ip] += 1
 
     def record(self, sess: Session, tokens_in: int, tokens_out: int) -> None:
+        """What a call that was answered cost."""
         usd = (
             tokens_in * self.s.input_usd_per_mtok + tokens_out * self.s.output_usd_per_mtok
         ) / 1e6
         with self.lock:
             self._roll()
-            sess.calls += 1
             sess.usd += usd
-            self.calls_today += 1
             self.usd_today += usd
 
 
@@ -198,13 +233,8 @@ class CappedProvider:
     def __init__(self, inner, sess: Session, budget: Budget):
         self._inner, self._sess, self._budget = inner, sess, budget
 
-    def _check(self) -> None:
-        why = self._budget.refusal(self._sess)
-        if why:
-            raise TrialLimitReached(why)
-
     def complete(self, system: str, prompt: str, schema: dict):
-        self._check()
+        self._budget.take(self._sess)
         out = self._inner.complete(system, prompt, schema)
         self._budget.record(self._sess, out.input_tokens, out.output_tokens)
         return out
@@ -214,7 +244,7 @@ class CappedProvider:
             native = self._inner.complete_step  # AttributeError if it has none: keep that
 
             def complete_step(system, prompt, tools):
-                self._check()
+                self._budget.take(self._sess)
                 out = native(system, prompt, tools)
                 self._budget.record(self._sess, out.input_tokens, out.output_tokens)
                 return out
@@ -289,6 +319,20 @@ def _json(status: int, detail: str) -> Response:
     return JSONResponse({"detail": detail}, status_code=status)
 
 
+def _again(body: bytes, receive):
+    """A `receive` that hands over a body that was already read."""
+    told = False
+
+    async def replay():
+        nonlocal told
+        if told:
+            return await receive()
+        told = True
+        return {"type": "http.request", "body": body, "more_body": False}
+
+    return replay
+
+
 class Hosted:
     """The ASGI app for `ceteris serve --hosted`."""
 
@@ -308,6 +352,7 @@ class Hosted:
         self.check_log: dict[str, list[float]] = {}
         self.checker = Checker(prepared=settings.examples)
         self.lock = threading.Lock()
+        self.turn = threading.Lock()  # held by the one heavy request that is running
         self.sessions_dir = settings.root / "sessions"
         if (
             self.sessions_dir.exists()
@@ -332,7 +377,11 @@ class Hosted:
             sid = secrets.token_urlsafe(32)
             sess = Session(sid, self.sessions_dir / sid, ip, now, now)
             self.sessions[sid] = sess
-        self._make_folder(sess)
+        try:
+            self._make_folder(sess)
+        except OSError:
+            self.end(sess)
+            return "The web version is out of space right now. Try again in a little while."
         from ceteris.web.app import create_app
 
         sess.app = create_app(
@@ -375,10 +424,12 @@ class Hosted:
         ]  # fmt: skip
         for x in expired:
             self.end(x)
-        live = set(self.sessions)
-        for d in self.sessions_dir.iterdir():
-            if d.name not in live:
+        for d in list(
+            self.sessions_dir.iterdir()
+        ):  # listed first: a session made meanwhile is safe
+            if d.name not in self.sessions:
                 shutil.rmtree(d, ignore_errors=True) if d.is_dir() else d.unlink(missing_ok=True)
+        self.budget.refresh()
         with self.lock:
             for name in ("ip_log", "check_log"):
                 log = getattr(self, name)
@@ -417,6 +468,17 @@ class Hosted:
 
     # ----- requests -----
     def _ip(self, scope) -> str:
+        """Who to count a request against. One IPv6 home or office holds a whole /64 of addresses."""
+        got = self._address(scope)
+        try:
+            ip = ipaddress.ip_address(got)
+        except ValueError:
+            return got[:64]
+        if ip.version == 4:
+            return str(ip)
+        return str(ip.ipv4_mapped or ipaddress.ip_network((int(ip) >> 64 << 64, 64)))
+
+    def _address(self, scope) -> str:
         if self.s.trust_proxy and self.s.client_ip_header:
             got = self._header(scope, self.s.client_ip_header.encode("latin-1")).strip()
             if got:
@@ -443,7 +505,10 @@ class Hosted:
         origin = self._header(scope, b"origin")
         if not origin:
             return True  # same-origin GET-less clients (tests, curl); the X-Ceteris header still applies
-        return (urlsplit(origin).hostname or "").lower() in self.s.public_hosts
+        try:
+            return (urlsplit(origin).hostname or "").lower() in self.s.public_hosts
+        except ValueError:  # not an address at all
+            return False
 
     def session_of(self, scope) -> Session | None:
         c = SimpleCookie()
@@ -510,11 +575,40 @@ class Hosted:
         )
         if not self.s.uploads and method not in ("GET", "HEAD") and _adds_data(path):
             return await _json(403, NO_UPLOADS)(scope, receive, send)
-        if uploads and _dir_bytes(sess.folder) > self.s.disk_mb_per_session * 1024 * 1024:
+        if (uploads or path == "/api/plan") and _dir_bytes(
+            sess.folder
+        ) > self.s.disk_mb_per_session * 1024 * 1024:
             return await _json(413, f"This visit has stored {self.s.disk_mb_per_session} MB, the web version's limit. Delete your data or install Ceteris.")(scope, receive, send)  # fmt: skip
         headers = [(k, v) for k, v in scope["headers"] if k not in (b"host", b"cookie")]
         inner = {**scope, "headers": [(b"host", b"127.0.0.1"), *headers]}
-        return await sess.app(inner, receive, send)
+        if method in ("GET", "HEAD"):
+            return await sess.app(inner, receive, send)
+        if not uploads:
+            try:
+                async with asyncio.timeout(20):
+                    body = await read_capped(Request(scope, receive), MAX_REQUEST)
+            except TimeoutError:
+                return await _json(408, "That took too long to arrive. Try again.")(scope, receive, send)  # fmt: skip
+            except HTTPException as e:
+                return await _json(e.status_code, str(e.detail))(scope, receive, send)
+            except ClientDisconnect:
+                return None
+            receive = _again(body, receive)
+        if not _heavy(path):
+            return await sess.app(inner, receive, send)
+        if not await self._my_turn():
+            return await _json(503, BUSY)(scope, receive, send)
+        try:
+            return await sess.app(inner, receive, send)
+        finally:
+            self.turn.release()
+
+    async def _my_turn(self) -> bool:
+        for _ in range(WAIT_FOR_TURN * 10 + 1):
+            if self.turn.acquire(blocking=False):
+                return True
+            await asyncio.sleep(0.1)
+        return False
 
     # ----- the site, the app page and the session API -----
     def _site(self) -> FastAPI:
@@ -577,6 +671,7 @@ class Hosted:
         add_check_routes(site, self.checker, check_allowed)
 
         @site.api_route("/check", methods=["GET", "HEAD"])
+        @site.api_route("/check/", methods=["GET", "HEAD"])
         def check_page(request: Request):
             if request.method == "GET":
                 self.checker.log("page_opened")
@@ -607,7 +702,7 @@ PRIVACY_WEB = (
     "<h2>Privacy</h2>\n        <p>This is the web version. Your questions, answers and anything you add are kept in a "
     "private folder on the server for this visit only, and deleted 3 hours after you start, 1 hour after you leave, "
     "or at once with &ldquo;Delete my data&rdquo;. The AI (Google Gemini) sees your question, table and column "
-    "names and types, column descriptions and the notes it reads, with emails and long numbers masked; never data "
+    "names and types, column descriptions, category labels, totals and the notes it reads, with emails and most phone and card numbers masked; never data "
     "rows. If this server uses Gemini's free tier, Google may use what is sent, so don't type anything private.</p>"
 )
 

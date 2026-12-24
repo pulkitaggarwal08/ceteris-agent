@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 
 from fastapi import HTTPException, Request
@@ -53,6 +54,13 @@ class Limits:
             )
 
 
+HUGE = 1e12  # bigger amounts are a mistake in the file, and they overflow the statistics
+
+
+class TrialLimitReached(RuntimeError):
+    """Raised instead of calling the AI when a cap is reached. The message is shown to the visitor."""
+
+
 class CheckError(ValueError):
     """A plain-words problem the visitor can fix. `code` is what the server may count; never the message."""
 
@@ -61,9 +69,9 @@ class CheckError(ValueError):
         self.code, self.can_drop_rows = code, can_drop_rows
 
 
-async def read_capped(request: Request, limit: int) -> bytes:
+async def read_capped(request: Request, limit: int, quiet: float | None = None) -> bytes:
     """The request body, refused with 413 as soon as it passes `limit` bytes (security review P5.1: the
-    whole body used to be read into memory first, then measured)."""
+    whole body used to be read into memory first, then measured). `quiet` seconds without a byte: TimeoutError."""
     size_name = f"{limit // (1024 * 1024)} MB" if limit >= 1024 * 1024 else f"{limit:,} bytes"
     too_big = HTTPException(413, f"That is larger than {size_name}.")
     try:
@@ -72,7 +80,13 @@ async def read_capped(request: Request, limit: int) -> bytes:
     except ValueError:
         raise HTTPException(400, "Bad Content-Length header.") from None
     chunks, size = [], 0
-    async for chunk in request.stream():
+    stream = aiter(request.stream())
+    while True:
+        try:
+            async with asyncio.timeout(quiet):
+                chunk = await anext(stream)
+        except StopAsyncIteration:
+            break
         size += len(chunk)
         if size > limit:
             raise too_big

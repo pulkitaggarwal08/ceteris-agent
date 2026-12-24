@@ -11,7 +11,9 @@ import csv
 import io
 import re
 import warnings
+from collections.abc import Iterator
 from dataclasses import dataclass, field
+from itertools import islice
 
 import numpy as np
 import pandas as pd
@@ -45,7 +47,7 @@ FULL_DATE = re.compile(
     r"^\s*(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|[A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2}\.? [A-Za-z]{3,9}\.? \d{4})"
     r"(?:[T ]\d.*)?\s*$"
 )
-TOTAL = re.compile(r"^\s*(?:grand\s+)?(?:totals?|sum|average|avg\.?|mean)\s*:?\s*$", re.I)
+TOTAL = re.compile(r"(?:grand\s+)?(?:totals?|sum|average|avg\.?|mean)(?:\s*:)?", re.I)
 PERSON = re.compile(
     r"(?:^|[ _.-])(?:id|uuid|guid|email|user|customer|cust|client|account|acct|visitor|member|subscriber|person|shopper|device|company|contact)"
     r"(?:[ _.-]?(?:id|uuid|no|number|email|key))?$", re.I)  # fmt: skip
@@ -54,6 +56,7 @@ CUSTOMER = re.compile(  # one of these in several rows is one person counted sev
     r"(?:[ _.-]?(?:id|uuid|no|number|email|key))?$", re.I)  # fmt: skip
 
 
+WIDE = "The file has too many columns. Keep the ones you need, at most 60, and delete empty ones."
 UNEVEN = (
     "Some rows have more values than there are column names. A comma inside a value, such as 1,200, does that. "
     "Export the file again from your spreadsheet, which adds the quotes it needs."
@@ -79,49 +82,66 @@ def _text(body: bytes) -> str:
         return body.decode("cp1252", errors="replace")
 
 
-def _layout(text: str, limits: Shape) -> tuple[str, int]:
-    """The separator, and how many title lines come before the column names."""
-    lines = [x for x in text[:200_000].splitlines()[:30]]
-    longest = max((x for x in lines[:12]), key=len, default="")
-    for sep in ",;\t":  # counted before parsing: a small file can hold millions of empty columns
-        if longest.count(sep) >= limits.columns * 5:
-            raise CheckError(
-                f"The file has too many columns. Keep at most {limits.columns}.", "too_many_columns"
-            )
+WIDEST = 2_000  # separators in one line. Wider than any export, and still cheap to look at
+LONG = 60  # characters: a number, a date or the word "total" is never longer, and patterns are slow on long text
+LINE = re.compile(r"\r\n|\r|\n")  # the line ends pandas knows; str.splitlines() has several more
 
-    def widths(sep: str) -> list[int]:
+
+def _records(text: str, sep: str) -> Iterator[tuple[int, list[str]]]:
+    """Each record with the place in the text where it starts, split exactly as pandas will split it."""
+    at = 0
+
+    def lines() -> Iterator[str]:
+        nonlocal at
+        for line in io.StringIO(text, newline=""):
+            at += len(line)
+            yield line
+
+    rows = csv.reader(lines(), delimiter=sep, skipinitialspace=True)
+    while True:
+        start = at
         try:
-            return [len(r) for r in csv.reader(lines, delimiter=sep)]
-        except csv.Error:
-            return []
-
-    best, sep = 0, ","
-    for s in ",;\t":
-        w = [n for n in widths(s) if n > 1]
-        usual = max(set(w), key=w.count) if w else 0
-        score = usual * w.count(usual) if usual else 0
-        if score > best:
-            best, sep = score, s
-    rows = list(csv.reader(lines, delimiter=sep)) if best else []
-    w = [len(r) for r in rows if len(r) > 1]
-    if not w:
-        return sep, 0
-    usual = max(set(w), key=w.count)
-    for i, r in enumerate(rows[:10]):
-        filled = sum(bool(c.strip()) for c in r)
-        if filled >= 2 and filled > usual / 2:
-            return sep, i
-    return sep, 0
+            row = next(rows, None)
+        except csv.Error:  # a cell over 131,072 characters, usually a quote that is never closed
+            return
+        if row is None:
+            return
+        yield start, row
 
 
-def _turn(text: str, sep: str, skip: int) -> str | None:
+def _layout(text: str) -> tuple[str, int, int]:
+    """The separator, where the column names start in the text, and how many title lines come before them."""
+    for sep in ",;\t":  # counted before parsing: a small file can hold millions of empty columns
+        if text.count(sep) > WIDEST and any(line.count(sep) > WIDEST for line in LINE.split(text)):
+            raise CheckError(WIDE, "too_many_columns")
+    found = {s: list(islice(_records(text, s), 30)) for s in ",;\t"}
+
+    def usual(sep: str) -> tuple[int, int]:
+        w = [len(r) for _, r in found[sep] if len(r) > 1]
+        most = max(set(w), key=w.count) if w else 0
+        return most * w.count(most) if w else 0, most
+
+    sep = max(",;\t", key=lambda s: usual(s)[0])
+    score, width = usual(sep)
+    if score:
+        for i, (start, r) in enumerate(found[sep][:10]):
+            filled = sum(bool(c.strip()) for c in r)
+            if filled >= 2 and filled > width / 2:
+                return sep, start, i
+    return sep, 0, 0
+
+
+def _is_date(cell: str) -> bool:
+    return len(cell) <= LONG and bool(FULL_DATE.match(cell))
+
+
+def _turn(text: str, sep: str, head: list[str]) -> str | None:
     """A table with the dates across the top, as dashboards export it, turned so each date is a row."""
-    rows = [r for r in csv.reader(io.StringIO(text), delimiter=sep)][skip:]
-    head = rows[0] if rows else []
-    at = [i for i, c in enumerate(head) if FULL_DATE.match(c)]
+    at = [i for i, c in enumerate(head) if _is_date(c)]
     if len(at) < 10 or len(at) < len(head) / 2:
         return None
-    body = [r for r in rows[1:] if any(c.strip() for c in r)]
+    rows = (r for _, r in islice(_records(text, sep), 1, None) if any(c.strip() for c in r))
+    body = list(islice(rows, 51))
     if len(body) > 50:
         raise CheckError(
             "This file has the dates across the top and too many lines below. Keep the lines you need, at most 50.",
@@ -138,7 +158,7 @@ def _turn(text: str, sep: str, skip: int) -> str | None:
 
 def _needs_names(head: list[str]) -> bool:
     """True when the first row is data: mostly numbers and dates."""
-    values = [c for c in head if re.fullmatch(r"\s*[-+]?[\d.,]+%?\s*", c) or FULL_DATE.match(c)]
+    values = [c for c in head if re.fullmatch(r"\s*[-+]?[\d.,]+%?\s*", c[:LONG]) or _is_date(c)]
     return len(values) >= max(1, len(head) / 2)
 
 
@@ -160,7 +180,7 @@ def _to_number(s: pd.Series, decimal_comma: bool) -> pd.Series | None:
     """`$1,200`, `12%`, `(300)` or `1.200,50` as numbers, when every value in the column reads that way."""
     v = s.dropna().astype(str).str.strip()
     v = v[~v.str.lower().isin(SOFT_EMPTY)]
-    if v.empty or not v.str.contains(r"\d").all():
+    if v.empty or v.str.len().max() > LONG or not v.str.contains(r"\d").all():
         return None
     comma = v.str.match(DECIMAL_COMMA).all() and v.str.contains(",").any()
     if comma and not decimal_comma:  # 234,56 can only be a decimal comma; 1,234 usually isn't
@@ -178,6 +198,10 @@ def _to_number(s: pd.Series, decimal_comma: bool) -> pd.Series | None:
     return None if out.isna().any() else out.reindex(s.index)
 
 
+def _says_total(cell) -> bool:
+    return isinstance(cell, str) and len(cell) <= LONG and bool(TOTAL.fullmatch(cell.strip()))
+
+
 def _maybe_thousands(s: pd.Series) -> bool:
     if not pd.api.types.is_float_dtype(s):
         return False
@@ -191,21 +215,31 @@ def _maybe_thousands(s: pd.Series) -> bool:
 
 def read_table(body: bytes, limits: Shape) -> Table:
     text = _text(body)
-    sep, skip = _layout(text, limits)
+    sep, start, skip = _layout(text)
+    text = text[start:]
     notes = (
         [f"Skipped {skip} line{'s' if skip > 1 else ''} above the column names."] if skip else []
     )
-    turned = _turn(text, sep, skip)
+    head = next((r for _, r in _records(text, sep) if any(c.strip() for c in r)), [])
+    turned = _turn(text, sep, head)
     if turned is not None:
-        text, sep, skip = turned, ",", 0
+        text, sep = turned, ","
+        head = next((r for _, r in _records(text, sep)), [])
         notes.append("The dates ran across the top, so the table was turned: one row per date.")
-    head = next(csv.reader(io.StringIO("\n".join(text.splitlines()[skip : skip + 5])), delimiter=sep), [])  # fmt: skip
     if _needs_names(head):
         raise CheckError(
             "The first row looks like data, not column names. Add a row of names on top, such as date and orders, and try again.",
             "no_names",
         )
-    first = text.split("\n", skip + 2)[skip + 1 : skip + 2]
+    # Checked before pandas reads anything: it would make room for every column in every row.
+    named = [c.strip() for c in head if c.strip()]
+    if len(named) > limits.columns or len(head) > limits.columns * 2:
+        raise CheckError(WIDE, "too_many_columns")
+    if any(len(c) > 200 for c in named):
+        raise CheckError("A column name is longer than 200 characters. Shorten it and try again.", "long_name")  # fmt: skip
+    if len(set(named)) != len(named):
+        raise CheckError("Two columns have the same name. Rename one and try again.", "same_name")
+    first = text.split("\n", 2)[1:2]
     trailing = bool(first) and first[0].rstrip("\r ").endswith(
         sep
     )  # "1,2," under "a,b" is harmless
@@ -213,9 +247,17 @@ def read_table(body: bytes, limits: Shape) -> Table:
         with warnings.catch_warnings():
             if not trailing:  # otherwise pandas would drop the extra values with only a warning
                 warnings.simplefilter("error", pd.errors.ParserWarning)
-            df = pd.read_csv(io.StringIO(text), sep=sep, skiprows=skip, nrows=limits.rows + 2,
+            # The names as pandas sees them: it could split a strange header differently from the check above.
+            wide = pd.read_csv(
+                io.StringIO(text), sep=sep, nrows=0, skipinitialspace=True, index_col=False
+            ).shape[1]
+            if wide > limits.columns * 2:
+                raise CheckError(WIDE, "too_many_columns")
+            df = pd.read_csv(io.StringIO(text), sep=sep, nrows=limits.rows + 2,
                              keep_default_na=False, na_values=EMPTY, skipinitialspace=True, index_col=False,
                              low_memory=False)  # fmt: skip
+    except CheckError:
+        raise
     except pd.errors.ParserWarning as e:
         raise CheckError(UNEVEN, "uneven_rows") from e
     except Exception as e:  # noqa: BLE001 - any parse failure is the same to a visitor
@@ -229,7 +271,7 @@ def read_table(body: bytes, limits: Shape) -> Table:
     unsure = [i for i in range(df.shape[1]) if _maybe_thousands(df.iloc[:, i])]
     df.columns = [str(c).strip() for c in df.columns]
     if unsure:
-        raw = pd.read_csv(io.StringIO(text), sep=sep, skiprows=skip, nrows=limits.rows + 2, usecols=unsure, dtype=str,
+        raw = pd.read_csv(io.StringIO(text), sep=sep, nrows=limits.rows + 2, usecols=unsure, dtype=str,
                           keep_default_na=False, na_values=EMPTY, skipinitialspace=True, index_col=False)  # fmt: skip
         foreign = sep == ";" or bool(
             re.search(r"\d\.\d{3},\d|\b\d{1,2}\.\d{1,2}\.\d{4}\b", text[:200_000])
@@ -264,12 +306,10 @@ def read_table(body: bytes, limits: Shape) -> Table:
             f"The file has {df.shape[1]} columns. Keep at most {limits.columns}.",
             "too_many_columns",
         )
-    if len(set(df.columns)) != df.shape[1] or any(
-        re.fullmatch(r"(.+)\.\d+", c) and c.rsplit(".", 1)[0] in df.columns for c in df.columns
-    ):
+    if len(set(df.columns)) != df.shape[1]:
         raise CheckError("Two columns have the same name. Rename one and try again.", "same_name")
-    last = df.iloc[-1]
-    if len(df) > 1 and any(isinstance(x, str) and TOTAL.match(x) for x in last):
+    last = df.iloc[-1].dropna()
+    if len(df) > 1 and len(last) and _says_total(last.iloc[0]):
         df = df.iloc[:-1]
         notes.append("Left out the last row, which is a total.")
     if len(df) > limits.rows:

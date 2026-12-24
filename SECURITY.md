@@ -15,7 +15,8 @@ days. Fixes for confirmed issues are released as soon as they are ready, with cr
 - **Documents are sent as text, with some details masked first** (ADR-040). Email addresses, phone numbers and
   runs of 9 or more digits (card, account and ID numbers) are replaced with `[email]`, `[phone]` and `[number]`
   in documents, flag readings, log samples, pasted notes and fetched GitHub text, and again in every prompt.
-  The page shows how many were masked. **Names, street addresses, short ids and anything else are not masked**:
+  The page shows how many were masked. **Names, street addresses, short ids, a card or phone
+  number written in groups with spaces, and anything else are not masked**:
   if your notes contain such details, the model provider receives them. Masking can be switched off in
   `config.toml` (`[privacy] redact = false`); the page then says it is off.
 - Log search returns daily counts and three sample lines with `user_id=`, `customer_id=` and `email=` values
@@ -30,8 +31,9 @@ days. Fixes for confirmed issues are released as soon as they are ready, with cr
   that a check ran, how people got the launch, the kind of answer or problem, a rough file size and "Was this
   useful?", never a file name, column, value or address. If a check crashes, only the type of error is logged, because
   its text could quote the data. What someone types in the feedback box is logged with emails and long numbers masked.
-- **Limits:** 5 MB, 50,000 rows and 60 columns a file, 60 requests an hour from one address, four uploads in progress
-  at once. An upload has 90 seconds to arrive.
+- **Limits:** 5 MB, 50,000 rows and 60 columns a file, 60 requests an hour from one address (for IPv6, one
+  /64 network). Eight uploads can arrive and four checks can run or wait at once, two of each from one address. An
+  upload has 90 seconds to arrive. A check still running after five minutes makes the server restart itself.
 - **The made-up shop** gives each visitor a private folder, deleted after 3 hours. Visitors can't upload their own
   files there.
 - Pages allow only the site's own scripts, can't be framed, and accept a write only from the site itself.

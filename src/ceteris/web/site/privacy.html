@@ -36,8 +36,8 @@
   <h2 id="check">Check your launch</h2>
   <ul class="plain">
     <li><strong>Your file</strong> is sent to our server over an encrypted connection, checked in memory, and gone when the answer is sent. It is never saved and no AI is used. The server is run by Render, a hosting company in the US.</li>
-    <li><strong>What we count:</strong> how often the page is opened, how many checks are run, how people got the launch (for example "at random"), what kind of answer came out, the kind of problem if a file couldn't be used, whether it was our made-up example, a rough file size, and your yes or no to "Was this useful?". Never your file, its column names or its values.</li>
-    <li><strong>What you write to us</strong> in the box under an answer is kept in the server's log so we can read it. Emails and long numbers are masked. Don't put names or company data in it.</li>
+    <li><strong>What we count:</strong> how often the page is opened, how many checks are run, how people got the launch (for example "at random"), what kind of answer came out, the kind of problem if a file couldn't be used, whether it was our made-up example, whether the file has dates, a rough file size, and your yes or no to "Was this useful?". Never your file, its column names or its values.</li>
+    <li><strong>What you write to us</strong> in the box under an answer is kept in the server's log so we can read it. Emails and long numbers are masked, however the number is spaced. Don't put names or company data in it.</li>
     <li><strong>How long:</strong> the counts and messages are in the server's log, which Render keeps for 7 days. We may copy totals and what people wrote into our own notes, without anything that says who wrote it.</li>
     <li><strong>Your network address</strong> is kept in memory for up to about an hour, only to stop one visitor using up the server. Render sees it too, as any host does.</li>
     <li>If your company doesn't allow sending customer data to an outside server, <a href="download.html">run the same page on your own computer</a>.</li>
@@ -47,7 +47,8 @@
   <ul class="plain">
     <li>Pressing "Start" makes a private folder on the server for your visit. A cookie holds a random id that points to it, and nothing else.</li>
     <li>Your questions and results are kept in that folder. Other visitors can't reach it.</li>
-    <li>The AI (Google's Gemini, free tier) receives your question, table and column names, category labels, totals and the notes it reads. Emails, phone numbers and long numbers are masked first. It never receives data rows; code computes the numbers on the server.</li>
+    <li>The AI (Google's Gemini, free tier) receives your question, table and column names, category labels, totals and the notes it reads. Emails are masked first, and so are most phone and card numbers; one written with spaces can be missed. It never receives data rows; code computes the numbers on the server.</li>
+    <li>Your network address is kept in memory until the day (UTC) or your visit is over, whichever is later, only so that one visitor can't use up everybody's AI allowance. It is never saved.</li>
     <li>On that free tier, Google may use what it receives to improve its products. Don't type anything confidential.</li>
     <li>The folder is deleted 3 hours after you start or 1 hour after you were last active, at once when you press "Delete my data", and whenever the server restarts. There are no backups.</li>
   </ul>

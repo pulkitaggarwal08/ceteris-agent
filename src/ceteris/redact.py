@@ -5,7 +5,9 @@ What is masked, in documents, flag exports, pasted notes, fetched GitHub text an
 prompt as a backstop:
 - email addresses -> [email]
 - phone numbers with 9 to 15 digits that start with "+", "(" or "0", or have 3+ groups split by dots or
-  dashes (555-123-4567) -> [phone]. A series of counts split by spaces ("4120 4380 4510") is left alone
+  dashes (555-123-4567) -> [phone]; longer ones split by dots or dashes, such as a card number -> [number].
+  A series of counts split by spaces ("4120 4380 4510") is left alone, so a card or phone number written with
+  spaces and no "+", "(" or "0" in front is NOT masked. What visitors write to us goes through `mask_numbers` too
 - any run of 9 or more digits (card, account and ID numbers) -> [number]
 
 What is NOT masked: names, street addresses, short ids such as "A17" or "user 4521", dates, and numbers with
@@ -42,6 +44,8 @@ def _phone(m: re.Match) -> str:
     s = m.group(0).strip()
     digits = sum(ch.isdigit() for ch in s)
     groups = len(re.findall(r"\d+", s))
+    if 15 < digits <= 19 and re.fullmatch(r"\d+(?:[.-]\d+){2,}", s):
+        return "[number]"
     if not 9 <= digits <= 15:
         return m.group(0)
     if s[0] in "+(" or (s[0] == "0" and groups >= 2) or (groups >= 3 and re.search(r"\d[.-]\d", s)):
@@ -65,13 +69,19 @@ def mask(text: str) -> Masked:
     out = DATE.sub(keep_date, text)
     out, k = EMAIL.subn("[email]", out)
     n += k
-    before = out.count("[phone]")
+    before = out.count("[phone]") + out.count("[number]")
     out = PHONE.sub(_phone, out)
-    n += out.count("[phone]") - before
+    n += out.count("[phone]") + out.count("[number]") - before
     out, k = LONG_DIGITS.subn("[number]", out)
     n += k
     out = re.sub(r"\x00(\d+)\x00", lambda m: dates[int(m.group(1))], out)
     return Masked(out, n)
+
+
+def mask_numbers(text: str) -> str:
+    """Every run of 9 or more digits, with or without spaces, dots, dashes or brackets inside. For what visitors
+    write to us, where losing a series of counts does no harm."""
+    return re.sub(r"\+?\(?\d(?:[\s().-]{0,2}\d){8,}", "[number]", text)
 
 
 def mask_text(text: str) -> str:

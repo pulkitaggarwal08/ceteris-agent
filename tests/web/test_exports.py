@@ -120,7 +120,11 @@ def test_the_week_of_a_midweek_launch_is_on_neither_side(name):
     o = dated.run(_weekly(name=name), name, "orders", date(2026, 3, 4))
     assert o["value"] == pytest.approx(100, abs=1.5) and "left out" in o["notes"][0]
     assert o["chart"]["launched"] == "2026-03-04"
-    assert len(o["chart"]["values"]) == 51
+    c = o["chart"]
+    assert len(c["values"]) == 26 + c["window"]  # what the page draws, and no more
+    i = c["launch"]
+    gap = (date.fromisoformat(c["dates"][i]) - date.fromisoformat(c["dates"][i - 1])).days
+    assert gap == 14  # the week of the launch is in neither
 
 
 def test_a_launch_on_the_first_day_of_a_week_keeps_every_week():

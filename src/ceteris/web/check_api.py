@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import faulthandler
 import json
 import re
 import threading
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
@@ -32,7 +33,12 @@ MAX_ANSWERS = 32 * 1024
 MAX_FEEDBACK = 4000  # bytes
 AT_ONCE = 4  # one running, three waiting
 AT_ONCE_EACH = 2  # from one address
+ARRIVING = (
+    8  # uploads being received, counted apart: a slow one never takes a place in the queue for work
+)
 READ_SECONDS = 90  # to receive an upload
+QUIET_SECONDS = 15  # without a single byte
+STUCK_SECONDS = 300  # no real check takes this long, even on a tenth of a processor
 BUSY = "Several people are checking a launch right now. Try again in a minute."
 
 
@@ -52,7 +58,9 @@ class Checker:
         self.quiet = quiet  # the installed copy counts nothing
         self.pool = ThreadPoolExecutor(1, thread_name_prefix="ceteris-check")
         self.lock = threading.Lock()
-        self.inside: Counter[str] = Counter()
+        self.inside: Counter[str] = Counter()  # waiting for the check thread, or on it
+        self.arriving: Counter[str] = Counter()
+        self.watched = False  # set by the website: see `_watch`
         self.examples = json.loads(EXAMPLES.read_text())
         self.example_files = {k: (SITE / e["file"]).read_bytes() for k, e in self.examples.items()}
         # Answers to the made-up examples: worked out when the image was made, or by `warm`.
@@ -63,17 +71,20 @@ class Checker:
         if not self.quiet:
             print(json.dumps({"ceteris": event, **facts}), flush=True)
 
-    # ----- turned away before anything is read -----
-    def enter(self, who: str) -> None:
+    # ----- places: one count for uploads arriving, one for work -----
+    @contextlib.contextmanager
+    def place(self, who: str, held: Counter[str], at_once: int) -> Iterator[None]:
         with self.lock:
-            if self.inside.total() >= AT_ONCE or self.inside[who] >= AT_ONCE_EACH:
+            if held.total() >= at_once or held[who] >= AT_ONCE_EACH:
                 raise Busy(BUSY)
-            self.inside[who] += 1
-
-    def leave(self, who: str) -> None:
-        with self.lock:
-            self.inside[who] -= 1
-            self.inside += Counter()  # drops the zeros
+            held[who] += 1
+        try:
+            yield
+        finally:
+            with self.lock:
+                held[who] -= 1
+                if not held[who]:
+                    del held[who]
 
     # ----- the work, always on the one check thread -----
     def warm(self) -> Future:
@@ -99,39 +110,54 @@ class Checker:
         """The made-up examples are counted apart, so the counts show how many people brought their own file."""
         return next((k for k, v in self.example_files.items() if csv == v), "")
 
-    async def _do(self, work: Callable, *args) -> dict:
-        return await asyncio.get_running_loop().run_in_executor(self.pool, work, *args)
+    async def _do(self, who: str, work: Callable, *args) -> dict:
+        with self.place(who, self.inside, AT_ONCE):
+            return await asyncio.get_running_loop().run_in_executor(
+                self.pool, self._watch, work, *args
+            )
 
-    async def columns(self, body: bytes) -> dict:
+    def _watch(self, work: Callable, *args) -> dict:
+        """A file that hangs a check would hold up everybody after it, or the whole site, for hours. Python can't
+        stop a thread, so after five minutes the server ends itself and the host starts a fresh one. The note it
+        leaves in the log names lines of code only."""
+        if not self.watched:
+            return work(*args)
+        faulthandler.dump_traceback_later(STUCK_SECONDS, exit=True)
+        try:
+            return work(*args)
+        finally:
+            faulthandler.cancel_dump_traceback_later()
+
+    async def columns(self, who: str, body: bytes) -> dict:
         name = self.example_of(body)
-        out = self.ready.get(f"columns {name}") or await self._do(_open_file, body)
+        out = self.ready.get(f"columns {name}") or await self._do(who, _open_file, body)
         up_to = next((n for n in (100, 1000, 10_000) if out["rows"] <= n), 50_000)
         self.log("file_opened", example=bool(name), rows_up_to=up_to, has_dates=bool(out["dates"]))
         return out
 
-    async def run(self, body: bytes) -> dict:
+    async def run(self, who: str, body: bytes) -> dict:
         head, _, csv = body.partition(b"\n")
         if len(head) > MAX_ANSWERS:
             raise CheckError("Those answers are too long.", "answers")
         name = self.example_of(csv)
-        out = self._ready_answer(name, head) or await self._do(_answer, head, csv)
+        out = self._ready_answer(name, head) or await self._do(who, _answer, head, csv)
         self.log("check", result=out["kind"], how=out["how"], example=bool(name))
         return {**out, "example": bool(name)}
 
     def _ready_answer(self, name: str, head: bytes) -> dict | None:
         try:
             same = name and _clean(json.loads(head)) == _clean(self.examples[name]["answers"])
-        except (ValueError, TypeError, AttributeError):
+        except (ValueError, TypeError, AttributeError, RecursionError):
             return None
         return self.ready.get(f"run {name}") if same else None
 
     def feedback(self, body: bytes) -> None:
-        """What a visitor typed to us, with emails and long numbers masked."""
-        from ceteris.redact import mask_text
+        """What a visitor typed to us, with emails and every long number masked, however it is spaced."""
+        from ceteris.redact import mask_numbers, mask_text
 
         text = re.sub(r"\s+", " ", body.decode("utf-8", errors="replace")).strip()
         if text:
-            self.log("feedback", text=mask_text(text)[:1000])
+            self.log("feedback", text=mask_numbers(mask_text(text))[:1000])
 
 
 def _open_file(body: bytes) -> dict:
@@ -168,16 +194,19 @@ def add_check_routes(app: FastAPI, checker: Checker, allow: Callable[[Request], 
             if e.status_code == 429:
                 await _throw_away(request, limit)
             raise
+        body = None
         try:
-            checker.enter(who)
+            with checker.place(who, checker.arriving, ARRIVING):
+                async with asyncio.timeout(READ_SECONDS):
+                    body = await read_capped(request, limit, QUIET_SECONDS)
+            return JSONResponse(await work(who, body))
         except Busy as e:
             checker.log("busy", step=step)
-            await _throw_away(request, limit)
+            if body is None:
+                await _throw_away(request, limit)
             return JSONResponse({"detail": str(e)}, status_code=503, headers={"Retry-After": "15"})
-        try:
-            async with asyncio.timeout(READ_SECONDS):
-                body = await read_capped(request, limit)
-            return JSONResponse(await work(body))
+        except ClientDisconnect:  # they closed the page; nobody is left to answer
+            return Response(status_code=400)
         except TimeoutError:
             return JSONResponse(
                 {"detail": "The upload took too long. Try again on a faster connection."}, 408
@@ -192,8 +221,6 @@ def add_check_routes(app: FastAPI, checker: Checker, allow: Callable[[Request], 
             return JSONResponse(
                 {"detail": "Something went wrong on our side, and this file set it off. Trying again won't help."}, 500
             )  # fmt: skip
-        finally:
-            checker.leave(who)
 
     @app.post("/check/columns")
     async def check_columns(request: Request):
@@ -214,7 +241,9 @@ def add_check_routes(app: FastAPI, checker: Checker, allow: Callable[[Request], 
         allow(request)
         try:
             async with asyncio.timeout(READ_SECONDS):
-                body = await read_capped(request, MAX_FEEDBACK)
+                body = await read_capped(request, MAX_FEEDBACK, QUIET_SECONDS)
+        except ClientDisconnect:
+            return Response(status_code=400)
         except TimeoutError:
             raise HTTPException(408, "That took too long to arrive. Try again.") from None
         checker.feedback(body)

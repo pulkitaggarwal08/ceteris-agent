@@ -17,13 +17,14 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from ceteris.agents.data import DROP_ROWS_HINT, guess_yes, prepare, profile
+from ceteris.agents.data import DROP_ROWS_HINT, DataError, guess_yes, prepare, profile
+from ceteris.methods.before_after import SHOWS_UP
 from ceteris.orchestrator import AskError, AskInputs, ask
 from ceteris.schema import CausalQuestion, Evidence, RolloutStory
 from ceteris.trace import Trace
 from ceteris.web import choices, dated, report
 from ceteris.web.check_api import MAX_BYTES
-from ceteris.web.limits import CheckError
+from ceteris.web.limits import HUGE, CheckError
 from ceteris.web.plain import plain_doubts, plain_feature, plain_reason, plain_settle
 from ceteris.web.reading import Shape, read_table, refuse_repeated_people
 
@@ -34,7 +35,6 @@ MAX_TRAITS = 15
 MAX_CELLS = 1_400_000  # rows x columns compared, one per category: adds about 110 MB at most (measured 24 Dec)
 SHAPE = Shape(bytes=MAX_BYTES, rows=MAX_ROWS, columns=MAX_COLUMNS)
 DIFFERENT = 0.1  # a standardised gap between the groups worth telling a person about
-SHOWS_UP = 1.43  # x the half-width: a real difference this big would be seen about 4 times in 5
 
 HOW = {
     "randomized": "A random test decided who got it",
@@ -394,6 +394,9 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
             "Confirm that every trait you chose was known before the launch. Anything the launch could have changed would spoil the answer.",
             "not_confirmed",
         )
+    for c in (a.result, a.before, a.before_that, *traits):
+        if c and pd.api.types.is_numeric_dtype(df[c]) and df[c].abs().max() > HUGE:
+            raise CheckError(f"'{c}' has numbers too large to be real. Check the file and try again.", "huge")  # fmt: skip
     if _too_wide(df, traits):
         raise CheckError(
             "That is too much for the web version. Choose fewer traits or a smaller random sample.",
@@ -423,7 +426,7 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
     )  # fmt: skip
     try:
         res = ask(inputs, None, _Visitor(story), Trace())  # type: ignore[arg-type]  # no model: every AI step is preset
-    except (AskError, ValueError) as e:
+    except (AskError, DataError) as e:
         raise CheckError(str(e), "not_usable") from e
     if res.verdict is None:
         empty = DROP_ROWS_HINT in res.error

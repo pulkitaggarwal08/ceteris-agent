@@ -80,8 +80,11 @@ def serve(
         typer.echo(f"Visitor data: {settings.root / 'sessions'} (emptied now, swept each minute)")
         site = Hosted(settings)
         site.start_sweeper()
+        site.checker.watched = True
         site.checker.warm()
-        uvicorn.run(site, host=host, port=port, log_level="warning", proxy_headers=False)
+        # A visitor who never finishes an upload can't hold up a restart for longer than this.
+        uvicorn.run(site, host=host, port=port, log_level="warning", proxy_headers=False,
+                    timeout_graceful_shutdown=20)  # fmt: skip
         return
     if host != "127.0.0.1":
         raise typer.BadParameter("The local app only listens on 127.0.0.1; --host is for --hosted")
