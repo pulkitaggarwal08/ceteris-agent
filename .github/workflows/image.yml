@@ -1,0 +1,32 @@
+name: image
+# Builds the website's image and runs it as small as Render's free plan: a tenth of a processor and 512 MB.
+on:
+  push:
+    branches: [main, check-your-launch]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f deploy/render/Dockerfile -t ceteris .
+      - run: >
+          docker run -d --name site -p 10000:10000 --cpus 0.1 --memory 512m --memory-swap 512m
+          -e PORT=10000 -e RENDER_EXTERNAL_HOSTNAME=127.0.0.1 ceteris
+      - name: Wait for the first page
+        run: |
+          start=$(date +%s)
+          until curl -sf http://127.0.0.1:10000/healthz; do
+            sleep 0.5; [ $(( $(date +%s) - start )) -lt 180 ] || { docker logs site; exit 1; }
+          done
+          echo " up after $(( $(date +%s) - start )) s"
+      - run: python3 deploy/render/check_site.py http://127.0.0.1:10000
+      - name: Memory, restarts and the log
+        if: always()
+        run: |
+          docker stats --no-stream site; docker inspect -f 'killed for memory: {{.State.OOMKilled}}' site
+          docker exec site cat /sys/fs/cgroup/memory.peak || true
+          docker logs site 2>&1 | tail -40
