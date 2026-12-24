@@ -67,9 +67,7 @@ def serve(
     """Run the local web app at http://127.0.0.1:PORT (this machine only)."""
     import uvicorn
 
-    from ceteris.web.app import create_app
-
-    if hosted:
+    if hosted:  # before the local app is imported: that loads pandas and scikit-learn (ADR-059)
         from ceteris.web.hosted import Hosted, HostedSettings
 
         if workspace is not None:
@@ -87,6 +85,8 @@ def serve(
         return
     if host != "127.0.0.1":
         raise typer.BadParameter("The local app only listens on 127.0.0.1; --host is for --hosted")
+
+    from ceteris.web.app import create_app
 
     what = f"workspace {workspace}" if workspace else "the simulated demo company"
     typer.echo(f"Ceteris is running at http://127.0.0.1:{port} on {what}  (Ctrl+C to stop)")

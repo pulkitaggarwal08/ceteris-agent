@@ -4,7 +4,7 @@ FROM python:3.12-slim
 
 RUN pip install --no-cache-dir uv==0.10.10 && useradd -m -u 1000 user
 USER user
-ENV HOME=/home/user PATH=/home/user/.local/bin:$PATH UV_LINK_MODE=copy UV_NO_CACHE=1
+ENV HOME=/home/user PATH=/home/user/.local/bin:$PATH UV_LINK_MODE=copy UV_NO_CACHE=1 UV_COMPILE_BYTECODE=1
 WORKDIR /home/user/app
 
 COPY --chown=user . .
