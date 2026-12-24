@@ -1,4 +1,6 @@
-"""ADR-015 prediction 1: the model-agreement check warns on nonlinear confounding only."""
+"""The second kind of model (ADR-015, ADR-062): it stops what the straight-line model gets wrong."""
+
+import re
 
 import numpy as np
 import pandas as pd
@@ -18,13 +20,14 @@ def data(kind: str, n=2000, seed=0):
 
 def check(df):
     lin = aipw(df, t="t", y="y", covariates=["x"], estimand="ATE", seed=0).estimate
-    return lin, model_agreement_check(df, "t", "y", ["x"], "ATE", 0, lin)
+    return lin, model_agreement_check(df, "t", "y", ["x"], "ATE", 0, lin)[0]
 
 
-def test_quadratic_confounding_warns():
+def test_a_disagreement_vetoes_and_never_leaks_the_other_answer():
     lin, r = check(data("quadratic"))
     assert not (lin.ci_low <= 1.0 <= lin.ci_high)  # the linear answer misses the truth
-    assert r.status == "warn" and "gradient-boosted" in r.detail
+    assert r.status == "fail" and "gradient-boosted" in r.detail
+    assert not re.search(r"\d\.\d", r.detail)
 
 
 def test_linear_confounding_passes():

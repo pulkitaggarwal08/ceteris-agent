@@ -29,6 +29,14 @@ LIKELY_FROM_CHECK = {
         "The groups already differed on a number measured before the change, which points to "
         "something that decided who got it and isn't in the data (placebo check failed)."
     ),
+    "model_agreement": (
+        "Two ways of adjusting gave clearly different answers, so who got the change depends on the "
+        "traits in a way one of them misses (model agreement check failed)."
+    ),
+    "enough_results": (
+        "Too few people in the smaller group would have had this result for a fair comparison "
+        "(enough results check failed)."
+    ),
     "pre_trend": (
         "The groups were already drifting apart before the launch, so the comparison group "
         "doesn't show what would have happened (pre-trend check failed)."
@@ -44,6 +52,14 @@ SETTLE_FROM_CHECK = {
     "placebo": (
         "Find what decided who got the change (the launch PR, ticket or flag rule) and add that "
         "trait as a column, measured before the change."
+    ),
+    "model_agreement": (
+        "Add a column that says directly who was eligible, or narrow the question to one kind of "
+        "customer, and rerun."
+    ),
+    "enough_results": (
+        "Wait until more people have got the change, or use a result that happens more often, such "
+        "as a visit instead of an order."
     ),
     "pre_trend": (
         "Choose a comparison group that moved like the launched group before the launch (another "

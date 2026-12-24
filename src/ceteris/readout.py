@@ -12,6 +12,7 @@ CHECK_QUESTIONS = {
     "sensitivity": "Could a hidden factor erase the result?",
     "model_agreement": "Does a more flexible model agree?",
     "outcome_varies": "Is there anything to compare?",
+    "enough_results": "Are there enough results to compare?",
     "split_ratio": "Do the group sizes match the stated split?",
     "pre_trend": "Were the groups moving alike before the launch?",
     "group_placebo": "Does the effect stand out from ordinary differences between groups?",
@@ -34,7 +35,8 @@ CHECK_PLAIN = {
         "Not tested: no number measured before the change was chosen for this test ({where})."
     ),
     ("sensitivity", "pass"): (
-        "Unlikely. A hidden factor would need to matter more than anything measured."
+        "Only one that mattered more than everything you chose to compare on. Ceteris can't see "
+        "whether there is one."
     ),
     ("sensitivity", "warn"): (
         "Possibly. A hidden factor as strong as one already measured could erase it."
@@ -50,9 +52,12 @@ CHECK_PLAIN = {
         "wrong: some people may have been filtered out or mislabelled."
     ),
     ("split_ratio", "unavailable"): "Not tested: no split was stated to compare against.",
-    ("model_agreement", "warn"): (
-        "No. A more flexible model gives a clearly different answer, so the simple model may be "
-        "missing a pattern in who got the change."
+    ("model_agreement", "fail"): (
+        "No. A more flexible model gives a clearly different answer, so one of them is missing a "
+        "pattern in who got the change."
+    ),
+    ("enough_results", "fail"): (
+        "No. The smaller group is too small, or the result too rare, to compare fairly."
     ),
     ("pre_trend", "pass"): (
         "No clear change in the gap between the two earlier measurements. This test can miss "
@@ -73,6 +78,9 @@ CHECK_PLAIN = {
         "No. Groups that never got the change differ from each other by as much as this, so normal "
         "group-to-group drift could explain the result."
     ),
+    ("group_placebo", "warn"): (
+        "No. Groups that never got the change differ from each other by as much as this."
+    ),
     ("group_placebo", "unavailable"): (
         "Not tested: it needs a column naming the launch groups and at least 5 groups that "
         "didn't get it."
@@ -88,7 +96,6 @@ WHY_NOT_HIGH = {
     ("placebo", "fail"): "it found a fake effect on something measured before the change",
     ("placebo", "unavailable"): "the placebo test didn't run ({where})",
     ("sensitivity", "warn"): "a hidden factor as strong as one already measured could erase it",
-    ("model_agreement", "warn"): "a more flexible model gives a clearly different answer",
     ("pre_trend", "unavailable"): "the trends before the launch weren't compared",
     ("parallel_after", "unavailable"): (
         "it assumes both groups would have changed alike without the launch, which can't be tested"

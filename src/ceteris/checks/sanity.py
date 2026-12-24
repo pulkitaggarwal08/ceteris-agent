@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Sanity checks that run before any estimate (handoff T1, ADR-023).
 
 - `outcome_varies`: the outcome and the change column must each take more than one value. A
@@ -6,11 +7,14 @@
   actual group sizes must be consistent with it. A chi-square test with p < 0.001 fails, which
   catches a "random" claim whose groups were filtered or mislabelled. Without a stated split the
   check is "unavailable".
+- `enough_results`: an adjusted comparison needs enough buyers (and non-buyers) in the smaller group. They are counted
+  from everybody together, as if the launch did nothing, so a real drop to zero is never refused for being a drop.
 """
 
 import pandas as pd
 from scipy.stats import chisquare
 
+from ceteris.checks._thresholds import MIN_EXPECTED
 from ceteris.schema import CheckResult
 
 SPLIT_P_FAIL = 0.001
@@ -46,4 +50,22 @@ def split_ratio(treatment: pd.Series, stated_split: float | None) -> CheckResult
             f"(chi-square p = {p:.2g})"
         ),
         metric=p,
+    )
+
+
+def enough_results(df: pd.DataFrame, treatment: str, outcome: str) -> CheckResult:
+    shares = df[outcome].value_counts(normalize=True)
+    common = float(shares.iloc[0])
+    # Yes/no: the rarer answer. An amount: everybody who differs from the commonest one, usually zero.
+    share = min(common, 1 - common) if len(shares) == 2 else 1 - common
+    small = int(df[treatment].value_counts().min())
+    expected = small * share
+    return CheckResult(
+        name="enough_results",
+        status="pass" if expected >= MIN_EXPECTED else "fail",
+        detail=(
+            f"the smaller group has {small:,} rows; about {expected:.0f} of them would have a result "
+            f"other than the commonest one, and {MIN_EXPECTED} are needed"
+        ),
+        metric=float(expected),
     )

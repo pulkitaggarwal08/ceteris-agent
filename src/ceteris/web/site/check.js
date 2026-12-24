@@ -118,14 +118,18 @@
     $("number-note").textContent = d && d.by ? `Each date has a row for every ${d.by}. They are added up. If only some of them got the launch, give each ${d.by} its own column (a pivot table does this), then choose the one that got it here and another one as the comparison.`
       : "Some dates have several rows. They are added up for each date, or averaged if the name says it is an average or a rate.";
     options($("compare"), names.filter((n) => n !== $("number").value), "No");
-    if (d) { $("launched").min = d.first; $("launched").max = d.last; }
+    $("f-finished").hidden = !d;
+    if (d) {
+      $("launched").min = d.first; $("launched").max = d.last;
+      $("finished-label").textContent = `The last date in the file is ${nice(d.last)} ${d.last.slice(0, 4)}. Was that ${d.step === "week" ? "week" : "day"} over when you exported it?`;
+    }
   }
 
   function refreshSome() {
     const change = $("change").value, result = $("result").value, kind = how();
     const c = cols.find((x) => x.name === change);
     const s = c && c.split;
-    const ask = Boolean(s || (c && c.values && !(c.values.every((v) => ["0", "1", "0.0", "1.0"].includes(v)))));
+    const ask = Boolean(s || (c && c.values));
     $("f-got").hidden = !ask;
     $("f-didnt").hidden = !s;
     if (ask && $("got").dataset.for !== change) {
@@ -144,6 +148,13 @@
       options($("counts"), r.result_values, "Choose");
       $("counts").dataset.for = result;
     }
+    const blanks = r ? r.missing : 0;
+    $("f-blank").hidden = !blanks;
+    if (blanks && $("blank").dataset.for !== result) {
+      $("blank-label").textContent = `${blanks.toLocaleString()} rows have no ${result}. What does that mean?`;
+      options($("blank"), [["zero", r.number && !r.result_values ? "Nothing happened, so it counts as 0" : "It didn't happen"], ["leave_out", "Nobody knows, so leave those rows out"]], "Choose");
+      $("blank").dataset.for = result;
+    }
     const picked = kind === "targeted" || kind === "opt_in";
     const dated = kind === "staggered";
     $("f-decided").hidden = !picked;
@@ -152,7 +163,7 @@
     const numbers = cols.filter((x) => x.number && x.usable && x.name !== change && x.name !== result).map((x) => x.name);
     options($("before"), numbers, "Choose");
     options($("before2"), numbers.filter((n) => n !== $("before").value), "Choose");
-    options($("group"), cols.map((x) => x.name).filter((n) => n !== change && n !== result), "None");
+    options($("group"), cols.map((x) => x.name).filter((n) => n !== change && n !== result), "Choose");
     const rest = cols.filter((x) => x.name !== change && x.name !== result);
     ticks("decided", rest, ticked("decided"));
     const decided = picked ? ticked("decided") : [];
@@ -201,7 +212,7 @@
       cols = got.columns;
       dates = got.dates;
       form.reset();
-      for (const id of ["change", "result", "before", "before2", "group", "test", "got", "didnt", "counts", "when", "number", "compare"]) { $(id).replaceChildren(); delete $(id).dataset.for; }
+      for (const id of ["change", "result", "before", "before2", "group", "test", "got", "didnt", "counts", "blank", "when", "number", "compare"]) { $(id).replaceChildren(); delete $(id).dataset.for; }
       $("decided").replaceChildren();
       $("traits").replaceChildren();
       options($("change"), canSplit(), "Choose");
@@ -232,6 +243,7 @@
       refresh();
       $("number").value = a.number;
       $("launched").value = a.launched;
+      $("finished").value = "yes";
       return;
     }
     $("change").value = a.change;
@@ -253,6 +265,7 @@
       if (!$("launched").value) return ["Fill in the day it launched.", "launched"];
       const d = dates.find((x) => x.name === $("when").value);
       if (d && ($("launched").value <= d.first || $("launched").value > d.last)) return [`The launch date has to fall inside your file, which runs from ${d.first} to ${d.last}.`, "launched"];
+      if (!$("finished").value) return ["Say whether the last date in the file was complete.", "finished"];
       return null;
     }
     if (!$("change").value) return ["Choose the column that says who got the launch.", "change"];
@@ -262,10 +275,12 @@
     if (!$("result").value) return ["Choose the result you care about.", "result"];
     if ($("change").value === $("result").value) return ["The launch and the result must be different columns.", "result"];
     if (!$("f-counts").hidden && !$("counts").value) return ["Choose the value that counts.", "counts"];
+    if (!$("f-blank").hidden && !$("blank").value) return ["Say what a blank result means.", "blank"];
     if (!how()) return ["Say how people ended up with it.", "how"];
     if (!$("f-decided").hidden && !ticked("decided").length && !$("other").value.trim()) return ["Say what decided who got it. If it isn't in your file, name it.", "other"];
     if (!$("f-dated").hidden && !$("before").value) return ["Choose the result measured just before the launch.", "before"];
     if (!$("f-dated").hidden && !$("before2").value) return ["Choose the earlier measurement too.", "before2"];
+    if (!$("f-dated").hidden && !$("group").value) return ["Choose the column that names the groups.", "group"];
     if (!$("f-dated").hidden && !ticked("traits").length && $("traits").querySelector("input:enabled")) return ["Tick at least one thing you knew about customers before the launch, such as their plan. Without one, this kind of launch can't be compared fairly.", "traits"];
     if (!$("s-traits").hidden && !$("f-known").hidden && !$("known").checked) return ["Confirm that everything you ticked was known before the launch.", "known"];
     return null;
@@ -273,7 +288,7 @@
 
   function answers(drop) {
     if (chosen("who") === "everybody") {
-      return { how: "everybody", when: $("when").value, number: $("number").value, launched: $("launched").value, compare: $("compare").value, happened: $("happened").value.trim() };
+      return { how: "everybody", when: $("when").value, number: $("number").value, launched: $("launched").value, compare: $("compare").value, happened: $("happened").value.trim(), finished: $("finished").value === "yes" };
     }
     const kind = how(), picked = !$("f-decided").hidden, dated = !$("f-dated").hidden;
     return {
@@ -282,7 +297,7 @@
       decided_by: picked ? ticked("decided") : [], decided_by_other: picked ? $("other").value.trim() : "",
       traits: kind === "unknown" ? [] : ticked("traits"), known_before: $("known").checked,
       before: dated ? $("before").value : "", before_that: dated ? $("before2").value : "", group: dated ? $("group").value : "",
-      test_on: kind === "unknown" ? "" : $("test").value, drop_rows: drop,
+      test_on: kind === "unknown" ? "" : $("test").value, drop_rows: drop, blank_result: $("f-blank").hidden ? "" : $("blank").value,
     };
   }
 

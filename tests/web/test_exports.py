@@ -138,7 +138,14 @@ def test_averages_are_averaged_and_rates_show_both_levels():
     r = np.random.default_rng(0)
     rows = [{"day": x, "country": c, "Conversion rate": f"{(3.6 if x >= '2026-08-10' else 3.2) + r.normal(0, .05):.2f}%"} for x in d for c in ("IN", "BR")]  # fmt: skip
     df = pd.DataFrame(rows)
-    o = _ask(df, how="everybody", when="day", number="Conversion rate", launched="2026-08-10")
+    o = _ask(
+        df,
+        how="everybody",
+        when="day",
+        number="Conversion rate",
+        launched="2026-08-10",
+        finished=True,
+    )
     assert "from 3.20% to 3.60%" in o["headline"], o["headline"]
     assert " a day" not in o["range"] and any("averaged" in n for n in o["notes"])
     info = check.open_file(df.to_csv(index=False).encode())["dates"][0]

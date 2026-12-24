@@ -18,6 +18,8 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ceteris.agents.data import DROP_ROWS_HINT, DataError, guess_yes, prepare, profile
+from ceteris.checks.groups import MIN_PLACEBO_GROUPS
+from ceteris.methods._common import FEW
 from ceteris.methods.before_after import SHOWS_UP
 from ceteris.orchestrator import AskError, AskInputs, ask
 from ceteris.schema import CausalQuestion, Evidence, RolloutStory
@@ -32,7 +34,7 @@ from ceteris.web.reading import Shape, read_table, refuse_repeated_people
 MAX_ROWS = 50_000
 MAX_COLUMNS = 60
 MAX_TRAITS = 15
-MAX_CELLS = 1_400_000  # rows x columns compared, one per category: adds about 110 MB at most (measured 24 Dec)
+MAX_CELLS = 1_500_000  # rows x columns compared, one per category: adds about 110 MB at most (measured 24 Dec)
 SHAPE = Shape(bytes=MAX_BYTES, rows=MAX_ROWS, columns=MAX_COLUMNS)
 DIFFERENT = 0.1  # a standardised gap between the groups worth telling a person about
 
@@ -68,19 +70,21 @@ class Answers(BaseModel):
     group: str = Name
     test_on: str = Name  # a number the launch couldn't have moved
     drop_rows: bool = False
+    blank_result: Literal["", "zero", "leave_out"] = ""  # what a blank in the result means
     # a launch everybody got (ADR-058)
     when: str = Name  # the date column
     number: str = Name  # the column to follow, or dated.COUNT_ROWS
     launched: date | None = None
     compare: str = Name  # a number the launch couldn't have touched
     happened: str = Name  # what else changed around then
+    finished: bool | None = None  # whether the last day or week in the file is over
 
 
 def open_file(body: bytes) -> dict:
     """What the page needs to ask its questions, once the file is chosen."""
     t = read_table(body, SHAPE)
-    dates = dated.date_columns(t.df)
-    notes = [*t.notes, *_status_note(t.df)]
+    dates, unclear = dated.date_columns(t.df)
+    notes = [*t.notes, *unclear, *_status_note(t.df)]
     return columns(t.df) | {"notes": notes, "dates": dates}
 
 
@@ -114,7 +118,14 @@ def answer(head: bytes, csv: bytes) -> dict:
     if a.how == "everybody":
         if not (a.when and a.number and a.launched):
             raise CheckError("Choose the date column, the number and the launch date.", "answers")
-        out = dated.run(t.df, a.when, a.number, a.launched, a.compare, a.happened, t.percent)
+        if a.finished is None:
+            raise CheckError(
+                "Say whether the last day or week in the file was over when you exported it.",
+                "answers",
+            )
+        out = dated.run(
+            t.df, a.when, a.number, a.launched, a.compare, a.happened, t.percent, a.finished
+        )
         out["notes"] = t.notes + out["notes"]
         out["report"] = report.page(
             out,
@@ -138,6 +149,8 @@ def answer(head: bytes, csv: bytes) -> dict:
             df, said = choices.who_got_it(df, a.change, a.got_it or "", a.didnt)
             a = a.model_copy(update={"got_it": None, "didnt": ""})
             notes.append(said)
+        df, blanks, gone = blank_results(df, a)
+        notes += blanks
         if a.result_yes:
             if a.result in (a.change, *a.decided_by, *a.traits):
                 raise CheckError("The result can't also be the launch or a trait.", "same_column")
@@ -146,7 +159,14 @@ def answer(head: bytes, csv: bytes) -> dict:
         out = run(df, a)
         used = out.pop("rows_used", None)
         if used is not None and used < len(df):
-            notes.append(f"{len(df) - used:,} rows with empty cells were left out.")
+            left = len(df) - used
+            out["who"] += (
+                f" {left:,} of {len(df):,} rows ({left / len(df):.0%}) were left out because a cell was empty."
+            )
+        if gone and "who" in out:
+            out["who"] += f" {gone}"
+        elif gone:
+            notes.append(gone)
         out["notes"] = notes
         out["report"] = report.page(
             out,
@@ -177,7 +197,8 @@ def columns(df: pd.DataFrame) -> dict:
         obvious = (
             p.distinct == 2 and guess_yes(list(pd.unique(s))) is not None
         )  # yes/no, true/false
-        if few and words and p.distinct > 1 and not obvious:
+        one = p.distinct == 1 and bool(p.missing)  # "yes" or blank, which the page asks about
+        if one or (few and words and p.distinct > 1 and not obvious):
             item["result_values"] = _values(s)
         # Who got it, in anything but two tidy values: "Yes" or blank, a date or blank, control/A/B
         if item["number"] and len(s) and (s.abs().max() > 10 or not (s % 1 == 0).all()):
@@ -194,18 +215,104 @@ def columns(df: pd.DataFrame) -> dict:
         if p.distinct == 2:
             vals = list(pd.unique(s))
             guess = guess_yes(vals)
+            if (
+                LEFT_OUT.search(p.name) and guess is not None
+            ):  # holdout = 1 means they didn't get it
+                guess = next(v for v in vals if v != guess)
             item["values"] = sorted(str(v) for v in vals)
             item["got_it_guess"] = None if guess is None else str(guess)
         out.append(item)
     return {"rows": len(df), "columns": out}
 
 
+LEFT_OUT = re.compile(r"control|hold.?out|held.?(?:out|back)|exclud|without|not_?got", re.I)
 MOST_VARIANTS = 6  # a number with more values than this is an amount, not a list of variants
 CONTROL = {"control", "holdout", "none", "no", "off", "0", "baseline", "original", "false", "default"}  # fmt: skip
 
 
 def _values(s: pd.Series) -> list[str]:
     return sorted({choices.label(v) for v in pd.unique(s)})
+
+
+def blank_results(df: pd.DataFrame, a: Answers) -> tuple[pd.DataFrame, list[str], str]:
+    """The rows to use, notes, and a sentence to put beside the answer.
+
+    Blank often means "bought nothing". Leaving those customers out can turn the answer round, so it is asked."""
+    col = df[a.result]
+    blank = col.isna()
+    n = int(blank.sum())
+    if not n:
+        return df, [], ""
+    if a.blank_result == "zero":
+        values = list(col.dropna().unique())
+        if a.result_yes:  # a result in words: anything but the word that counts
+            fill = next((v for v in values if choices.label(v) != a.result_yes), "none")
+            said = f"not '{a.result_yes[:60]}'"
+        elif pd.api.types.is_numeric_dtype(col):
+            fill = said = 0
+        else:
+            yes = guess_yes(values)
+            rest = [v for v in values if v != yes]
+            if yes is None or len(rest) != 1:
+                raise CheckError(f"'{a.result}' isn't a number, so a blank can't be counted as 0. Fill the blanks in and try again.", "blank_result")  # fmt: skip
+            fill, said = rest[0], f"'{rest[0]}'"
+        note = f"{n:,} blanks in '{a.result}' were counted as {said}."
+        return df.assign(**{a.result: col.fillna(fill)}), [note], ""
+    if a.blank_result != "leave_out":
+        raise CheckError(f"'{a.result}' is blank in {n:,} rows. Say what a blank means there.", "blank_result")  # fmt: skip
+    share = blank.groupby(df[a.change]).agg(["mean", "size"])
+    if len(share) == 2:
+        (p1, n1), (p0, n0) = share.to_numpy()
+        p, gap = n / len(df), abs(p1 - p0)
+        if gap > 0.01 and gap > 2.6 * math.sqrt(p * (1 - p) * (1 / n1 + 1 / n0)):
+            raise CheckError(
+                f"'{a.result}' is blank for {max(p1, p0):.0%} of one group and {min(p1, p0):.0%} of the other. Leaving those customers out would compare two different kinds of people. If blank means they did nothing, count it as 0. Otherwise the gaps have to be filled in.",
+                "blank_result",
+            )
+    gone = f"{n:,} of {len(df):,} rows ({n / len(df):.0%}) had no '{a.result}' and were left out."
+    return df[~blank].reset_index(drop=True), [], gone
+
+
+def _groups_without(df: pd.DataFrame, a: Answers) -> int:
+    """How many groups went without a dated launch."""
+    vals = list(pd.unique(df[a.change].dropna()))
+    yes = a.got_it or guess_yes(vals)
+    got = (
+        df[a.change].map(choices.label, na_action="ignore") == choices.label(yes)
+        if yes is not None
+        else df[a.change] == 1
+    )
+    return int(df.loc[~got & df[a.change].notna(), a.group].nunique())
+
+
+def refuse_whole_branches(df: pd.DataFrame, a: Answers) -> None:
+    """Every branch, city or team got it as a whole: then there are only as many pieces of evidence as branches."""
+    got = pd.factorize(df[a.change])[0]
+    for c in df.columns:
+        if c in (a.change, a.result):
+            continue
+        s = df[c]
+        number = pd.api.types.is_numeric_dtype(s)
+        kinds = s.nunique()
+        if (
+            not 4 <= kinds <= len(df) / 5
+            or s.isna().mean() > 0.1
+            or (number and not (s.dropna() % 1 == 0).all())
+        ):
+            continue
+        g = pd.Series(got).groupby(s.to_numpy()).agg(["min", "max"])
+        if (g["min"] != g["max"]).any():
+            continue
+        if (
+            number
+        ):  # "everybody over 40" is a cut-off, not a list of branches; the overlap check handles it
+            one, two = g.index[g["min"] == 0], g.index[g["min"] == 1]
+            if max(one) < min(two) or max(two) < min(one):
+                continue
+        raise CheckError(
+            f"Everybody with the same '{c}' either got the launch or didn't, so it went to whole groups and not to single customers. Counting every customer would make the answer look far surer than it is. Make the file one row for each {plain_feature(c)}, with the average result, and try again. If they got it on a date, choose that above.",
+            "whole_groups",
+        )
 
 
 class _Visitor:
@@ -232,7 +339,14 @@ def _unit(df: pd.DataFrame) -> str:
 def _too_wide(df: pd.DataFrame, traits: list[str]) -> bool:
     width = 0
     for t in traits:
-        width += 1 if pd.api.types.is_numeric_dtype(df[t]) else min(df[t].nunique(), 20)
+        kinds = df[t].nunique()
+        width += (
+            min(kinds, 20)
+            if not pd.api.types.is_numeric_dtype(df[t])
+            else FEW
+            if kinds <= FEW
+            else 2
+        )
     return width * len(df) > MAX_CELLS
 
 
@@ -289,18 +403,13 @@ def _rests_on(said: str, a: Answers, traits: list[str], needs_driver: bool) -> s
     names = [plain_feature(t) for t in traits]
     these = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     return (
-        f"This is right only if you named everything that mattered. It compares customers who were alike on {these}. If "
+        f"This is the effect on the customers who got it, and is right only if you named everything that mattered. It compares customers who were alike on {these}. If "
         f"anything else both decided who got the launch and affects {plain_feature(a.result)}, the number is off and no check would notice."
     )
 
 
 def _plain_check(name: str, status: str, plain: str, detail: str, clear: bool) -> str:
-    """The two checks whose short wording claims more than they show."""
-    if name == "sensitivity" and status == "pass":
-        return (
-            "Only one that mattered more than everything you ticked. Ceteris can't see whether there is one: that part "
-            "is up to you."
-        )
+    """A check whose short wording claims more than it shows."""
     if name == "model_agreement" and status == "pass" and clear:
         m = re.search(r"boosted fit gives \S+ \((\S+) to (\S+)\)", detail)
         if m and float(m.group(1)) <= 0 <= float(m.group(2)):
@@ -377,6 +486,21 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
             "A launch on a date needs the same result measured twice before the launch, to see whether the groups were already moving apart.",
             "needs_earlier",
         )
+    if dated and not a.group:
+        raise CheckError(
+            "Choose the column that names the groups, such as the city. A launch to a few groups can only be judged by how much groups like these drift apart by themselves.",
+            "needs_group",
+        )
+    if a.how in ("randomized", "opt_in", "targeted"):
+        refuse_whole_branches(df, a)
+        if (
+            df[a.result].nunique() == df[a.change].nunique() == 2
+            and len(df[[a.change, a.result]].drop_duplicates()) == 2
+        ):
+            raise CheckError(
+                f"'{a.result}' says the same as '{a.change}' for every customer, so it can't be the result of it.",
+                "same_column",
+            )
     traits = (
         []
         if a.how == "unknown"
@@ -413,6 +537,19 @@ def run(df: pd.DataFrame, a: Answers) -> dict:
             "The launch, the result and the earlier results must all be different columns.",
             "same_column",
         ) from e
+    if dated:
+        by = df.dropna(subset=[a.group, a.change]).groupby(a.group)[a.change].nunique()
+        if (by > 1).any():
+            raise CheckError(
+                f"In some values of '{a.group}', some customers got the launch and others didn't. Choose the column for groups that got it as a whole.",
+                "mixed_groups",
+            )
+        without = _groups_without(df, a)
+        if without < MIN_PLACEBO_GROUPS:
+            raise CheckError(
+                f"Only {without} group{'' if without == 1 else 's'} went without the launch, and this needs at least {MIN_PLACEBO_GROUPS} to see how far groups like these drift apart by themselves. If you have the numbers by day or week, choose Everybody got it for the group that did, with another group as the comparison.",
+                "few_groups",
+            )
     story = RolloutStory(
         assignment_type=a.how,
         evidence=() if a.how == "unknown" else (

@@ -61,7 +61,15 @@ def test_a_very_wide_header_is_refused_before_it_costs_anything(head):
 
 
 def test_one_date_far_in_the_future_is_named_and_not_filled_up_to():
-    head = json.dumps({"how": "everybody", "when": "day", "number": "n", "launched": "2026-05-01"})
+    head = json.dumps(
+        {
+            "how": "everybody",
+            "when": "day",
+            "number": "n",
+            "launched": "2026-05-01",
+            "finished": True,
+        }
+    )
     with pytest.raises(CheckError, match="9999-12-31"):
         _quick(lambda: check.answer(head.encode(), f"day,n\n{DAYS}9999-12-31,5\n".encode()))
 
@@ -88,7 +96,15 @@ def test_dates_written_in_words_are_each_read_once(monkeypatch):
 
 
 def test_numbers_too_large_to_be_real_are_refused():
-    head = json.dumps({"how": "everybody", "when": "day", "number": "n", "launched": "2026-05-01"})
+    head = json.dumps(
+        {
+            "how": "everybody",
+            "when": "day",
+            "number": "n",
+            "launched": "2026-05-01",
+            "finished": True,
+        }
+    )
     with pytest.raises(CheckError, match="too large"):
         check.answer(head.encode(), ("day,n\n" + DAYS + "2026-07-20,1e300\n").encode())
 

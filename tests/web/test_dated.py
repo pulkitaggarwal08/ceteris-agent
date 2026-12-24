@@ -139,7 +139,8 @@ def test_the_request_needs_the_three_answers():
     with pytest.raises(CheckError, match="launch date"):
         check.answer(b'{"how":"everybody","when":"day","number":"orders"}', csv)
     out = check.answer(
-        b'{"how":"everybody","when":"day","number":"orders","launched":"2026-08-10"}', csv
+        b'{"how":"everybody","when":"day","number":"orders","launched":"2026-08-10","finished":true}',
+        csv,
     )
     assert out["kind"] == "answer" and "Launch date: 10 August 2026" in out["report"]
 

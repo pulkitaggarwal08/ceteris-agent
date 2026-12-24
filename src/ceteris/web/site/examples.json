@@ -12,6 +12,6 @@
     "file": "example-everybody.csv",
     "story": "Made up. A growing shop gave everybody a new checkout on 10 August. The answers below are filled in, so just press Check my launch.",
     "truth": "This example is made up, so we know the right answer: we built it with a real effect of 10%. Orders were already growing, so simply comparing before and after would have said more.",
-    "answers": {"how": "everybody", "when": "day", "number": "orders", "launched": "2026-08-10"}
+    "answers": {"how": "everybody", "when": "day", "number": "orders", "launched": "2026-08-10", "finished": true}
   }
 }

@@ -42,7 +42,7 @@ def head(name: str) -> str:
 <meta property="og:image" content="{URL}/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Did your launch work? Just comparing says +13.7 points. Ceteris says +5.8. Made-up example.">
+<meta property="og:image:alt" content="Did your launch work? Just comparing says +13.7 points. Ceteris says +5.7. Made-up example.">
 <meta name="twitter:card" content="summary_large_image">
 '''
         if path

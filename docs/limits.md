@@ -11,23 +11,33 @@
 - **What Ceteris does about it:** it reads tickets, flags and notes to find out how a launch happened, refuses when
   they name a factor the data lacks, and asks when they name none.
 
+## Some clear answers are false by chance
+- **What to expect:** in simulations where nothing had happened, `/check` still gave a clear answer in 0 to 7% of files,
+  depending on the kind of launch. That is what a 95% range allows.
+- **Where it is worse:** when customers were picked and a few of them spend most of the money, 9.7%. The limit set in
+  advance was 8%, so this is a miss.
+- **Shapes it can't follow:** if who got the launch depended on something in waves, or on two things acting together, it
+  refused 99% of the time, and the 1% it answered were wrong.
+
 ## When everybody got the launch, it can't say why the number moved
 - **What it says:** whether the number moved more than it usually does. Nobody went without the launch, so nothing in
   the data separates the launch from a sale, a holiday or a price change in the same weeks.
-- **A shared shock fools it:** in simulations with a big sale near the launch, it called a change 91% of the time.
-  With a second number the launch couldn't have touched, 0.5%.
+- **A shared shock fools it:** in simulations where a sale lifts sales by 40% from launch day, it called a change in
+  all 300 files. With a second number the sale also touched, in none (`evals/wrong_answers/`).
 - **Small changes are missed:** on real public daily numbers, half of the series needed a change of about 54% or more
   to stand out. Steadier numbers need much less. The answer says how big a change would have shown.
 
 ## The blind test failed its pre-registered pass rule
-On three unseen real datasets (ads, grocery SMS, voter turnout), the rule was missed: 19 of 21 cases passed. The
-details are in [evals.md](evals.md). The rule was not loosened afterwards.
+On three unseen real datasets (ads, grocery SMS, voter turnout), the rule was missed: 19 of the 21
+predictions written down in advance held, over 363 runs. The rule needed all 21. The details are in
+[evals.md](evals.md). The rule was not loosened afterwards.
 
 ## Launches to a group on a date are experimental
 - **How it was chosen:** the method was picked after an earlier version failed a real-data test, so its evidence is
-  weak (3 of 3 on real data).
-- **It refuses often:** a group-level check refuses when ordinary differences between markets could explain the
-  result. With few groups that drift apart, it refuses even when the launch worked.
+  weak: the range held the true effect in 3 of 3 versions of one real job-training study. It has not been tested on
+  real markets.
+- **Its range is wide:** it allows for groups drifting apart by themselves, so with few groups a real effect can
+  come back as "no clear effect". It needs at least 5 groups that hadn't got the launch.
 - **It can still be wrong with every check passing:** in the third held-out agent test it said +0.51 orders against
   a true +0.32, on a correctly built table.
 
@@ -51,5 +61,5 @@ details are in [evals.md](evals.md). The rule was not loosened afterwards.
 - **Masking:** only emails, phone numbers and long digit strings are masked; names and addresses are not.
 - **Connections:** none to live warehouses, Slack, Jira or dashboards. SQLite is read-only; BigQuery code exists but
   is untested.
-- **Inputs:** CSV only (no Excel or Parquet).
+- **Inputs:** CSV. `/check` also opens Excel files. No Parquet.
 - **Privacy of the page:** there is no login. Anyone using your computer account can open the local page.

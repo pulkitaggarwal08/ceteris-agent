@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.1.0 (not yet released)
-**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-061)**
+**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-062)**
 - `/check`, on the website and in `ceteris serve`: one file and a few questions. No account, no AI, and the file is
   never saved.
 - **Launches everybody got:** compares the weeks after with the weeks before, and that change with the same measure
@@ -25,6 +25,17 @@
   visitor can't use up the shop's AI allowance for everybody, and requests to the shop have a size limit.
 - **Masking says what it does:** every long number in a message to us is masked, however it is spaced. For the AI, a
   card or phone number written with spaces can be missed, and the privacy page now says so.
+- **Confident answers that were wrong, fixed before release (ADR-062).** An independent tester ran thousands of made-up
+  launches with a known effect and found several. Each is now a right answer, a question or a refusal:
+  - a small group that got the launch, or spending where a few customers spend most of it, no longer looks like a
+    clear change by luck;
+  - customers picked at both ends of a scale, or by a region stored as a number, are now compared fairly, and a second
+    kind of model that disagrees stops the answer;
+  - the page asks what a blank result means, whether the last day or week was over, and which value means they got it;
+  - launches on a date need the column that names the groups, and the range allows for groups drifting by themselves;
+  - whole branches have to be compared as branches;
+  - the headline for a launch everybody got says what the number did against its trend.
+  The test that shows it is `evals/wrong_answers/`.
 - **Weekly numbers:** the week of a midweek launch is left out, because it is partly before and partly after.
 - The downloaded report is a page that says what the answer says, with the raw figures at the end.
 - The website is rewritten around the check, with share previews, a page for wrong addresses, and small print.

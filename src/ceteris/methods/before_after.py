@@ -47,6 +47,9 @@ class BeforeAfter:
     smallest: float  # the smallest rise this history could show
     unsettled: bool  # the stretch just before the launch was itself unusual
     beyond_usual: bool
+    explained_before: (
+        bool  # a move like the one just before the launch would be enough to explain it (ADR-062)
+    )
 
 
 def _ratios(x: np.ndarray, h: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -86,11 +89,12 @@ def before_after(
         raise TooShort(pre, post)
     drift, spread = float(past.mean()), float(past.std(ddof=1))
     half = WIDEN * student_t.ppf(0.975, blocks - 2) * spread * (1 + 1 / (blocks - 1)) ** 0.5
-    d = at - drift
+    d, earlier = at - drift, abs(past[-1] - drift)
     pct = lambda v: float(np.expm1(v))  # noqa: E731
     return BeforeAfter(
         change=pct(d), low=pct(d - half), high=pct(d + half), weeks=weeks,
         before=float(b[-1]), after=float(a[-1]), expected=float(a[-1] / np.exp(d)),
         pretend=len(past), as_big=int((np.abs(past - drift) >= abs(d)).sum()), smallest=pct(SHOWS_UP * half),
-        unsettled=bool(abs(past[-1] - drift) > 2 * spread), beyond_usual=bool(abs(d) > half),
+        unsettled=bool(earlier > 2 * spread), beyond_usual=bool(abs(d) > half),
+        explained_before=bool(earlier > 2 * spread and abs(d) - earlier <= half),
     )  # fmt: skip

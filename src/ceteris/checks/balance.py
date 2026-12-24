@@ -1,9 +1,11 @@
+# ruff: noqa: E501
 """Covariate balance after weighting: the largest absolute standardised mean difference (SMD)."""
 
 import numpy as np
 import pandas as pd
 
 from ceteris.checks._thresholds import (
+    CHANCE,
     PERM_DRAWS,
     PERM_P_FAIL,
     PERM_P_WARN,
@@ -29,14 +31,18 @@ def balance_check(
     propensity: np.ndarray | None,
     estimand: Estimand,
     permutation_seed: int | None = None,
+    design: pd.DataFrame | None = None,
 ) -> CheckResult:
     """propensity=None means unweighted (used for randomised rollouts).
 
     With `permutation_seed` (randomised rollouts, ADR-012) the imbalance is judged against
-    re-randomising the same people, not against a fixed cut-off."""
-    x = pd.get_dummies(df[covariates], drop_first=True, dtype=float)
-    names = list(x.columns)
-    xm = design_matrix(df, covariates)
+    re-randomising the same people, not against a fixed cut-off.
+
+    `design`: the columns the adjustment used, when they aren't the plain ones. With few people the weighted groups
+    differ by chance even when the adjustment is right, so a gap also has to be `CHANCE` times its own noise."""
+    x = pd.get_dummies(df[covariates], drop_first=True, dtype=float) if design is None else design
+    names = [str(c) for c in x.columns]
+    xm = design_matrix(df, covariates) if design is None else x.to_numpy(dtype=float)
     t = np.asarray(treatment, dtype=float)
     w = _weights(propensity, t, estimand)
     worst, worst_name = 0.0, ""
@@ -58,7 +64,12 @@ def balance_check(
             f"{PERM_DRAWS} re-randomisations of the same people are at least this uneven"
         )
         return CheckResult(name="balance", status=status, detail=detail, metric=float(worst))
-    status = "fail" if worst > SMD_FAIL else "warn" if worst > SMD_WARN else "pass"
+    w1, w0 = w[t == 1], w[t == 0]
+    noise = float(np.sqrt((w1**2).sum() / w1.sum() ** 2 + (w0**2).sum() / w0.sum() ** 2))
+    real = worst > CHANCE * noise
+    status = (
+        "fail" if worst > SMD_FAIL and real else "warn" if worst > SMD_WARN and real else "pass"
+    )
     detail = f"largest weighted |SMD| is {worst:.3f} ({worst_name or 'none'})"
     return CheckResult(name="balance", status=status, detail=detail, metric=float(worst))
 

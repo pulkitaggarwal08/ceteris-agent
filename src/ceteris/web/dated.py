@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import re
 from collections.abc import Collection
 from datetime import date
@@ -128,14 +129,21 @@ def _gap(days: pd.Series) -> float:
     return float(np.median(np.diff(d).astype("timedelta64[D]").astype(int))) if len(d) > 1 else 0
 
 
-def date_columns(df: pd.DataFrame) -> list[dict]:
-    """The columns that hold dates, with their range and whether a day appears more than once."""
-    out = []
+def date_columns(df: pd.DataFrame) -> tuple[list[dict], list[str]]:
+    """The columns that hold dates, with their range and whether a day appears more than once. Then a note for each
+    whose day and month can't be told apart: it may not matter to the question, so it doesn't stop the file."""
+    out, notes = [], []
     for c in df.columns:
-        d = parse_dates(df[c].head(2000) if len(df) > 2000 else df[c])
-        if d is None:
+        try:
+            d = parse_dates(df[c].head(2000) if len(df) > 2000 else df[c])
+            if d is None:
+                continue
+            d = parse_dates(df[c]) if len(df) > 2000 else d
+        except CheckError:
+            notes.append(
+                f"'{c}' could be day first or month first, so it can't be used for dates. If you need it, write the dates like 2026-03-04 and open the file again."
+            )
             continue
-        d = parse_dates(df[c]) if len(df) > 2000 else d
         if d is None or d.nunique() < 2:
             continue
         repeats = bool(d.dropna().duplicated().any())
@@ -143,7 +151,7 @@ def date_columns(df: pd.DataFrame) -> list[dict]:
         out.append({"name": c, "first": str(d.min().date()), "last": str(d.max().date()), "repeats": repeats,
                     "step": "day" if gap <= 2 else "week" if 6 <= gap <= 8 else "other",
                     "by": _one_row_per(df, d) if repeats else ""})  # fmt: skip
-    return out
+    return out, notes
 
 
 def _one_row_per(df: pd.DataFrame, days: pd.Series) -> str:
@@ -191,7 +199,7 @@ def _words(name: str, repeats: bool) -> str:
     return name.replace("_", " ")
 
 
-def run(df: pd.DataFrame, when: str, number: str, launched: date, compare: str = "", happened: str = "", percent: Collection[str] = ()) -> dict:  # fmt: skip
+def run(df: pd.DataFrame, when: str, number: str, launched: date, compare: str = "", happened: str = "", percent: Collection[str] = (), finished: bool = True) -> dict:  # fmt: skip
     for c in (when, number, compare):
         if c and c != COUNT_ROWS and c not in df.columns:
             raise CheckError(
@@ -210,7 +218,7 @@ def run(df: pd.DataFrame, when: str, number: str, launched: date, compare: str =
     if left := int(days.isna().sum()):
         notes.append(f"{left:,} row{'s' if left > 1 else ''} without a date {'were' if left > 1 else 'was'} left out.")  # fmt: skip
     df, days = df[days.notna()], days[days.notna()]
-    repeats = bool(days.duplicated().any())
+    repeats = _several_rows_a_date(days)
     rate = number != COUNT_ROWS and _is_average(number, percent)
     other_rate = bool(compare) and _is_average(compare, percent)
     if (days.max() - days.min()).days > MOST_DAYS:
@@ -260,6 +268,10 @@ def run(df: pd.DataFrame, when: str, number: str, launched: date, compare: str =
     y = y.reindex(grid)
     if other is not None:
         other = other.reindex(grid)
+    if not finished:
+        notes.append(f"The last {unit}, {grid[-1]:%-d %b %Y}, wasn't over yet, so it was left out.")
+        grid, y = grid[:-1], y.iloc[:-1]
+        other = other.iloc[:-1] if other is not None else None
     if repeats:  # a day with no orders has no rows: that is a zero, not a gap
         y = y if rate else y.fillna(0.0)
         other = other if other is None or other_rate else other.fillna(0.0)
@@ -292,7 +304,33 @@ def run(df: pd.DataFrame, when: str, number: str, launched: date, compare: str =
         return _too_short(e, number, repeats) | {"notes": notes}
     out = _answer(r, y, other, launch, unit, per_week, number, compare, repeats, happened.strip(), rate, number in percent or "%" in number)  # fmt: skip
     out["chart"]["launched"] = launched.isoformat()
+    if finished and _looks_unfinished(y, per_week):
+        out["doubts"] = (
+            f"The last {unit} in the file, {y.index[-1]:%-d %B %Y}, is far lower than the ones before it. If it wasn't over when you exported the file, say so above and check again. "
+            + out["doubts"]
+        )
     return out | {"notes": notes}
+
+
+def _several_rows_a_date(days: pd.Series) -> bool:
+    """Whether this is a list, such as orders, with many rows a day. A few dates that appear twice are a mistake in
+    the export: adding them up would double those days."""
+    per_day = days.value_counts()
+    twice = per_day[per_day > 1]
+    if twice.empty:
+        return False
+    if len(twice) <= 0.1 * len(per_day):
+        raise CheckError(
+            f"{len(twice):,} date{'s appear' if len(twice) > 1 else ' appears'} more than once, such as {min(twice.index):%-d %b %Y}, while the others have one row. Remove the extra rows and try again.",
+            "repeated_dates",
+        )
+    return True
+
+
+def _looks_unfinished(y: pd.Series, per_week: int) -> bool:
+    """The last point is under two thirds of the lowest of the eight like it before."""
+    alike = y.iloc[-1 - 8 * per_week : -1 : per_week].dropna()
+    return len(alike) >= 4 and bool(y.iloc[-1] < 0.67 * alike.min())
 
 
 def _too_short(e: TooShort, number: str, repeats: bool) -> dict:
@@ -333,22 +371,44 @@ def _answer(
     show = lambda x: _show(x) + ("%" if percent else "")  # noqa: E731
     # "up by 12%" could mean 3.25% to 3.65% or 3.25% to 15.25%
     levels = f" (from {show(r.before)} to {show(r.after)})" if rate else ""
-    if r.beyond_usual:
-        headline = f"{what[:1].upper() + what[1:]} went {direction} by about {size}{levels}, more than usual."
-    else:
-        headline = f"{what[:1].upper() + what[1:]} didn't move more than usual."
-    span = f"{r.weeks} weeks"
+    What, against = what[:1].upper() + what[1:], _words(compare, repeats)
     drift = r.expected / r.before - 1 if r.before else 0.0
-    trend = f" Going by its usual trend, about {show(r.expected)} was expected." if abs(drift) >= 0.005 and not compare else ""  # fmt: skip
+    trending = abs(drift) >= 0.005 and not compare
+    clear = r.beyond_usual and not r.explained_before
+    n = r.weeks * per_week
+    # The size is measured against the trend or the comparison, so the headline mustn't say the number itself moved by it.
+    if not r.beyond_usual:
+        headline = f"{What} didn't move more than {f'{against} did' if compare else 'usual'}."
+    elif not clear:
+        headline = (
+            f"No clear answer: the weeks just before the launch were already unusual for {what}."
+        )
+    elif compare or trending:
+        side = "above" if r.change > 0 else "below"
+        headline = f"{What} came in about {size} {side} {f'what {against} would suggest' if compare else 'the usual trend'}, more than usual."
+    else:
+        headline = f"{What} went {direction} by about {size}{levels}, more than usual."
+    span = f"{r.weeks} weeks"
+    own = f" ({_pct(r.after / r.before - 1)})" if r.before and (compare or trending) else ""
+    trend = f" Going by its usual trend, about {show(r.expected)} was expected." if trending else ""
+    moved, odd = "", False
+    if compare:
+        o = other.to_numpy(dtype=float)
+        a0, a1 = np.nanmean(o[launch - n : launch]), np.nanmean(o[launch : launch + n])
+        moved = f" In the same weeks, {against} went from {_show(a0)} to {_show(a1)} ({_pct(a1 / a0 - 1)})."
+        with contextlib.suppress(TooShort):
+            odd = before_after(o, launch, per_week).beyond_usual
     lead = (
-        f"The average was {show(r.after)}{'' if rate else f' a {unit}'} in the {span} after the launch, against {show(r.before)} in the {span} before.{trend} "
-        f"The change is most likely between {_pct(r.low)} and {_pct(r.high)}{' of what it was' if rate else ''}."
+        f"The average was {show(r.after)}{'' if rate else f' a {unit}'} in the {span} after the launch, against {show(r.before)} in the {span} before{own}.{moved}{trend} "
+        f"The {'gap' if compare or trending else 'change'} is most likely between {_pct(r.low)} and {_pct(r.high)}{' of what it was' if rate else ''}."
     )
+    if r.beyond_usual and not clear:  # measured from unusual weeks, so its size means nothing
+        lead = lead[: lead.rindex(" The ")]
     share = r.as_big / r.pretend
     often = "none" if r.as_big == 0 else f"{r.as_big:,}"
     checks = [
         {"question": "How often does it move this much with no launch?", "status": "pass" if r.beyond_usual else "fail",
-         "plain": f"Ceteris pretended you had launched on each of {r.pretend:,} earlier dates. A change this big or bigger followed {often} of them{'' if r.as_big == 0 else f' ({share:.0%})'}."},
+         "plain": f"Ceteris pretended you had launched on each of {r.pretend:,} earlier dates. A change this big or bigger followed {often} of them{'' if r.as_big == 0 else f' ({share:.0%})'}.{'' if r.beyond_usual or share > 0.05 else ' With this little history, that alone is not enough to be sure.'}"},
         {"question": "Were the weeks just before the launch normal?", "status": "warn" if r.unsettled else "pass",
          "plain": "No. They were already unusual, so part of this change may be the number going back to normal." if r.unsettled else "Yes. Nothing out of the ordinary was happening just before."},
     ]  # fmt: skip
@@ -366,6 +426,10 @@ def _answer(
         can = f"If it touched only {what}, this check can't separate the two."
     else:
         doubts, can = [NOT_CAUSE], "This check can't separate the two."
+    if odd:
+        doubts.append(
+            f"{against[:1].upper() + against[1:]} itself moved more than it usually does, so part of this may come from {against} and not from {what}."
+        )
     if happened:
         doubts.append(f"You said this also happened around then: {happened[:200]}. {can}")
     if r.unsettled:
@@ -375,13 +439,12 @@ def _answer(
             f"That isn't the same as no effect. With this history, only a change of about {_pct(r.smallest).lstrip('+')} or more would stand out."
         )
     idx = list(y.index)
-    n = r.weeks * per_week
     first, last = (
         max(0, launch - max(2 * n, 112 if unit == "day" else 26)),
         launch + n,
     )  # what the page draws
     out = {
-        "kind": "answer" if r.beyond_usual else "unclear", "mode": "everybody", "headline": headline, "range": lead, "who": "",
+        "kind": "answer" if clear else "unclear", "mode": "everybody", "headline": headline, "range": lead, "who": "",
         "effect": _pct(r.change), "value": r.change * 100, "low": r.low * 100, "high": r.high * 100, "unit": "%",
         "rests_on": "", "plain_comparison": "", "doubts": " ".join(doubts), "settle": [NEXT_TIME], "checks": checks,
         "chart": {

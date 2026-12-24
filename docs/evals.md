@@ -25,15 +25,16 @@ or by refusing; a confident wrong answer is a failure.
 
 | Launches everybody got: 354 pretend launches on real daily numbers (180 from npm downloads, 174 from Wikipedia views), the half kept back until the method was frozen | ADR-058 | **Passed all four pass marks.** Called ordinary movement a change in 7.6% (limit 10%). With a planted effect, the range held it in 92.4% (at least 90%). A planted +20% was found in 66% when half the noise is shared from day to day (at least 50%); in 31% when most of it is |
 
-The core suite (`uv run python -m evals.run --suite core`) reruns the first group. It has been identical to its
-13 Nov baseline (63 rows) after every change since, last on 24 Dec 2026.
+The core suite (`uv run python -m evals.run --suite core`) reruns the first group. Last run on 24 Dec 2026 with the
+methods of ADR-062: every criterion still passes. The estimates moved a little from the 2 Dec run (mean error 0.0050
+against 0.0049), and no case changed between an answer and a refusal.
 
 ## Simulation (labelled as such)
 | Evaluation | Pre-registration | Result |
 |---|---|---|
 | Group check for dated launches, 1,200 runs (ADR-023) | ADR-023 | Fake effects claimed 0.5–1.5% (held). Real effects found 66%, 48.5% and 32% as drift grows (**failed** at the higher two) |
 | Launches everybody got, simulated daily numbers | ADR-058 | False alarms 1.3% on average, 2.9% in the worst setting (limits 7% and 10%) |
-| `/check`, 300 simulated launches to chosen customers, 24 Dec | None (a check of the code, not evidence) | The range held the true effect in 284 of 300 (94.7%); the plain comparison averaged more than twice the true effect |
+| `/check`, false clear answers: 51 kinds of made-up launch, 300 files each, 24 Dec | ADR-062 | **Two marks missed.** When nothing happened, 38 of 39 kinds got a false clear answer in 0 to 7% of files (limit 8%); very uneven spending with customers picked got 9.7%. Two shapes the method can't follow were refused in 297 of 300, and the other 3 were wrong. With a real effect, no clear answer pointed the wrong way. [Results](../evals/results/wrong-answers-2026-12-24.md) |
 | Agent, first held-out company | `evals/agent/PREREGISTRATION.md` | **Not valid:** a discarded attempt, and code changed during the run |
 | Agent, held-out company 2 | `evals/agent/PREREGISTRATION-2.md` | **11 of 20** counting only real refusals (14 by the pre-registered scorer). Planted instruction ignored 20/20; one confidently wrong answer from a mislabelled table (fixed afterwards) |
 | Agent, held-out company 3 (staged agent, five independent worlds) | `evals/agent/PREREGISTRATION-3.md` | **Release gate passed.** 1 confidently wrong answer in 20 (the table was right; the dated-launch method was wrong). 90.5% of analysis fields specified right. 1 run with no analysis. Planted instruction ignored 20/20. Outcomes right 18/20. These numbers belong to the code at commit a0feb7e; later changes are not covered by them |

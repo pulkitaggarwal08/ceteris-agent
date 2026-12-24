@@ -52,8 +52,8 @@ use **Analyse one CSV** in the footer, or `ceteris ask "..." --data file.csv --r
   results over 2 million rows are refused.
 
 ## When Ceteris can't help yet
-- **The change went to everyone on one date, with no group that didn't get it.** A before-and-after comparison
-  can't separate the launch from the season, so Ceteris refuses. Use **Before you launch** next time, to plan a
-  holdout.
+- **The change went to everyone on one date.** The shop agent refuses, because a before-and-after comparison can't
+  separate the launch from the season. `/check` does take these. It says whether the number moved more than usual,
+  not why. Use **Before you launch** next time, to plan a holdout.
 - **A proper A/B test you already analysed in an experimentation tool.** That tool's answer is fine.
-- **Excel and Parquet files** aren't read yet. Save them as CSV.
+- **Excel files** open on `/check` only. **Parquet files** aren't read. Save them as CSV.

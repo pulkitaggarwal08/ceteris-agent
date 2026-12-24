@@ -30,8 +30,10 @@ def test_without_a_group_column_the_check_is_unavailable():
 def test_a_failed_group_placebo_never_reveals_the_vetoed_estimate():
     """Audit 15b, found again in the browser on 18 Nov 2026: the refusal quoted the estimate."""
     found = 0
-    for seed in range(8):
-        v = analyze(simulate(seed, 0.5, 0.0), Q, STORY, ["x"], None, seed)
+    for seed in range(
+        25
+    ):  # a real effect, among groups that drift about as much (ADR-062 widened the range)
+        v = analyze(simulate(seed, 0.5, 1.0), Q, STORY, ["x"], None, seed)
         c = {c.name: c for c in v.checks}["group_placebo"]
         if c.status != "fail":
             continue

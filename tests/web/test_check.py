@@ -431,6 +431,7 @@ def test_a_dated_launch_says_its_condition_once_and_in_whole_sentences():
     df = pd.DataFrame({"id": np.arange(n), "city": [f"c{x}" for x in c], "got": (c < 6) * 1, "y": b + r.normal(0, 2, n) + 6 * (c < 6),
                        "y1": b + r.normal(0, 2, n), "y2": b + r.normal(0, 2, n), "plan": r.choice(["a", "b"], n)})  # fmt: skip
     a = check.Answers(change="got", result="y", how="staggered", before="y1", before_that="y2", traits=["plan"], known_before=True)  # fmt: skip
-    named, unnamed = check.run(df, a.model_copy(update={"group": "city"})), check.run(df, a)
+    named = check.run(df, a.model_copy(update={"group": "city"}))
+    with pytest.raises(check.CheckError, match="group"):
+        check.run(df, a)
     assert "nobody can test that" in named["rests_on"] and named["doubts"] == ""
-    assert "names the groups" in unnamed["doubts"] and unnamed["doubts"].endswith(".")

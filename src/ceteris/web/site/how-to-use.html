@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://ceteris.onrender.com/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Did your launch work? Just comparing says +13.7 points. Ceteris says +5.8. Made-up example.">
+<meta property="og:image:alt" content="Did your launch work? Just comparing says +13.7 points. Ceteris says +5.7. Made-up example.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
@@ -39,7 +39,7 @@
     <li><strong>How far back:</strong> at least 12 weeks before the launch. A year is better, because it shows how much the number moves by itself.</li>
     <li><strong>How long after:</strong> at least 2 full weeks. 4 is better.</li>
     <li><strong>A list instead of totals?</strong> A file of orders, payments or sign-ups with a date on each is fine. Ceteris counts or adds them up for each day.</li>
-    <li><strong>A number the launch couldn't touch:</strong> orders in a country that didn't get it, or sales of a product you didn't change. Put it in its own column. In our simulations, a big sale in launch week fooled the check 9 times in 10 without such a number, and almost never with one.</li>
+    <li><strong>A number the launch couldn't touch:</strong> orders in a country that didn't get it, or sales of a product you didn't change. Put it in its own column. Without such a number, a big sale in launch week looks exactly like the launch working.</li>
   </ul>
   <p>Ceteris compares the weeks after the launch with the weeks before. Then it does the same for every earlier date, as if you had launched then. If your real launch doesn't stand out from those, neither did your number.</p>
 
@@ -51,7 +51,7 @@
     <li><strong>What you knew beforehand:</strong> plan, country, sign-up month, past orders. Above all, whatever decided who got it.</li>
   </ul>
   <p>If your export has one row per order, make a pivot table first: customers as rows, orders added up. Use a code for each customer, never a name or email.</p>
-  <p>You then say how people ended up with it. If they were picked, or chose it themselves, Ceteris compares customers who were alike before the launch. If it was a random split, it compares the two groups directly. If some cities got it first, it compares how each city changed.</p>
+  <p>You then say how people ended up with it. If they were picked, or chose it themselves, Ceteris compares customers who were alike before the launch. If it was a random split, it compares the two groups directly. If some cities got it first, it compares how each city changed, and it needs at least 5 cities that hadn't got it yet.</p>
 
   <h2>Reading the answer</h2>
   <dl class="defs">
@@ -65,7 +65,7 @@
   <ul class="plain">
     <li>If something you didn't mention decided who got the launch, the answer can be wrong and no check will notice. No tool can find that in the data.</li>
     <li>If everybody got the launch, it can show that the number moved but not what moved it.</li>
-    <li>It needs enough data. A few dozen customers or a very jumpy number usually ends in "can't tell".</li>
+    <li>It needs enough data. With a few dozen customers or a very jumpy number, the usual answer is "no clear effect" with a wide range, or "can't tell".</li>
   </ul>
 
   <h2 id="next">For your next launch</h2>

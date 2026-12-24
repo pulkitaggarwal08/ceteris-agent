@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 
 from ceteris.checks._thresholds import OVERLAP_HIGH, OVERLAP_LOW, OVERLAP_MAX_SHARE
-from ceteris.methods._common import Z_95, design_matrix
+from ceteris.methods._common import Z_95, flexible_design
 
 if TYPE_CHECKING:
     from ceteris.templates import Template
@@ -221,7 +221,7 @@ def _overlap(
         d = d.sample(OVERLAP_SAMPLE, random_state=0)
     t = d[treatment].to_numpy(dtype=float)
     try:
-        x = design_matrix(d, list(covs))
+        x = np.hstack([p.to_numpy(dtype=float) for p in flexible_design(d, list(covs))])
         e = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(x, t)
         p = e.predict_proba(x)[:, 1]
     except Exception as ex:  # noqa: BLE001 - a pre-check must never stop the run

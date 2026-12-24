@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """AIPW (augmented inverse-propensity weighting, "doubly robust") with K-fold cross-fitting.
 
 For opt-in or targeted rollouts where every confounder was measured BEFORE treatment. It is
@@ -22,7 +23,13 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from ceteris.methods._common import Z_95, binary_treatment, design_matrix, require_complete
+from ceteris.methods._common import (
+    Z_95,
+    binary_treatment,
+    design_matrix,
+    flexible_design,
+    require_complete,
+)
 from ceteris.schema import Estimate
 
 Learner = Literal["linear", "gbm"]
@@ -37,6 +44,7 @@ class AIPWResult:
     propensity: np.ndarray  # out-of-fold, after clipping; reused by the overlap/balance checks
     raw_propensity: np.ndarray  # out-of-fold, before clipping
     n_clipped: int
+    residual: np.ndarray  # the outcome minus what people like them had without the launch
 
 
 def _models(learner: Learner, seed: int):
@@ -57,13 +65,20 @@ def aipw(
     folds: int = DEFAULT_FOLDS,
     clip: float = DEFAULT_CLIP,
     learner: Learner = "linear",
+    flexible: bool = False,
 ) -> AIPWResult:
+    """`flexible` adds the squared, logged and coded terms of `flexible_design` (ADR-062). Boosted trees don't need
+    them, and the dated-launch method was validated without them."""
     if not covariates:
         raise ValueError("AIPW needs at least one pre-treatment covariate")
     require_complete(df, [t, y, *covariates])
     tr = binary_treatment(df, t)
     yv = df[y].to_numpy(dtype=float)
-    x = design_matrix(df, covariates)
+    x = (
+        np.hstack([p.to_numpy(dtype=float) for p in flexible_design(df, covariates)])
+        if flexible
+        else design_matrix(df, covariates)
+    )
     n = len(yv)
 
     e_raw = np.empty(n)
@@ -109,4 +124,6 @@ def aipw(
         n_control=int(n - tr.sum()),
         method=f"aipw_{learner}",
     )
-    return AIPWResult(estimate=est, propensity=e, raw_propensity=e_raw, n_clipped=n_clipped)
+    return AIPWResult(
+        estimate=est, propensity=e, raw_propensity=e_raw, n_clipped=n_clipped, residual=yv - m0
+    )

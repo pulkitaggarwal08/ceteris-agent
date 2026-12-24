@@ -65,7 +65,7 @@ def main(base: str) -> int:
         say(status == 200 and expect in words, f"{name}: {status} {words}", t)
 
     examples = json.loads((SITE / "examples.json").read_text())
-    for name, expect in (("picked", "5.8 points"), ("everybody", "about 10%")):
+    for name, expect in (("picked", "5.7 points"), ("everybody", "about 10%")):
         e = examples[name]
         run(f"example {name}", e["answers"], (SITE / e["file"]).read_bytes(), expect)
     big = big_file()

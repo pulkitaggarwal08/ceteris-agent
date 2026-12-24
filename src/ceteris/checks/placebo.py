@@ -24,7 +24,9 @@ def placebo_check(
             name="placebo", status="unavailable", detail="no pre-treatment outcome chosen"
         )
     cov = [c for c in covariates if c != placebo_outcome]
-    est = aipw(df, t=t, y=placebo_outcome, covariates=cov, estimand=estimand, seed=seed).estimate
+    est = aipw(
+        df, t=t, y=placebo_outcome, covariates=cov, estimand=estimand, seed=seed, flexible=True
+    ).estimate
     ok = est.ci_low <= 0 <= est.ci_high
     detail = (
         f"effect on pre-treatment '{placebo_outcome}' is {est.value:.4g} "
