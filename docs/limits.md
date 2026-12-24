@@ -12,12 +12,14 @@
   they name a factor the data lacks, and asks when they name none.
 
 ## Some clear answers are false by chance
-- **What to expect:** in simulations where nothing had happened, `/check` still gave a clear answer in 0 to 7% of files,
+- **What to expect:** in simulations where nothing had happened, `/check` still gave a clear answer in 0 to 7% of files of 38 made-up kinds,
   depending on the kind of launch. That is what a 95% range allows.
 - **Where it is worse:** when customers were picked and a few of them spend most of the money, 9.7%. The limit set in
   advance was 8%, so this is a miss.
 - **Shapes it can't follow:** if who got the launch depended on something in waves, or on two things acting together, it
-  refused 99% of the time, and the 1% it answered were wrong.
+  refused 99% of the time, and the 1% it answered were wrong. That was with strong versions of both. **A later independent
+  check found that milder versions of two things acting together usually get through: a clear, false answer in 19 to 58%
+  of files.** An example is a launch that went mostly to pro customers in one country. A fix is being worked on.
 
 ## When everybody got the launch, it can't say why the number moved
 - **What it says:** whether the number moved more than it usually does. Nobody went without the launch, so nothing in
