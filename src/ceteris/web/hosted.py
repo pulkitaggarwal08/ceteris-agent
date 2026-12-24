@@ -580,6 +580,12 @@ class Hosted:
                 )
             except check.Busy as e:
                 return _json(503, str(e))
+            except Exception as e:  # noqa: BLE001 - its text can quote the visitor's data, so only its type is logged
+                self.checker.log("check_failed", error=type(e).__name__)
+                return _json(
+                    500,
+                    "Something went wrong on our side, and this file set it off. Trying again won't help.",
+                )
 
         @site.post("/api/hosted/check/columns")
         async def check_columns(request: Request):

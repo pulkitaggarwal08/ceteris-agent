@@ -184,3 +184,16 @@ def test_the_made_up_example_is_counted_apart_from_a_visitors_own_file(site, onb
     _, csv, _ = onboarding
     assert _run(c, csv + b"\n").json()["example"] is False
     assert '"example": false' in capsys.readouterr().out
+
+
+def test_a_crash_never_puts_the_visitors_data_in_the_log_or_the_reply(
+    site, onboarding, capsys, monkeypatch
+):
+    def boom(*_):
+        raise ValueError("SECRET CELL")
+
+    monkeypatch.setattr(check, "run", boom)
+    r = _run(site[1], onboarding[1])
+    seen = capsys.readouterr()
+    assert r.status_code == 500 and "SECRET" not in r.text + seen.out + seen.err
+    assert '"error": "ValueError"' in seen.out

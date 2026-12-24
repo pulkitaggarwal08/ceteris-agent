@@ -121,7 +121,7 @@
       $("traits").replaceChildren();
       const two = cols.filter((c) => c.two_values).map((c) => c.name);
       if (!two.length) {
-        $("file-status").textContent = "No column in this file has exactly two values, so nothing says who got the launch and who didn't. Add a yes/no column and choose the file again.";
+        $("file-status").textContent = "No column in this file has exactly two values, so nothing says who got the launch and who didn't. Add a yes/no column and choose the file again. If everybody got it, there is nobody to compare them with, and this page can't judge it.";
         file = null;
         return;
       }
