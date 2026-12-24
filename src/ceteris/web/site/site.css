@@ -208,3 +208,38 @@ mark { background: #ffe58a; color: inherit; padding: 1px 2px; border-radius: 3px
   .compare { font-size: 14px; }
   .compare th, .compare td { padding-right: 10px; }
 }
+
+/* Check your own launch (ADR-057) */
+.check [hidden] { display: none !important; }
+.check h2 { scroll-margin-top: 24px; }
+.check h3 { font-size: 21px; margin: 28px 0 8px; }
+.check .btn:disabled { opacity: .5; cursor: default; }
+.scroll { overflow-x: auto; margin: 18px 0; }
+.sheet { border-collapse: collapse; font: 13px/1.4 var(--mono); }
+.sheet caption { text-align: left; font-family: var(--sans); padding-bottom: 6px; }
+.sheet th, .sheet td { border: 1px solid var(--pebble); padding: 7px 12px; text-align: left; font-weight: 400; white-space: nowrap; }
+.sheet th { background: var(--mist); }
+.check .actions { margin-bottom: 16px; }
+.file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+label[for="file"]:has(+ .file:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+.field { border: 0; margin: 0 0 26px; padding: 0; min-width: 0; }
+.field > label:not(.pick), .field > legend { display: block; font-weight: 700; margin-bottom: 8px; padding: 0; }
+.field select, .field input[type="text"] { width: 100%; max-width: 480px; height: 50px; padding: 0 14px; border: 1px solid var(--ash); border-radius: 12px; background: var(--white); color: var(--ink); font: 400 17px var(--sans); }
+.field p.small { margin: 8px 0 0; color: var(--ash-2); }
+.field legend + p.small { margin: 0 0 10px; }
+.check .muted { color: var(--ash-2); }
+.pick, .tick { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.pick { padding: 13px 0; border-top: 1px solid var(--pebble); color: var(--ash-2); }
+.pick b { display: block; color: var(--ink); }
+.pick input, .tick input { width: 20px; height: 20px; margin: 4px 0 0; flex: none; accent-color: var(--ink); }
+#f-known { border: 0; color: var(--ink); margin-bottom: 14px; }
+.ticks-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 24px; }
+.tick span { overflow-wrap: anywhere; }
+.tick small { color: var(--ash-2); }
+.status { min-height: 1.6em; font-weight: 700; }
+.problem { background: #fbeee9; color: #7d2f18; border-radius: 12px; padding: 14px 18px; }
+#answer { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--ink); scroll-margin-top: 12px; outline: none; }
+#answer h2 { font-size: clamp(32px, 5vw, 52px); line-height: 1.04; letter-spacing: -.035em; margin: 0 0 18px; overflow-wrap: anywhere; }
+#answer details { margin-top: 26px; }
+.checks { margin-top: 14px; }
+.textbtn { background: none; border: 0; padding: 6px; font: 700 15px var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

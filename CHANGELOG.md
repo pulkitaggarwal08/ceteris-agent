@@ -1,6 +1,10 @@
 # Changelog
 
 ## 0.1.0 (not yet released)
+**Check your own launch in the browser (24 Dec 2026, ADR-057)**
+- `/check` on the web version: one CSV and three questions. No account, no AI, and the file is never saved.
+- The install command now installs from GitHub; the PyPI package was never published.
+
 **Before release (5 Dec 2026, ADR-056)**
 - No AI key needed: `ceteris ask` asks three plain questions instead of reading your notes, and sends nothing.
   `ceteris doctor` treats the key as optional.
@@ -10,7 +14,7 @@
 - The plain-words paragraph can no longer write numbers in words (they slipped past the number check).
 
 **Public release preparation (2 Dec 2026, ADR-052 to ADR-055)**
-- Published as `ceteris-agent` on PyPI (the command stays `ceteris`); `uv tool install ceteris-agent`.
+- Named `ceteris-agent` (the command stays `ceteris`).
 - `ceteris agent` is experimental and hidden from `--help`.
 - An opt-in or targeted launch where nothing says what decided who got it is refused with a request for the
   reason, instead of answered (ADR-053).

@@ -58,11 +58,11 @@ window.CETERIS_WEB = true; // app.js reads this to say where data is kept on the
             : h("li", {}, `Your questions and results are kept for this visit only, and deleted ${hours(st.session_hours)} after you start or ${st.idle_minutes} minutes after you leave.`),
         h("li", {}, "The AI is Google's Gemini, on its free tier. It sees your question, the notes it reads, table and column names, category labels and totals, never data rows. On the free tier Google may use what it sees, so don't type anything confidential."),
         own ? h("li", {}, `Limits: files up to ${st.max_upload_mb} MB and ${Number(st.max_rows).toLocaleString()} rows, ${st.questions_per_session} questions per visit.`)
-            : h("li", {}, `${st.questions_per_session} questions per visit. You can't add your own files here.`),
+            : h("li", {}, `${st.questions_per_session} questions per visit. For your own launch, use Check your launch on the main site.`),
         h("li", {}, "One cookie keeps your visit together. No accounts, no tracking.")),
       error ? h("p", { class: "alert", role: "alert" }, error) : null,
       h("div", { class: "web-actions" }, start,
-        h("a", { class: "btn", href: "/download.html" }, "Use your own data"),
+        h("a", { class: "btn", href: "/check" }, "Use your own data"),
         h("a", { class: "link", href: "/" }, "Home"))));
     bar.setAttribute("aria-labelledby", "gate-title");
   }

@@ -4,7 +4,7 @@ Ceteris runs on your computer. You need Python 3.11–3.13 and [uv](https://docs
 
 ## 1. Install
 ```bash
-uv tool install ceteris-agent      # or: pipx install ceteris-agent
+uv tool install git+https://github.com/pulkitaggarwal08/ceteris-agent
 ```
 From a copy of the repository instead: `uv sync`, then prefix each command below with `uv run`.
 

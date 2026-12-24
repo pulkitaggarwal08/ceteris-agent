@@ -149,11 +149,11 @@ def traps(co: Company) -> list[dict]:
             )
         )
         mail = con.execute(
-            "with s as (select distinct user_id from email_events where event = 'sent' and campaign = 'winback_may') "
-            "select s.user_id is not null, count(*), "
-            "avg((select count(*) from orders o where o.user_id = u.user_id and order_date >= '2026-05-18' and order_date < '2026-06-01')), "
-            "avg((select count(*) from orders o where o.user_id = u.user_id and order_date >= '2026-05-04' and order_date < '2026-05-18')) "
-            "from users u left join s using (user_id) group by 1 order by 1"
+            "with s as (select distinct user_id from email_events where event = 'sent' and campaign = 'winback_may'), "
+            "o as (select user_id, sum(order_date >= '2026-05-18' and order_date < '2026-06-01') after, "
+            "sum(order_date >= '2026-05-04' and order_date < '2026-05-18') before from orders group by 1) "
+            "select s.user_id is not null, count(*), avg(coalesce(o.after, 0)), avg(coalesce(o.before, 0)) "
+            "from users u left join s on s.user_id = u.user_id left join o on o.user_id = u.user_id group by 1 order by 1"
         ).fetchall()
     out = []
     pct = lambda a, b: f"{(a / b - 1) * 100:+.0f}%"  # noqa: E731

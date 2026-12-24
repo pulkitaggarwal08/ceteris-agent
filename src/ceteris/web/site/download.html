@@ -15,7 +15,7 @@
 <header class="site-head"><div class="wrap">
   <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="7" y="10" width="13" height="4.2" rx="2.1" fill="var(--on-mark)"/><rect x="7" y="17.8" width="18.5" height="4.2" rx="2.1" fill="var(--on-mark)"/></svg><span>Ceteris</span></a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="index.html#record">Track record</a><a href="download.html" aria-current="page">Install</a><a href="faq.html">Questions</a><a class="btn ink small" href="app">Try it on the web</a></nav>
+  <nav id="site-nav" class="site-nav" aria-label="Main"><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="index.html#record">Track record</a><a href="download.html" aria-current="page">Install</a><a href="faq.html">Questions</a><a class="btn ink small" href="check">Check your launch</a></nav>
 </div></header>
 <main id="main">
 
@@ -26,13 +26,13 @@
   <h2>1. What you need</h2>
   <ul class="plain">
     <li>Python 3.11, 3.12 or 3.13</li>
-    <li><a href="https://docs.astral.sh/uv/">uv</a>, a free installer for Python tools (or pipx)</li>
+    <li><a href="https://docs.astral.sh/uv/">uv</a>, a free installer for Python tools</li>
     <li>Optional: a free Gemini key from <a href="https://aistudio.google.com/apikey">Google AI Studio</a>. Without one, Ceteris asks you three short questions instead of reading your notes.</li>
   </ul>
 
   <h2>2. Install</h2>
-  <pre><code>uv tool install ceteris-agent</code></pre>
-  <p>or <code>pipx install ceteris-agent</code>. The command it adds is <code>ceteris</code>.</p>
+  <pre><code>uv tool install git+https://github.com/pulkitaggarwal08/ceteris-agent</code></pre>
+  <p>The command it adds is <code>ceteris</code>. To try one file without installing anything, <a href="check">check your launch on the web</a>.</p>
 
   <h2>3. Optional: add a key</h2>
   <p>Skip this to start. With a key, Ceteris reads your question and launch note and drafts the answers for you to confirm. Without one, you answer three short questions yourself and nothing leaves your laptop. To add one, put this line in a file called <code>.env</code> in the folder <code>~/.ceteris</code>:</p>
@@ -73,7 +73,7 @@
 </main>
 <footer class="site-foot"><div class="wrap">
   <div class="foot-cols">
-    <nav aria-label="Product"><h2>Product</h2><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="app">Try it on the web</a></nav>
+    <nav aria-label="Product"><h2>Product</h2><a href="check">Check your launch</a><a href="how-to-use.html">How it works</a><a href="replay.html">Examples</a><a href="app">Made-up shop</a></nav>
     <nav aria-label="Use it"><h2>Use it</h2><a href="download.html">Install</a><a href="faq.html">Questions</a></nav>
     <nav aria-label="Trust"><h2>Trust</h2><a href="index.html#record">Track record</a><a href="privacy.html">Privacy</a></nav>
     <p class="foot-note">Free and open source (Apache-2.0), on <a href="https://github.com/pulkitaggarwal08/ceteris-agent">GitHub</a>. Early: expect rough edges. Results on the made-up shop are labelled as made up.</p>

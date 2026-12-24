@@ -4,7 +4,7 @@
 // ADR-045: on the web version (hosted.js sets this first), say where data is kept there instead.
 const WEB = window.CETERIS_WEB === true;
 const NO_UPLOADS = window.CETERIS_NO_UPLOADS === true; // the web version without uploads
-const OWN_DATA_OFF = "You can't add your own files on the web version. To try Ceteris on a real launch, you need the installed version.";
+const OWN_DATA_OFF = "You can't add your own files to the made-up shop. For a real launch, use Check your launch on the main site, or install Ceteris.";
 const STAYS = WEB ? "It is kept for this visit only, then deleted." : "It stays on this computer.";
 
 const S = {

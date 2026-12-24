@@ -35,8 +35,10 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
-from ceteris.web.workspace_api import Limits
+from ceteris.web import check
+from ceteris.web.workspace_api import Limits, read_capped
 
 HERE = Path(__file__).parent
 STATIC = HERE / "static"
@@ -61,9 +63,7 @@ HOSTED_LIMITS = Limits(
 )
 
 
-NO_UPLOADS = (
-    "Using your own files is off on the web version: it runs on the made-up shop and the examples."
-)
+NO_UPLOADS = "Using your own files is off on the web version: it runs on the made-up shop and the examples. For your own launch, use /check."
 
 
 def _adds_data(path: str) -> bool:
@@ -93,6 +93,7 @@ class HostedSettings:
     idle_minutes: float = 60.0  # ...or this long after the visitor was last seen
     max_sessions: int = 100
     sessions_per_ip_per_hour: int = 5
+    checks_per_ip_per_hour: int = 60  # requests to "check your own launch"; one check takes 2 or 3
     questions_per_session: int = 6  # agent runs
     calls_per_session: int = 150  # model calls of any kind
     usd_per_session: float = 0.25
@@ -302,6 +303,8 @@ class Hosted:
         self.budget = Budget(settings, clock)
         self.sessions: dict[str, Session] = {}
         self.ip_log: dict[str, list[float]] = {}
+        self.check_log: dict[str, list[float]] = {}
+        self.checker = check.Checker()
         self.lock = threading.Lock()
         self.sessions_dir = settings.root / "sessions"
         if (
@@ -375,9 +378,10 @@ class Hosted:
             if d.name not in live:
                 shutil.rmtree(d, ignore_errors=True) if d.is_dir() else d.unlink(missing_ok=True)
         with self.lock:
-            self.ip_log = {
-                ip: ts for ip, ts in self.ip_log.items() if any(now - t < 3600 for t in ts)
-            }
+            for name in ("ip_log", "check_log"):
+                log = getattr(self, name)
+                fresh = {ip: ts for ip, ts in log.items() if any(now - t < 3600 for t in ts)}
+                setattr(self, name, fresh)
         return len(expired)
 
     def start_sweeper(self, every: float = 60.0) -> threading.Thread:
@@ -552,6 +556,49 @@ class Hosted:
             resp = JSONResponse({"deleted": True})
             resp.delete_cookie(COOKIE, path="/")
             return resp
+
+        # ----- check your own launch: no session, no AI, nothing stored (ADR-057) -----
+        def check_allowed(request: Request) -> None:
+            need_write_header(request)
+            ip, now = self._ip(request.scope), self.clock()
+            with self.lock:
+                recent = [t for t in self.check_log.get(ip, []) if now - t < 3600]
+                if len(recent) >= self.s.checks_per_ip_per_hour:
+                    raise HTTPException(
+                        429, "That's a lot of checks from your network this hour. Try again later."
+                    )
+                self.check_log[ip] = [*recent, now]
+
+        async def checked(request: Request, work, limit: int):
+            check_allowed(request)
+            body = await read_capped(request, limit)
+            try:
+                return JSONResponse(await run_in_threadpool(work, body))
+            except check.CheckError as e:
+                return JSONResponse(
+                    {"detail": str(e), "can_drop_rows": e.can_drop_rows}, status_code=400
+                )
+            except check.Busy as e:
+                return _json(503, str(e))
+
+        @site.post("/api/hosted/check/columns")
+        async def check_columns(request: Request):
+            return await checked(request, self.checker.columns, check.MAX_BYTES)
+
+        @site.post("/api/hosted/check/run")
+        async def check_run(request: Request):
+            limit = check.MAX_BYTES + check.MAX_ANSWERS + 1
+            return await checked(request, self.checker.run, limit)
+
+        @site.post("/api/hosted/check/useful")
+        async def check_useful(request: Request, yes: bool):
+            check_allowed(request)
+            self.checker.log("useful", yes=yes)
+            return {"thanks": True}
+
+        @site.get("/check")
+        def check_page():
+            return HTMLResponse((SITE / "check.html").read_text())
 
         @site.get("/healthz")
         def healthz():

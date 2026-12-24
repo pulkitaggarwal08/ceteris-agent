@@ -7,14 +7,13 @@ honest answer, it refuses, and tells you the holdout that would settle the quest
 
 Runs on your computer. Your data rows never go to the AI.
 
-Website and live demo: https://ceteris.onrender.com
+**Check one launch in your browser, nothing to install:** https://ceteris.onrender.com/check
 
 ## Install
 ```bash
-uv tool install ceteris-agent      # or: pipx install ceteris-agent
+uv tool install git+https://github.com/pulkitaggarwal08/ceteris-agent
 ```
-The package is `ceteris-agent` on PyPI (the name `ceteris` belongs to an unrelated project); the command it adds is
-`ceteris`. Installing it as a tool keeps it in its own environment, so the two never clash.
+You need [uv](https://docs.astral.sh/uv/). The command it adds is `ceteris`.
 
 **No key needed to start.** Without an AI key, `ceteris ask` asks you three short questions (which column is the
 change, how people got it, which traits to compare on), and nothing leaves your computer. With a free Gemini key

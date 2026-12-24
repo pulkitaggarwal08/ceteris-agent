@@ -4,7 +4,7 @@ This takes about ten minutes, and you do it in your own browser. Nobody else typ
 
 1. Go to render.com and sign up with **GitHub**. No card is needed for the free plan.
 2. When Render asks which repositories it may see, allow **ceteris**. The repository stays private.
-3. In Render, choose **New > Blueprint**, pick **ceteris**, and keep the branch **site-launch**.
+3. In Render, choose **New > Blueprint**, pick **ceteris**, and keep the branch **main**.
 4. Render reads `render.yaml` and shows one service, **ceteris**, on the **Free** plan. It asks for
    **GEMINI_API_KEY**: paste your Gemini key into Render's box.
 5. Choose **Apply**. The first build takes 5 to 10 minutes.

@@ -6,7 +6,7 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    branch: site-launch
+    branch: main
     dockerfilePath: ./deploy/render/Dockerfile
     dockerContext: .
     healthCheckPath: /healthz
