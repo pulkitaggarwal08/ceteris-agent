@@ -11,7 +11,7 @@
   total at the bottom, day-first and month-first dates. Every change it makes is listed. A file where the same
   customer appears twice, or where a loose comma shifts the columns, is refused with the reason.
 - **Holds up on a small server:** pages are served while a check runs, extra uploads wait their turn, and the server
-  starts without loading the statistics libraries.
+  starts without loading the statistics libraries. The examples' answers are worked out when the image is built.
 - The website is rewritten around the check, with share previews, a page for wrong addresses, and small print.
 - The install command now installs from GitHub; the PyPI package was never published.
 

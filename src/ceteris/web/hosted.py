@@ -104,6 +104,7 @@ class HostedSettings:
     disk_mb_per_session: int = 50
     limits: Limits = HOSTED_LIMITS
     demo_template: Path | None = None  # the simulated company; built under root at start if None
+    examples: Path | None = None  # answers to the check's examples, if worked out beforehand
     uploads: bool = (
         True  # False: the simulated company and the examples only (the $0 deployment, ADR-046)
     )
@@ -112,7 +113,7 @@ class HostedSettings:
     def from_env(cls, root: Path | None = None, hosts: str = "", **over) -> HostedSettings:
         """CETERIS_HOSTED_ROOT, CETERIS_HOSTED_HOSTS (comma-separated), CETERIS_HOSTED_HTTPS, ..._TRUST_PROXY,
         ..._CLIENT_IP_HEADER, ..._UPLOADS, ..._USD_PER_DAY, ..._USD_PER_SESSION, ..._QUESTIONS_PER_SESSION,
-        ..._MAX_SESSIONS, ..._RUNS_AT_ONCE, ..._CALLS_PER_DAY, ..._DEMO_TEMPLATE."""
+        ..._MAX_SESSIONS, ..._RUNS_AT_ONCE, ..._CALLS_PER_DAY, ..._DEMO_TEMPLATE, ..._EXAMPLES."""
         env = os.environ.get
         hosts = hosts or env("CETERIS_HOSTED_HOSTS", "")
         names = tuple(h.strip().lower() for h in hosts.split(",") if h.strip())
@@ -133,6 +134,8 @@ class HostedSettings:
         }
         if env("CETERIS_HOSTED_DEMO_TEMPLATE"):  # built when the image was made (ADR-049)
             kw["demo_template"] = Path(env("CETERIS_HOSTED_DEMO_TEMPLATE", ""))
+        if env("CETERIS_HOSTED_EXAMPLES"):
+            kw["examples"] = Path(env("CETERIS_HOSTED_EXAMPLES", ""))
         base = Path(root or env("CETERIS_HOSTED_ROOT", "") or Path.home() / ".ceteris-hosted")
         return cls(root=base, public_hosts=names, **(kw | over))
 
@@ -303,7 +306,7 @@ class Hosted:
         self.sessions: dict[str, Session] = {}
         self.ip_log: dict[str, list[float]] = {}
         self.check_log: dict[str, list[float]] = {}
-        self.checker = Checker()
+        self.checker = Checker(prepared=settings.examples)
         self.lock = threading.Lock()
         self.sessions_dir = settings.root / "sessions"
         if (

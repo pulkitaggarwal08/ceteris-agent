@@ -48,14 +48,15 @@ def _clean(answers: dict) -> dict:
 class Checker:
     """One check at a time, and the counts that say whether anybody uses this."""
 
-    def __init__(self, quiet: bool = False) -> None:
+    def __init__(self, quiet: bool = False, prepared: Path | None = None) -> None:
         self.quiet = quiet  # the installed copy counts nothing
         self.pool = ThreadPoolExecutor(1, thread_name_prefix="ceteris-check")
         self.lock = threading.Lock()
         self.inside: Counter[str] = Counter()
         self.examples = json.loads(EXAMPLES.read_text())
         self.example_files = {k: (SITE / e["file"]).read_bytes() for k, e in self.examples.items()}
-        self.ready: dict[tuple[str, str], dict] = {}  # answers to the made-up examples
+        # Answers to the made-up examples: worked out when the image was made, or by `warm`.
+        self.ready: dict[str, dict] = json.loads(prepared.read_text()) if prepared else {}
 
     def log(self, event: str, **facts) -> None:
         """One line in the server's log. Never a file name, column, value or address."""
@@ -80,12 +81,19 @@ class Checker:
         return self.pool.submit(self._warm)
 
     def _warm(self) -> None:
-        from ceteris.web import check
+        from ceteris.web import check  # loading this is most of the wait for somebody's own file
 
+        if self.ready:
+            return
         for name, e in self.examples.items():
             csv = self.example_files[name]
-            self.ready["columns", name] = check.open_file(csv)
-            self.ready["run", name] = check.answer(json.dumps(e["answers"]).encode(), csv)
+            self.ready[f"columns {name}"] = check.open_file(csv)
+            self.ready[f"run {name}"] = check.answer(json.dumps(e["answers"]).encode(), csv)
+
+    def prepare(self, path: Path) -> None:
+        """For the image: the free server would need half a minute for the examples each time it wakes."""
+        self._warm()
+        path.write_text(json.dumps(self.ready))
 
     def example_of(self, csv: bytes) -> str:
         """The made-up examples are counted apart, so the counts show how many people brought their own file."""
@@ -96,7 +104,7 @@ class Checker:
 
     async def columns(self, body: bytes) -> dict:
         name = self.example_of(body)
-        out = self.ready.get(("columns", name)) or await self._do(_open_file, body)
+        out = self.ready.get(f"columns {name}") or await self._do(_open_file, body)
         up_to = next((n for n in (100, 1000, 10_000) if out["rows"] <= n), 50_000)
         self.log("file_opened", example=bool(name), rows_up_to=up_to, has_dates=bool(out["dates"]))
         return out
@@ -115,7 +123,7 @@ class Checker:
             same = name and _clean(json.loads(head)) == _clean(self.examples[name]["answers"])
         except (ValueError, TypeError, AttributeError):
             return None
-        return self.ready.get(("run", name)) if same else None
+        return self.ready.get(f"run {name}") if same else None
 
     def feedback(self, body: bytes) -> None:
         """What a visitor typed to us, with emails and long numbers masked."""

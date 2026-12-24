@@ -14,6 +14,8 @@ RUN .venv/bin/python -c "from ceteris.web.demos import DEMOS; [d.load() for d in
     || echo "The examples will download on first use."
 # Build the made-up shop now, so the server's start stays well under the free plan's 512 MB.
 RUN .venv/bin/python -c "from ceteris.web.hosted import build_demo_template as b; from pathlib import Path; b(Path('/home/user/demo_company'))"
+# Work out the answers to the check's examples now, so "Try an example" is instant even just after waking.
+RUN .venv/bin/python -c "from ceteris.web.check_api import Checker; from pathlib import Path; Checker(quiet=True).prepare(Path('/home/user/examples.json'))"
 
 # Free-plan settings (one thread for the maths: the plan has a tenth of a processor); each can be changed in Render's Environment tab without touching the code.
 ENV CETERIS_HOSTED_HTTPS=true \
@@ -22,6 +24,7 @@ ENV CETERIS_HOSTED_HTTPS=true \
     CETERIS_HOSTED_UPLOADS=false \
     CETERIS_HOSTED_ROOT=/tmp/ceteris-hosted \
     CETERIS_HOSTED_DEMO_TEMPLATE=/home/user/demo_company \
+    CETERIS_HOSTED_EXAMPLES=/home/user/examples.json \
     CETERIS_HOSTED_QUESTIONS_PER_SESSION=6 \
     CETERIS_HOSTED_MAX_SESSIONS=30 \
     CETERIS_HOSTED_RUNS_AT_ONCE=1 \

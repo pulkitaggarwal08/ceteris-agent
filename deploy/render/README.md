@@ -7,11 +7,13 @@
 3. Choose **Apply**. The first build takes 5 to 10 minutes.
 
 ## Put a new version up
-New code doesn't go live by itself. Choose **Manual Deploy > Deploy latest commit**. Then check, in this order:
+New code doesn't go live by itself. Push the public repository first and wait for its checks to pass (they run the
+Python version the image uses), because the website links to it. Then choose **Manual Deploy > Deploy latest commit**. Then check, in this order:
 1. `/healthz` answers, and `/check` opens.
 2. `/check?try=picked`, then **Check my launch**: "The launch raised renewal by 5.8 points."
 3. `/check?try=everybody`: "Orders went up by about 10%, more than usual."
-4. One file of your own near the limit (5 MB or 50,000 rows). Time it, and look at **Events** for a restart: "Ran out
+4. One file of your own near the limit (5 MB or 50,000 rows). Do it once straight after the site wakes: that is the
+   slowest case. Time it, and look at **Events** for a restart: "Ran out
    of memory" means the limits in `check_api.py` and `check.py` are too high for the plan.
 
 **Something is broken?** In **Deploys**, choose the last good one and **Rollback**. Nothing is stored between

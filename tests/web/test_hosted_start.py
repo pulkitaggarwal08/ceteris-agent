@@ -1,9 +1,11 @@
 """The real start command, set up as in the image: the server has a tenth of a CPU (ADR-059)."""
 
+import json
 import os
 import subprocess
 import sys
 
+from ceteris.web.check_api import Checker
 from ceteris.web.hosted import build_demo_template
 
 CODE = """
@@ -29,3 +31,16 @@ def test_the_hosted_site_answers_before_loading_the_statistics_packages(tmp_path
     }
     out = subprocess.run([sys.executable, "-c", CODE], env=env, capture_output=True, text=True)
     assert "heavy: []" in out.stdout, out.stdout + out.stderr
+
+
+def test_examples_worked_out_beforehand_are_the_same_answers(tmp_path):
+    fresh = Checker(quiet=True)
+    fresh.prepare(tmp_path / "examples.json")
+    loaded = Checker(quiet=True, prepared=tmp_path / "examples.json")
+    assert set(loaded.ready) == {f"{k} {n}" for k in ("columns", "run") for n in fresh.examples}
+    assert json.dumps(loaded.ready) == json.dumps(fresh.ready)
+    for name, e in loaded.examples.items():
+        head = json.dumps(e["answers"]).encode()
+        assert (
+            loaded._ready_answer(name, head)["headline"] == fresh.ready[f"run {name}"]["headline"]
+        )
