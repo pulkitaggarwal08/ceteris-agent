@@ -32,7 +32,7 @@ against 0.0049), and no case changed between an answer and a refusal.
 ## Simulation (labelled as such)
 | Evaluation | Pre-registration | Result |
 |---|---|---|
-| Group check for dated launches, 1,200 runs (ADR-023) | ADR-023 | Fake effects claimed 0.5–1.5% (held). Real effects found 66%, 48.5% and 32% as drift grows (**failed** at the higher two) |
+| Group check for dated launches, 1,200 runs (ADR-023) | ADR-023 | Fake effects claimed 0.5–1.5% (held). Real effects found 66%, 48.5% and 32% as drift grows (**failed** at the higher two). Run again on 24 Dec after ADR-062 changed the range: 0.5–1.0%, and 75.5%, 91.5% and 93.0% |
 | Launches everybody got, simulated daily numbers | ADR-058 | False alarms 1.3% on average, 2.9% in the worst setting (limits 7% and 10%) |
 | `/check`, false clear answers: 51 kinds of made-up launch, 300 files each, 24 Dec | ADR-062 | **Two marks missed.** When nothing happened, 38 of 39 kinds got a false clear answer in 0 to 7% of files (limit 8%); very uneven spending with customers picked got 9.7%. Two shapes the method can't follow were refused in 297 of 300, and the other 3 were wrong. With a real effect, no clear answer pointed the wrong way. [Results](../evals/results/wrong-answers-2026-12-24.md) |
 | Agent, first held-out company | `evals/agent/PREREGISTRATION.md` | **Not valid:** a discarded attempt, and code changed during the run |
