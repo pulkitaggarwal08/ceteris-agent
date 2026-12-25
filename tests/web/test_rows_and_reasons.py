@@ -8,6 +8,7 @@ import pytest
 
 from ceteris.methods import _common
 from ceteris.methods._common import flexible_design
+from ceteris.methods.adjustment import LEAVES, _rule
 from ceteris.web import check
 from ceteris.web.limits import CheckError
 
@@ -136,3 +137,35 @@ def test_leaving_blanks_out_is_said_in_the_headline():
     df.loc[::10, "y"] = np.nan
     o = _ask(df, blank_result="leave_out")
     assert "only about customers who have a 'y'" in o["headline"]
+
+
+def _under_27_on_android(seed, n=4000, effect=0.0):
+    r = np.random.default_rng(seed)
+    age, phone = r.integers(18, 75, n), r.choice(["android", "ios"], n)
+    hit = (age < 27) & (phone == "android")  # a cut that no fixed band lines up with
+    got = (r.random(n) < np.where(hit, 0.7, 0.2)).astype(int)
+    y = (10 + 1.5 * hit + effect * got + r.normal(0, 1, n)).round(3)
+    return pd.DataFrame({"age": age, "phone": phone, "got": got, "y": y})
+
+
+def test_a_rule_with_a_cut_off_is_learned_and_compared_fairly():
+    said = [
+        _ask(_under_27_on_android(s), how="targeted", decided_by=["age", "phone"])["kind"]
+        for s in range(6)
+    ]
+    assert said.count("answer") <= 1 and said.count("refused") <= 1
+    df = _under_27_on_android(9, effect=1)
+    o = _ask(df, how="targeted", decided_by=["age", "phone"])
+    assert o["kind"] == "answer" and abs(float(o["effect"]) - 1) < 0.2
+
+
+def test_the_rule_is_learned_from_the_training_customers_only():
+    df = _under_27_on_android(0)
+    raw = np.column_stack([df.age, df.phone == "ios"]).astype(float)
+    got, train = df.got.to_numpy(dtype=float), np.arange(3000)
+    other = got.copy()
+    other[3000:] = 1 - other[3000:]
+    assert np.array_equal(_rule(raw, got, train), _rule(raw, other, train))
+    assert 1 <= _rule(raw, got, train).shape[1] < LEAVES
+    luck = np.random.default_rng(1).permutation(got)
+    assert _rule(raw, luck, train).shape[1] <= 1  # no rule, so none is made up

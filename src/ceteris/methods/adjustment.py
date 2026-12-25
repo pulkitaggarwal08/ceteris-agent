@@ -23,6 +23,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeRegressor
 
 from ceteris.methods._common import (
     Z_95,
@@ -37,6 +38,24 @@ Learner = Literal["linear", "gbm"]
 
 DEFAULT_FOLDS = 5  # config.toml [aipw] folds
 DEFAULT_CLIP = 0.01  # config.toml [aipw] propensity_clip; standard trimming bound
+
+
+LEAVES = 12  # at most this many kinds of customer in the learned rule
+LEAF_ROWS = 30  # each with at least this many customers
+SURE = 12.0  # how clear a split has to be (chi-squared), high because every cut is tried
+
+
+def _rule(raw: np.ndarray, target: np.ndarray, train: np.ndarray) -> np.ndarray:
+    """People are picked by rules: "under 27 and on Android". A small tree finds such a rule in the training customers
+    only, and says which part of it each customer falls in (ADR-063). One column for each part."""
+    tree = DecisionTreeRegressor(
+        max_leaf_nodes=LEAVES,
+        min_samples_leaf=LEAF_ROWS,
+        min_impurity_decrease=SURE * target[train].var() / len(train),
+        random_state=0,
+    ).fit(raw[train], target[train])
+    leaf = tree.apply(raw)
+    return (leaf[:, None] == np.unique(leaf)[1:]).astype(float)
 
 
 @dataclass(frozen=True)
@@ -87,9 +106,14 @@ def aipw(
     e_raw = np.empty(n)
     m0 = np.empty(n)
     m1 = np.empty(n)
+    raw = design_matrix(df, list(reasons)) if flexible and reasons else None
+    base = x
     cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
     for train, test in cv.split(x, tr):
         ps, reg = _models(learner, seed)
+        if raw is not None:
+            # One rule for who got it, and one for the result without the launch.
+            x = np.hstack([base, _rule(raw, tr, train), _rule(raw, yv, train[tr[train] == 0])])
         ps.fit(x[train], tr[train])
         e_raw[test] = ps.predict_proba(x[test])[:, 1]
         tr_train = tr[train]

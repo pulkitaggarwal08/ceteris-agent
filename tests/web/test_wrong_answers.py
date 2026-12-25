@@ -59,9 +59,9 @@ def test_customers_picked_at_both_ends_are_compared_fairly():
     assert o["kind"] == "answer" and abs(float(o["effect"]) - 1) < 0.3, o
 
 
-def test_a_shape_it_cannot_follow_is_refused_without_the_number():
-    o = _ask(_picked("wave", n=6000), how="targeted", decided_by=["usage"])
-    assert o["kind"] == "refused" and "effect" not in o
+def test_a_wavy_reason_is_compared_fairly():  # refused under ADR-062, learned under ADR-063
+    o = _ask(_picked("wave", n=6000, effect=1), how="targeted", decided_by=["usage"])
+    assert o["kind"] == "answer" and abs(float(o["effect"]) - 1) < 0.2, o
 
 
 def test_nearly_everybody_got_it_can_still_be_answered():

@@ -182,6 +182,53 @@ def together(kind, n, effect=0.0, out="amount"):
     return make
 
 
+def rules(kind, n, effect=0.0, out="amount"):
+    """Launches picked by a rule. Written after the first run on `together` failed and the method learned rules, so
+    these, and not `together`, are the test of that change."""
+
+    def make(rng):
+        plan = rng.choice(["trial", "starter", "team", "business"], n, p=[0.3, 0.35, 0.25, 0.1])
+        region = rng.choice(["north", "south", "east", "west", "abroad"], n, p=[0.3, 0.25, 0.2, 0.15, 0.1])  # fmt: skip
+        joined = rng.integers(0, 730, n)  # days ago
+        spent = (rng.gamma(0.8, 90, n) * (rng.random(n) > 0.25)).round(2)
+        seats = 1 + rng.geometric(0.25, n)
+        side = 0.004 * np.minimum(spent, 300) + 0.3 * (plan == "team")
+        paid = plan != "trial"
+        if kind == "joined_window":  # between one and four months ago, and paying
+            hit, hi, lo, gain = (joined > 30) & (joined < 125) & paid, 0.7, 0.2, 1.0
+            by, traits = ["joined", "plan"], ["spent"]
+        elif kind == "big_spenders":  # one cut-off on one skewed number
+            hit, hi, lo, gain = spent > 135, 0.6, 0.2, 0.6
+            by, traits = ["spent"], ["plan"]
+        elif kind == "heavy_or_new":
+            hit, hi, lo, gain = (seats >= 9) | (joined < 45), 0.65, 0.25, 0.9
+            by, traits = ["seats", "joined"], ["plan", "spent"]
+        elif kind == "spend_and_region":
+            hit, hi, lo, gain = (spent > 60) & np.isin(region, ["south", "west"]), 0.55, 0.15, 0.9
+            by, traits = ["spent", "region"], ["plan"]
+        elif kind == "against":  # these customers were mostly left out
+            hit, hi, lo, gain = (seats <= 3) & (plan == "starter"), 0.15, 0.5, 1.1
+            by, traits = ["seats", "plan"], ["spent"]
+        else:  # "smooth": no rule and no jump, only likelier with more of each
+            hit, gain, by, traits = np.zeros(n, bool), 0.0, ["spent", "seats", "region"], ["plan"]
+            z = -1.6 + 0.5 * np.log1p(spent / 60) + 0.06 * seats + 0.4 * (region == "north")
+            side = side + 0.05 * seats + 0.3 * (region == "north")
+        chance = sig(z) if kind == "smooth" else np.where(hit, hi, lo)
+        t = (rng.random(n) < chance).astype(int)
+        base = side + gain * hit
+        if out == "yes_no":
+            z = -0.9 + 0.7 * (base - base.mean())
+            y, true = (rng.random(n) < sig(z + effect * t)).astype(int), 100 * (sig(z + effect) - sig(z))[t == 1].mean()  # fmt: skip
+        else:
+            y, true = 12 + base + effect * t + rng.normal(0, 1.5, n), effect
+        x = {"plan": plan, "region": region, "joined": joined, "spent": spent, "seats": seats}
+        df = pd.DataFrame({"got": t} | {c: x[c] for c in by + traits} | {"y": np.round(y, 4)})
+        a = {"how": "targeted", "decided_by": by, "traits": traits, "known_before": True}
+        return df, a, true
+
+    return make
+
+
 def coded(kind, n, effect=0.0):
     def make(rng):
         if kind in ("warehouse", "month"):
@@ -340,6 +387,12 @@ CELLS = {
     **{f"codes, {k}, 2,000 people, real effect": (coded(k, 2000, 0.6), "codes") for k in ("warehouse", "half_never_spent")},
     **{f"should refuse: {k}, {s} strays": (shared(k, s), "shared") for k, s in (("orders", 0), ("orders", 15), ("branches", 0), ("branches", 1), ("branches", 40))},
     **{f"random, columns that repeat, {n:,} people": (repeats(n), "random") for n in (300, 3000)},
+    **{f"rule, {k}, {n:,} people": (rules(k, n), "rule") for k, n in (
+        ("joined_window", 1200), ("joined_window", 6000), ("big_spenders", 700), ("big_spenders", 5000), ("heavy_or_new", 2500), ("heavy_or_new", 7000),
+        ("spend_and_region", 2500), ("spend_and_region", 7000), ("against", 1200), ("against", 5000), ("smooth", 600), ("smooth", 1200), ("smooth", 5000))},
+    "rule, joined_window, yes/no, 4,000 people": (rules("joined_window", 4000, out="yes_no"), "rule"),
+    "rule, spend_and_region, yes/no, 4,000 people": (rules("spend_and_region", 4000, out="yes_no"), "rule"),
+    **{f"rule, {k}, 2,500 people, real effect": (rules(k, 2500, 0.5), "rule") for k in ("joined_window", "big_spenders", "spend_and_region", "smooth")},
     "known limit: together, three_together, 3,000 people": (together("three_together", 3000), "limit"),
     # A known limit, stated on the site: nothing in the file can tell this sale from the launch. No pass mark applies.
     "known limit: everybody, steady, 40 weeks, a sale lifts it 40%, no comparison": (everybody("steady", 40, 0, False, 0.4), "limit"),

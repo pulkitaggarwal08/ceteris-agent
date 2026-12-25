@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ceteris.agents.data import DROP_ROWS_HINT, DataError, guess_yes, prepare, profile
 from ceteris.checks.groups import MIN_PLACEBO_GROUPS
 from ceteris.methods._common import FEW, MOST_PAIRS, ROWS_PER_PAIR
+from ceteris.methods.adjustment import LEAVES
 from ceteris.methods.before_after import SHOWS_UP
 from ceteris.orchestrator import AskError, AskInputs, ask
 from ceteris.schema import CausalQuestion, Evidence, RolloutStory
@@ -36,6 +37,7 @@ MAX_ROWS = 50_000
 MAX_COLUMNS = 60
 MAX_TRAITS = 15
 MAX_CELLS = 1_500_000  # rows x columns compared, one per category: adds about 110 MB at most (measured 24 Dec)
+MAX_CELLS_LEARNED = 3_500_000  # the same with the learned rules and pairs (ADR-063): peaks at 350 MB in all (25 Dec)
 SHAPE = Shape(bytes=MAX_BYTES, rows=MAX_ROWS, columns=MAX_COLUMNS)
 DIFFERENT = 0.1  # a standardised gap between the groups worth telling a person about
 
@@ -397,7 +399,7 @@ def _unit(df: pd.DataFrame) -> str:
 
 
 def _too_wide(df: pd.DataFrame, traits: list[str], reasons: int) -> bool:
-    width = min(MOST_PAIRS, len(df) // ROWS_PER_PAIR) if reasons > 1 else 0
+    width = 0
     for t in traits:
         kinds = df[t].nunique()
         width += (
@@ -407,7 +409,10 @@ def _too_wide(df: pd.DataFrame, traits: list[str], reasons: int) -> bool:
             if kinds <= FEW
             else 3
         )
-    return width * len(df) > MAX_CELLS
+    learned = (2 * LEAVES if reasons else 0) + (
+        min(MOST_PAIRS, len(df) // ROWS_PER_PAIR) if reasons > 1 else 0
+    )
+    return width * len(df) > MAX_CELLS or (width + learned) * len(df) > MAX_CELLS_LEARNED
 
 
 def _doubts(text: str, rests_on: str, said_already: bool) -> str:
