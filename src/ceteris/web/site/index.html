@@ -128,11 +128,11 @@
         <tr><td>Dashboard (got it vs didn't)</td><td>0%</td><td>0%</td><td>0%</td></tr>
         <tr><td>Propensity strata, the method Mixpanel Impact documents</td><td>44%</td><td>12%</td><td>0%</td></tr>
         <tr><td>An analyst's regression</td><td>71%</td><td>65%</td><td>0%</td></tr>
-        <tr class="us"><td>Ceteris</td><td>92%</td><td>0%</td><td>100%</td></tr>
+        <tr class="us"><td>Ceteris</td><td>91%</td><td>0%</td><td>100%</td></tr>
       </tbody>
     </table>
-    <p>Ceteris's ranges were 1 to 2.3 times as wide as the regression's, depending on the data, and its typical error was smaller (23% of the true effect against 35%). When nobody says why people got the change, a regression was right on two datasets and wrong on every case of the third, and nothing in the data tells you which you're in. Ceteris asks for the reason instead. It also refused one real A/B test whose groups were less alike than chance allows.</p>
-    <details class="analysts"><summary>Details for analysts</summary><p>Criteo uplift, Lenta SMS and Gerber et al. social pressure; targeting simulated with OSRCT at two strengths, 20 fresh draws each. Propensity strata follow Mixpanel's documentation (logistic model, 5 strata); this is not Mixpanel's product. The datasets were also used in an earlier blind test, and the refusals when nobody says why are by design. Full table, method and pre-registration: <code>evals/benchmark</code> and <code>evals/results/benchmark-2026-12-24.md</code> in the repository.</p></details>
+    <p>Ceteris is right more often partly because its ranges are wider: 1 to 2 times as wide as the regression's, depending on the data. Its typical error was smaller (25% of the true effect against 34%), but its average error was not (41% against 38%), because it was further off when the grocery texts went mostly to certain customers. When nobody says why people got the change, a regression was right on two datasets and wrong on every case of the third, and nothing in the data tells you which you're in. Ceteris asks for the reason instead. It also refused one real A/B test whose groups were less alike than chance allows.</p>
+    <details class="analysts"><summary>Details for analysts</summary><p>Criteo uplift, Lenta SMS and Gerber et al. social pressure; targeting simulated with OSRCT at two strengths, 20 fresh draws each. Propensity strata follow Mixpanel's documentation (logistic model, 5 strata); this is not Mixpanel's product. The datasets were also used in an earlier blind test, and the refusals when nobody says why are by design. Full table, method and pre-registration: <code>evals/benchmark</code> and <code>evals/results/benchmark-2026-12-25.md</code> in the repository.</p></details>
   </div>
 </div></section>
 

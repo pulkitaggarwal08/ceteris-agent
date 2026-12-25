@@ -25,9 +25,14 @@ or by refusing; a confident wrong answer is a failure.
 
 | Launches everybody got: 354 pretend launches on real daily numbers (180 from npm downloads, 174 from Wikipedia views), the half kept back until the method was frozen | ADR-058 | **Passed all four pass marks.** Called ordinary movement a change in 7.6% (limit 10%). With a planted effect, the range held it in 92.4% (at least 90%). A planted +20% was found in 66% when half the noise is shared from day to day (at least 50%); in 31% when most of it is |
 
-The core suite (`uv run python -m evals.run --suite core`) reruns the first group. Last run on 24 Dec 2026 with the
-methods of ADR-062: every criterion still passes. The estimates moved a little from the 2 Dec run (mean error 0.0050
+The core suite (`uv run python -m evals.run --suite core`) reruns the first group. Last run on 25 Dec 2026 with the
+methods of ADR-063: every criterion still passes. The estimates moved a little from the 2 Dec run (mean error 0.0051
 against 0.0049), and no case changed between an answer and a refusal.
+
+The head-to-head with a dashboard difference, a regression and propensity strata was also run again on 25 Dec
+([results](../evals/results/benchmark-2026-12-25.md)). With the reason in the data, Ceteris was right in 91% of 120
+cases and the regression in 71%. **One prediction now misses:** at least 80% right in every group; Criteo with strong
+targeting got 75%. Ceteris's typical error was smaller (25% against 34%), its average error was not (41% against 38%).
 
 ## Simulation (labelled as such)
 | Evaluation | Pre-registration | Result |
