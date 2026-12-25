@@ -4,7 +4,7 @@
     OMP_NUM_THREADS=1 uv run python -m evals.wrong_answers.run --runs 300 --seed 62
 
 SIMULATION. Every file is made up with a known true effect and goes through `ceteris.web.check.answer`, the function
-the site calls. Pass marks were written in ADR-062 before this ran. Writes evals/results/wrong-answers-<date>.{json,md}.
+the site calls. Pass marks were written in ADR-062 and ADR-063 before this ran. Writes evals/results/wrong-answers-<date>.{json,md}.
 """
 
 import argparse
@@ -126,6 +126,121 @@ def decided(kind, n, effect=0.0, out="amount"):
     return make
 
 
+# ---------- reasons that act together, codes and zeros (ADR-063) ----------
+# Written after the method was fixed, with other shapes, cut-offs and sizes than the ones it was tuned on.
+
+
+def together(kind, n, effect=0.0, out="amount"):
+    def make(rng):
+        device = rng.choice(["android", "ios", "web", "tablet"], n, p=[0.45, 0.25, 0.22, 0.08])
+        source = rng.choice(["ads", "search", "friend"], n, p=[0.35, 0.45, 0.2])
+        tenure = rng.exponential(300, n).round() + 1  # days since joining
+        opens = rng.negative_binomial(2, 0.2, n)  # a count, 8 on average
+        age = rng.integers(18, 75, n)
+        side = 0.4 * (device == "ios") + 0.3 * (source == "friend")
+        x, by, traits, lo = {"device": device, "source": source}, ["device", "source"], ["age"], 0.2
+        if kind == "two_words":
+            hit, hi, gain = (device == "android") & (source == "ads"), 0.6, 0.9
+        elif kind == "rare_cell":  # 5% of customers
+            hit, hi, gain = (device == "ios") & (source == "friend"), 0.75, 1.2
+        elif kind == "either":
+            hit, hi, gain = (device == "ios") | (source == "friend"), 0.5, 0.7
+        elif kind == "number_and_word":
+            hit, hi, gain = (age < 27) & (device == "android"), 0.65, 1.0
+            by, traits = ["age", "device"], ["source"]
+        elif kind == "two_numbers":  # cuts that are not at the edges of the bands
+            hit, hi, gain = (tenure > 550) & (opens >= 5), 0.65, 1.0
+            by, traits, side = ["tenure", "opens"], ["age"], 0.05 * np.minimum(opens, 20)
+        elif kind == "three_together":
+            hit, hi, gain = (device == "android") & (source == "ads") & (age < 45), 0.7, 1.2
+            by, traits = ["device", "source", "age"], []
+        else:  # "apart": four reasons, none of which needs another
+            hit, hi, gain = np.zeros(n, bool), 0.2, 0.0
+            by, traits = ["device", "source", "tenure", "opens"], ["age"]
+        x |= {"age": age, "tenure": tenure, "opens": opens}
+        x = {c: v for c, v in x.items() if c in by + traits}
+        if kind == "apart":
+            z = -1.3 + 0.5 * (device == "ios") + 0.4 * (source == "ads") + 0.04 * (np.minimum(opens, 25) - 8) + 0.0006 * (np.minimum(tenure, 1200) - 300)  # fmt: skip
+            chance = sig(z)
+            side = side + 0.05 * np.minimum(opens, 25) + 0.0006 * np.minimum(tenure, 1200)
+        else:
+            chance = np.where(hit, hi, lo)
+        t = (rng.random(n) < chance).astype(int)
+        base = side + gain * hit
+        if out == "yes_no":
+            z = -1.4 + 0.7 * (base - base.mean())
+            y, true = (rng.random(n) < sig(z + effect * t)).astype(int), 100 * (sig(z + effect) - sig(z))[t == 1].mean()  # fmt: skip
+        else:
+            y, true = 8 + base + effect * t + rng.normal(0, 1.4, n), effect
+        df = pd.DataFrame({"got": t} | x | {"y": np.round(y, 4)})
+        return (
+            df,
+            {"how": "targeted", "decided_by": by, "traits": traits, "known_before": True},
+            true,
+        )
+
+    return make
+
+
+def coded(kind, n, effect=0.0):
+    def make(rng):
+        if kind in ("warehouse", "month"):
+            k = 16 if kind == "warehouse" else 12
+            c = rng.integers(1, k + 1, n)
+            m = rng.uniform(-1, 1, k + 1)[c]
+            name, lin, base = kind, -0.8 + 0.9 * m, 1.1 * m
+        elif kind == "visits":  # a real count, which only goes one way
+            c = rng.poisson(5, n)
+            name, lin, base = "visits", -0.9 + 0.2 * (c - 5), 0.3 * c
+        else:  # half of the customers never spent anything
+            c = np.where(rng.random(n) < 0.5, 0, rng.gamma(1.2, 60, n)).round(2)
+            name, lin, base = "past_spend", -1.3 + 0.7 * (c > 0) + 0.004 * c, 0.8 * (c > 0) + 0.006 * c  # fmt: skip
+        t = (rng.random(n) < sig(lin)).astype(int)
+        df = pd.DataFrame({"got": t, name: c, "age": rng.integers(18, 75, n), "y": np.round(6 + base + effect * t + rng.normal(0, 1.4, n), 4)})  # fmt: skip
+        return (
+            df,
+            {"how": "opt_in", "decided_by": [name], "traits": ["age"], "known_before": True},
+            effect,
+        )
+
+    return make
+
+
+def shared(kind, strays=0):
+    """Rows that got the launch together. The page should refuse, whatever the column is called."""
+
+    def make(rng):
+        if kind == "orders":
+            who = np.repeat(np.arange(700), 1 + rng.geometric(0.4, 700))
+            label = np.char.add("+44 7", (100_000 + who * 911 % 700_001).astype(str))
+            name, got = "Ship to", (rng.random(700) < 0.3)[who]
+        else:
+            who = rng.choice(14, 2500, p=rng.dirichlet(np.full(14, 4)))
+            label, name = np.char.add("Branch ", who.astype(str)), "branch"
+            got = rng.permutation(np.arange(14) < 5)[who]
+        n, got = len(who), got.astype(int)
+        flip = rng.choice(n, strays, replace=False)
+        got[flip] = 1 - got[flip]
+        y = 40 + rng.normal(0, 8, who.max() + 1)[who] + rng.normal(0, 8, n)
+        df = pd.DataFrame({name: label, "got": got, "y": y.round(2)})
+        return df, {"how": "randomized"}, 0.0
+
+    return make
+
+
+def repeats(n):
+    """An ordinary random split, in a file full of columns whose values repeat. The page should answer."""
+
+    def make(rng):
+        df = pd.DataFrame({
+            "first_name": np.char.add("n", rng.integers(0, n // 4, n).astype(str)), "postcode": rng.integers(10_000, 10_000 + n // 3, n),
+            "town": np.char.add("t", rng.integers(0, 40, n).astype(str)), "joined": (pd.Timestamp("2025-02-01") + pd.to_timedelta(rng.integers(0, 200, n), unit="D")).strftime("%Y-%m-%d"),
+            "got": (rng.random(n) < 0.25).astype(int), "y": rng.normal(20, 5, n).round(2)})  # fmt: skip
+        return df, {"how": "randomized"}, 0.0
+
+    return make
+
+
 # ---------- some groups, on a date ----------
 
 
@@ -215,6 +330,17 @@ CELLS = {
     **{f"everybody, {k}, {w} weeks": (everybody(k, w), "everybody") for k in ("steady", "growing", "wandering", "spike_before") for w in (16, 40)},
     "everybody, steady, 40 weeks, real effect +20%": (everybody("steady", 40, 0.2), "everybody"),
     "everybody, steady, 40 weeks, a sale lifts both 40%, comparison given": (everybody("steady", 40, 0, True, 0.4), "everybody"),
+    **{f"together, {k}, {n:,} people": (together(k, n), "together") for k, n in (
+        ("two_words", 500), ("two_words", 2000), ("two_words", 8000), ("rare_cell", 2000), ("either", 2000), ("number_and_word", 1500),
+        ("number_and_word", 5000), ("two_numbers", 1500), ("two_numbers", 5000), ("apart", 600), ("apart", 1500), ("apart", 6000))},
+    "together, two_words, yes/no, 3,000 people": (together("two_words", 3000, out="yes_no"), "together"),
+    **{f"together, {k}, 2,000 people, real effect": (together(k, 2000, 0.6), "together") for k in ("two_words", "number_and_word", "two_numbers", "apart")},
+    **{f"codes, {k}, {n:,} people": (coded(k, n), "codes") for k, n in (
+        ("warehouse", 600), ("warehouse", 3000), ("month", 2000), ("visits", 2000), ("half_never_spent", 1500), ("half_never_spent", 8000))},
+    **{f"codes, {k}, 2,000 people, real effect": (coded(k, 2000, 0.6), "codes") for k in ("warehouse", "half_never_spent")},
+    **{f"should refuse: {k}, {s} strays": (shared(k, s), "shared") for k, s in (("orders", 0), ("orders", 15), ("branches", 0), ("branches", 1), ("branches", 40))},
+    **{f"random, columns that repeat, {n:,} people": (repeats(n), "random") for n in (300, 3000)},
+    "known limit: together, three_together, 3,000 people": (together("three_together", 3000), "limit"),
     # A known limit, stated on the site: nothing in the file can tell this sale from the launch. No pass mark applies.
     "known limit: everybody, steady, 40 weeks, a sale lifts it 40%, no comparison": (everybody("steady", 40, 0, False, 0.4), "limit"),
 }  # fmt: skip
@@ -272,7 +398,7 @@ def main() -> None:
             "why_refused": Counter(g[2] for g in mine if g[1] == "refused").most_common(2),
         })  # fmt: skip
     pc = lambda x: "" if x is None else f"{x:.0%}" if x in (0, 1) else f"{x:.1%}"  # noqa: E731
-    lines = [f"# Confident answers that are false: {dt.date.today()} (SIMULATION, ADR-062)", "",
+    lines = [f"# Confident answers that are false: {dt.date.today()} (SIMULATION, ADR-062 and ADR-063)", "",
              f"{a.runs} made-up files a row, seed {a.seed}, through the function the site calls.", "",
              "| Case | Refused | Clear answer | Clear, of answered | Wrong sign | Range holds the truth |", "|---|---|---|---|---|---|",
              *[f"| {r['case']} | {pc(r['refused'])} | {pc(r['clear'])} | {pc(r['clear_of_answered'])} | {pc(r['wrong_sign'])} | {pc(r['holds_truth'])} |" for r in rows]]  # fmt: skip
