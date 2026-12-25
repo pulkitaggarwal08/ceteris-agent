@@ -120,13 +120,19 @@
 | "Should refuse" files refused | at least 95% | Held: all 1,500 |
 | "Columns that repeat" files refused | at most 1% | Held: none |
 
-**Which cases are new evidence.** The 19 "rule" cases were written after the method was settled and first run here; all
-of them held every mark. The "together" cases had been used to build the method, so they show less. The first run of
+**Which cases are new evidence.** The 19 "rule" cases were written while the change was being built, and one more part was
+added to the method after that. They were never used to choose anything: apart from a one-file crash check whose results
+weren't read, this was their first run. All of them held every mark. The "together" cases had been used to build the method, so they show less. The first run of
 this kind failed and led to the change: see `wrong-answers-2026-12-25-first.md`.
 
 **The two misses.** Uneven spending was named in advance as a likely miss; it got 9.7%, 8.7% and 10.0% in three runs.
 "Wave" launches (likely, then unlikely, then likely again as a number rises) used to be refused. The new method answers
 them, a little too confidently.
+
+**The launches that exposed the fault.** The independent tester's own generators for launches picked on two things, and
+for store numbers, were run again on the released code, 100 to 200 files each: a false clear answer in 2.0 to 5.0%, and
+at most 5.5% refused. Before the change, those that weren't nearly always refused got one in 10 to 58%. The method was
+built with these in mind, so this shows the fault is fixed and is not new evidence.
 
 The two "spike_before" cases are meant to be refused. The two known limits are not a pass or fail. With no second
 number, a sale in the launch weeks looks exactly like the launch.

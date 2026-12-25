@@ -183,8 +183,8 @@ def together(kind, n, effect=0.0, out="amount"):
 
 
 def rules(kind, n, effect=0.0, out="amount"):
-    """Launches picked by a rule. Written after the first run on `together` failed and the method learned rules, so
-    these, and not `together`, are the test of that change."""
+    """Launches picked by a rule. Written after the first run on `together` failed, and never used to choose
+    anything in the method, so these, and not `together`, are the test of that change."""
 
     def make(rng):
         plan = rng.choice(["trial", "starter", "team", "business"], n, p=[0.3, 0.35, 0.25, 0.1])

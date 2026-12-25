@@ -19,7 +19,7 @@
   - The odds of being picked go up, down and up again as a number rises: 9.7%.
 - **Rules it can follow:** a launch picked by a rule on one or two traits, such as pro customers in one country, or
   people who joined one to four months ago and pay. An earlier version got these badly wrong, so the method was changed
-  and tested again on rules it had not seen ([results](../evals/results/wrong-answers-2026-12-25.md)).
+  and tested again on rules that weren't used to build it ([results](../evals/results/wrong-answers-2026-12-25.md)).
 - **What it needs from you:** the traits that decided it. If one of them isn't named, or isn't in the file, the answer
   can be wrong and no check will notice. Three traits acting together were tried in only one made-up case.
 - **When nearly all the top spenders got it and hardly anybody else did:** it refuses, even if the launch worked, because
