@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.1.0 (not yet released)
-**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-062)**
+**Check your own launch in the browser (24 Dec 2026, ADR-057 to ADR-063)**
 - `/check`, on the website and in `ceteris serve`: one file and a few questions. No account, no AI, and the file is
   never saved.
 - **Launches everybody got:** compares the weeks after with the weeks before, and that change with the same measure
@@ -36,6 +36,14 @@
   - whole branches have to be compared as branches;
   - the headline for a launch everybody got says what the number did against its trend.
   The test that shows it is `evals/wrong_answers/`.
+- **A second round of the same, fixed before release (ADR-063):**
+  - a launch picked on two things together, such as pro customers in one country, is now compared on both together.
+    Before this, it usually got a false clear answer;
+  - one customer in several rows, or whole stores that got it together, is noticed from the rows themselves, whatever
+    the column is called and even with a few exceptions. The page also asks;
+  - store numbers up to 20 and customers who never spent anything are compared as what they are;
+  - an answer that leaves blanks out says so in its first line;
+  - a trait that can't be used gets a message. It used to crash when sent straight to the server.
 - **Weekly numbers:** the week of a midweek launch is left out, because it is partly before and partly after.
 - The downloaded report is a page that says what the answer says, with the raw figures at the end.
 - The website is rewritten around the check, with share previews, a page for wrong addresses, and small print.

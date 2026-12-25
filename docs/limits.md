@@ -26,6 +26,9 @@
   the data separates the launch from a sale, a holiday or a price change in the same weeks.
 - **A shared shock fools it:** in simulations where a sale lifts sales by 40% from launch day, it called a change in
   all 300 files. With a second number the sale also touched, in none (`evals/wrong_answers/`).
+- **One freak day can carry it:** a single day at 8 times the usual number was called a rise in 48 to 100% of made-up
+  files, and the page doesn't say that one day did it. Look at the chart.
+- **It believes you about the last day:** if a half-finished week is called finished, it looks like a fall.
 - **Small changes are missed:** on real public daily numbers, half of the series needed a change of about 54% or more
   to stand out. Steadier numbers need much less. The answer says how big a change would have shown.
 
