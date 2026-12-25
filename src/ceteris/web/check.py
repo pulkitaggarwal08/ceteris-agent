@@ -37,7 +37,7 @@ MAX_ROWS = 50_000
 MAX_COLUMNS = 60
 MAX_TRAITS = 15
 MAX_CELLS = 1_500_000  # rows x columns compared, one per category: adds about 110 MB at most (measured 24 Dec)
-MAX_CELLS_LEARNED = 3_500_000  # the same with the learned rules and pairs (ADR-063): peaks at 350 MB in all (25 Dec)
+MAX_CELLS_LEARNED = 3_500_000  # the same with the learned rules and pairs (ADR-063): peaks at 380 MB in all (25 Dec)
 SHAPE = Shape(bytes=MAX_BYTES, rows=MAX_ROWS, columns=MAX_COLUMNS)
 DIFFERENT = 0.1  # a standardised gap between the groups worth telling a person about
 

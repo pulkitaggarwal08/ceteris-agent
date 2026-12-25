@@ -1,0 +1,1663 @@
+[
+ {
+  "case": "random, yes_no_1pct, 1,000 people, 5% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.05333333333333334,
+  "clear_of_answered": 0.05333333333333334,
+  "wrong_sign": null,
+  "holds_truth": 0.9566666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "random, yes_no_1pct, 10,000 people, 3% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.056666666666666664,
+  "clear_of_answered": 0.056666666666666664,
+  "wrong_sign": null,
+  "holds_truth": 0.9466666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "random, yes_no_10pct, 1,000 people, 5% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.06666666666666667,
+  "clear_of_answered": 0.06666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9333333333333333,
+  "why_refused": []
+ },
+ {
+  "case": "random, yes_no_10pct, 10,000 people, 3% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.03666666666666667,
+  "clear_of_answered": 0.03666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9666666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "random, spend, 1,000 people, 5% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.06666666666666667,
+  "clear_of_answered": 0.06666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9533333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "random, spend, 10,000 people, 3% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.056666666666666664,
+  "clear_of_answered": 0.056666666666666664,
+  "wrong_sign": null,
+  "holds_truth": 0.95,
+  "why_refused": []
+ },
+ {
+  "case": "random, orders, 1,000 people, 5% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.04666666666666667,
+  "clear_of_answered": 0.04666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.96,
+  "why_refused": []
+ },
+ {
+  "case": "random, orders, 10,000 people, 3% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.04,
+  "clear_of_answered": 0.04,
+  "wrong_sign": null,
+  "holds_truth": 0.9666666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "random, huge_tail, 1,000 people, 5% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.04,
+  "clear_of_answered": 0.04,
+  "wrong_sign": null,
+  "holds_truth": 0.9633333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "random, huge_tail, 10,000 people, 3% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.05,
+  "clear_of_answered": 0.05,
+  "wrong_sign": null,
+  "holds_truth": 0.9533333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "random, plain amounts, 20 people, 50% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.05333333333333334,
+  "clear_of_answered": 0.05333333333333334,
+  "wrong_sign": null,
+  "holds_truth": 0.9533333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "random, spend, 2,000 people, 50% got it",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.043333333333333335,
+  "clear_of_answered": 0.043333333333333335,
+  "wrong_sign": null,
+  "holds_truth": 0.97,
+  "why_refused": []
+ },
+ {
+  "case": "random, spend, 5,000 people, 10% got it, real effect +60%",
+  "path": "random",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 0.48,
+  "clear_of_answered": 0.48,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9466666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "random, yes_no_10pct, 5,000 people, 10% got it, real effect +50%",
+  "path": "random",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 0.8966666666666666,
+  "clear_of_answered": 0.8966666666666666,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9466666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "random, plain amounts, 500 people, 20% got it, real effect +5%",
+  "path": "random",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 0.6266666666666667,
+  "clear_of_answered": 0.6266666666666667,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9433333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "decided, ordinary, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.07999999999999996,
+  "clear": 0.04666666666666667,
+  "clear_of_answered": 0.050724637681159424,
+  "wrong_sign": null,
+  "holds_truth": 0.9565217391304348,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    22
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "decided, both_ends, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.010000000000000009,
+  "clear": 0.03,
+  "clear_of_answered": 0.030303030303030304,
+  "wrong_sign": null,
+  "holds_truth": 0.9764309764309764,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    3
+   ]
+  ]
+ },
+ {
+  "case": "decided, middle, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.04666666666666667,
+  "clear_of_answered": 0.04666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9633333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "decided, wave, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.00666666666666671,
+  "clear": 0.09666666666666666,
+  "clear_of_answered": 0.09731543624161074,
+  "wrong_sign": null,
+  "holds_truth": 0.9161073825503355,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ],
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "decided, region_number, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.013333333333333308,
+  "clear": 0.03,
+  "clear_of_answered": 0.030405405405405407,
+  "wrong_sign": null,
+  "holds_truth": 0.972972972972973,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    4
+   ]
+  ]
+ },
+ {
+  "case": "decided, past_spend, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.013333333333333308,
+  "clear": 0.03333333333333333,
+  "clear_of_answered": 0.033783783783783786,
+  "wrong_sign": null,
+  "holds_truth": 0.972972972972973,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    2
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "decided, product, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.040000000000000036,
+  "clear": 0.03333333333333333,
+  "clear_of_answered": 0.034722222222222224,
+  "wrong_sign": null,
+  "holds_truth": 0.96875,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    9
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    3
+   ]
+  ]
+ },
+ {
+  "case": "decided, few_got_it, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.06999999999999995,
+  "clear": 0.02,
+  "clear_of_answered": 0.021505376344086023,
+  "wrong_sign": null,
+  "holds_truth": 0.978494623655914,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    18
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    3
+   ]
+  ]
+ },
+ {
+  "case": "decided, most_got_it, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.09333333333333338,
+  "clear": 0.016666666666666666,
+  "clear_of_answered": 0.01838235294117647,
+  "wrong_sign": null,
+  "holds_truth": 0.9816176470588235,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    28
+   ]
+  ]
+ },
+ {
+  "case": "decided, ordinary, 300 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.07999999999999996,
+  "clear": 0.023333333333333334,
+  "clear_of_answered": 0.025362318840579712,
+  "wrong_sign": null,
+  "holds_truth": 0.9746376811594203,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    21
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    3
+   ]
+  ]
+ },
+ {
+  "case": "decided, ordinary, yes/no, 2,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.06333333333333335,
+  "clear": 0.02,
+  "clear_of_answered": 0.021352313167259787,
+  "wrong_sign": null,
+  "holds_truth": 0.9786476868327402,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    16
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    3
+   ]
+  ]
+ },
+ {
+  "case": "decided, ordinary, spend, 3,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.040000000000000036,
+  "clear": 0.1,
+  "clear_of_answered": 0.10416666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9027777777777778,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    11
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "decided, few_got_it, spend, 3,000 people",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.050000000000000044,
+  "clear": 0.013333333333333334,
+  "clear_of_answered": 0.014035087719298246,
+  "wrong_sign": null,
+  "holds_truth": 0.9894736842105263,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    14
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "decided, ordinary, 2,000 people, real effect",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.053333333333333344,
+  "clear": 0.9166666666666666,
+  "clear_of_answered": 0.9683098591549296,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9788732394366197,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    14
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "decided, both_ends, 2,000 people, real effect",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.010000000000000009,
+  "clear": 0.9833333333333333,
+  "clear_of_answered": 0.9932659932659933,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9663299663299664,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    2
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "decided, region_number, 2,000 people, real effect",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.00666666666666671,
+  "clear": 0.9933333333333333,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9630872483221476,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "decided, past_spend, 2,000 people, real effect",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.013333333333333308,
+  "clear": 0.9766666666666667,
+  "clear_of_answered": 0.9898648648648649,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.972972972972973,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    3
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "decided, most_got_it, 2,000 people, real effect",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.09333333333333338,
+  "clear": 0.5966666666666667,
+  "clear_of_answered": 0.6580882352941176,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9816176470588235,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    27
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "decided, ordinary, yes/no, 2,000 people, real effect",
+  "path": "decided",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.08999999999999997,
+  "clear": 0.8,
+  "clear_of_answered": 0.8791208791208791,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9487179487179487,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    22
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    4
+   ]
+  ]
+ },
+ {
+  "case": "dated, 7 groups, 2 got it, drift 0.4",
+  "path": "dated",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.026666666666666616,
+  "clear": 0.03333333333333333,
+  "clear_of_answered": 0.03424657534246575,
+  "wrong_sign": null,
+  "holds_truth": 0.9691780821917808,
+  "why_refused": [
+   [
+    "The groups were already drifting apart before the launch.",
+    8
+   ]
+  ]
+ },
+ {
+  "case": "dated, 12 groups, 3 got it, drift 0.4",
+  "path": "dated",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.06333333333333335,
+  "clear": 0.03333333333333333,
+  "clear_of_answered": 0.03558718861209965,
+  "wrong_sign": null,
+  "holds_truth": 0.9644128113879004,
+  "why_refused": [
+   [
+    "The groups were already drifting apart before the launch.",
+    18
+   ],
+   [
+    "Places that never got the launch changed just as much, so this could be ordinary ups and downs.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "dated, 30 groups, 6 got it, drift 0.4",
+  "path": "dated",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.11333333333333329,
+  "clear": 0.0,
+  "clear_of_answered": 0.0,
+  "wrong_sign": null,
+  "holds_truth": 1.0,
+  "why_refused": [
+   [
+    "The groups were already drifting apart before the launch.",
+    19
+   ],
+   [
+    "Places that never got the launch changed just as much, so this could be ordinary ups and downs.",
+    15
+   ]
+  ]
+ },
+ {
+  "case": "dated, 30 groups, 6 got it, drift 0.0",
+  "path": "dated",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.053333333333333344,
+  "clear": 0.006666666666666667,
+  "clear_of_answered": 0.007042253521126761,
+  "wrong_sign": null,
+  "holds_truth": 0.9929577464788732,
+  "why_refused": [
+   [
+    "The groups were already drifting apart before the launch.",
+    9
+   ],
+   [
+    "Places that never got the launch changed just as much, so this could be ordinary ups and downs.",
+    5
+   ]
+  ]
+ },
+ {
+  "case": "dated, 12 groups, 3 got it, drift 1.0",
+  "path": "dated",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.05666666666666664,
+  "clear": 0.03666666666666667,
+  "clear_of_answered": 0.038869257950530034,
+  "wrong_sign": null,
+  "holds_truth": 0.9611307420494699,
+  "why_refused": [
+   [
+    "The groups were already drifting apart before the launch.",
+    15
+   ],
+   [
+    "Places that never got the launch changed just as much, so this could be ordinary ups and downs.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "dated, 12 groups, 3 got it, drift 0.4, real effect",
+  "path": "dated",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.033333333333333326,
+  "clear": 0.9666666666666667,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9620689655172414,
+  "why_refused": [
+   [
+    "The groups were already drifting apart before the launch.",
+    10
+   ]
+  ]
+ },
+ {
+  "case": "dated, 30 groups, 6 got it, drift 0.4, real effect",
+  "path": "dated",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.10333333333333339,
+  "clear": 0.8966666666666666,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9553903345724907,
+  "why_refused": [
+   [
+    "The groups were already drifting apart before the launch.",
+    17
+   ],
+   [
+    "Places that never got the launch changed just as much, so this could be ordinary ups and downs.",
+    10
+   ]
+  ]
+ },
+ {
+  "case": "everybody, steady, 16 weeks",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.006666666666666667,
+  "clear_of_answered": 0.006666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9933333333333333,
+  "why_refused": []
+ },
+ {
+  "case": "everybody, steady, 40 weeks",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.01,
+  "clear_of_answered": 0.01,
+  "wrong_sign": null,
+  "holds_truth": 0.99,
+  "why_refused": []
+ },
+ {
+  "case": "everybody, growing, 16 weeks",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.006666666666666667,
+  "clear_of_answered": 0.006666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9933333333333333,
+  "why_refused": []
+ },
+ {
+  "case": "everybody, growing, 40 weeks",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.0033333333333333335,
+  "clear_of_answered": 0.0033333333333333335,
+  "wrong_sign": null,
+  "holds_truth": 0.9966666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "everybody, wandering, 16 weeks",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.00666666666666671,
+  "clear": 0.006666666666666667,
+  "clear_of_answered": 0.006711409395973154,
+  "wrong_sign": null,
+  "holds_truth": 0.9932885906040269,
+  "why_refused": [
+   [
+    "No clear answer: the weeks just before the launch were already unusual for orders.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "everybody, wandering, 40 weeks",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.00666666666666671,
+  "clear": 0.016666666666666666,
+  "clear_of_answered": 0.016778523489932886,
+  "wrong_sign": null,
+  "holds_truth": 0.9832214765100671,
+  "why_refused": [
+   [
+    "No clear answer: the weeks just before the launch were already unusual for orders.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "everybody, spike_before, 16 weeks",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 1.0,
+  "clear": 0.0,
+  "clear_of_answered": null,
+  "wrong_sign": null,
+  "holds_truth": null,
+  "why_refused": [
+   [
+    "No clear answer: the weeks just before the launch were already unusual for orders.",
+    300
+   ]
+  ]
+ },
+ {
+  "case": "everybody, spike_before, 40 weeks",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 1.0,
+  "clear": 0.0,
+  "clear_of_answered": null,
+  "wrong_sign": null,
+  "holds_truth": null,
+  "why_refused": [
+   [
+    "No clear answer: the weeks just before the launch were already unusual for orders.",
+    300
+   ]
+  ]
+ },
+ {
+  "case": "everybody, steady, 40 weeks, real effect +20%",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 1.0,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.99,
+  "why_refused": []
+ },
+ {
+  "case": "everybody, steady, 40 weeks, a sale lifts both 40%, comparison given",
+  "path": "everybody",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.006666666666666667,
+  "clear_of_answered": 0.006666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9933333333333333,
+  "why_refused": []
+ },
+ {
+  "case": "together, two_words, 500 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0033333333333332993,
+  "clear": 0.02,
+  "clear_of_answered": 0.020066889632107024,
+  "wrong_sign": null,
+  "holds_truth": 0.979933110367893,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "together, two_words, 2,000 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.04,
+  "clear_of_answered": 0.04,
+  "wrong_sign": null,
+  "holds_truth": 0.97,
+  "why_refused": []
+ },
+ {
+  "case": "together, two_words, 8,000 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.056666666666666664,
+  "clear_of_answered": 0.056666666666666664,
+  "wrong_sign": null,
+  "holds_truth": 0.9433333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "together, rare_cell, 2,000 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.013333333333333308,
+  "clear": 0.043333333333333335,
+  "clear_of_answered": 0.04391891891891892,
+  "wrong_sign": null,
+  "holds_truth": 0.9662162162162162,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    4
+   ]
+  ]
+ },
+ {
+  "case": "together, either, 2,000 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.05,
+  "clear_of_answered": 0.05,
+  "wrong_sign": null,
+  "holds_truth": 0.9533333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "together, number_and_word, 1,500 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.00666666666666671,
+  "clear": 0.03,
+  "clear_of_answered": 0.030201342281879196,
+  "wrong_sign": null,
+  "holds_truth": 0.9731543624161074,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "together, number_and_word, 5,000 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.02,
+  "clear_of_answered": 0.02,
+  "wrong_sign": null,
+  "holds_truth": 0.98,
+  "why_refused": []
+ },
+ {
+  "case": "together, two_numbers, 1,500 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.06666666666666665,
+  "clear": 0.04,
+  "clear_of_answered": 0.04285714285714286,
+  "wrong_sign": null,
+  "holds_truth": 0.9607142857142857,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    18
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "together, two_numbers, 5,000 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.023333333333333334,
+  "clear_of_answered": 0.023333333333333334,
+  "wrong_sign": null,
+  "holds_truth": 0.9766666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "together, apart, 600 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.12,
+  "clear": 0.03,
+  "clear_of_answered": 0.03409090909090909,
+  "wrong_sign": null,
+  "holds_truth": 0.9696969696969697,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    30
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    6
+   ]
+  ]
+ },
+ {
+  "case": "together, apart, 1,500 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.013333333333333308,
+  "clear": 0.03666666666666667,
+  "clear_of_answered": 0.037162162162162164,
+  "wrong_sign": null,
+  "holds_truth": 0.9628378378378378,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    2
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "together, apart, 6,000 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.05,
+  "clear_of_answered": 0.05,
+  "wrong_sign": null,
+  "holds_truth": 0.9533333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "together, two_words, yes/no, 3,000 people",
+  "path": "together",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.05333333333333334,
+  "clear_of_answered": 0.05333333333333334,
+  "wrong_sign": null,
+  "holds_truth": 0.9466666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "together, two_words, 2,000 people, real effect",
+  "path": "together",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 1.0,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9733333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "together, number_and_word, 2,000 people, real effect",
+  "path": "together",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 1.0,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9533333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "together, two_numbers, 2,000 people, real effect",
+  "path": "together",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.05666666666666664,
+  "clear": 0.94,
+  "clear_of_answered": 0.9964664310954063,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9575971731448764,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    13
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    4
+   ]
+  ]
+ },
+ {
+  "case": "together, apart, 2,000 people, real effect",
+  "path": "together",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.01666666666666672,
+  "clear": 0.9833333333333333,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9694915254237289,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    3
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "codes, warehouse, 600 people",
+  "path": "codes",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.010000000000000009,
+  "clear": 0.03666666666666667,
+  "clear_of_answered": 0.037037037037037035,
+  "wrong_sign": null,
+  "holds_truth": 0.9696969696969697,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    2
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "codes, warehouse, 3,000 people",
+  "path": "codes",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.04,
+  "clear_of_answered": 0.04,
+  "wrong_sign": null,
+  "holds_truth": 0.97,
+  "why_refused": []
+ },
+ {
+  "case": "codes, month, 2,000 people",
+  "path": "codes",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.043333333333333335,
+  "clear_of_answered": 0.043333333333333335,
+  "wrong_sign": null,
+  "holds_truth": 0.97,
+  "why_refused": []
+ },
+ {
+  "case": "codes, visits, 2,000 people",
+  "path": "codes",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.03,
+  "clear_of_answered": 0.03,
+  "wrong_sign": null,
+  "holds_truth": 0.97,
+  "why_refused": []
+ },
+ {
+  "case": "codes, half_never_spent, 1,500 people",
+  "path": "codes",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.01666666666666672,
+  "clear": 0.056666666666666664,
+  "clear_of_answered": 0.0576271186440678,
+  "wrong_sign": null,
+  "holds_truth": 0.9525423728813559,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    4
+   ],
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "codes, half_never_spent, 8,000 people",
+  "path": "codes",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.056666666666666664,
+  "clear_of_answered": 0.056666666666666664,
+  "wrong_sign": null,
+  "holds_truth": 0.9433333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "codes, warehouse, 2,000 people, real effect",
+  "path": "codes",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 1.0,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.95,
+  "why_refused": []
+ },
+ {
+  "case": "codes, half_never_spent, 2,000 people, real effect",
+  "path": "codes",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 1.0,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9666666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "should refuse: orders, 0 strays",
+  "path": "shared",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 1.0,
+  "clear": 0.0,
+  "clear_of_answered": null,
+  "wrong_sign": null,
+  "holds_truth": null,
+  "why_refused": [
+   [
+    "Rows with the same 'Ship to' nearly always got the launch together or missed it together, so they lo",
+    300
+   ]
+  ]
+ },
+ {
+  "case": "should refuse: orders, 15 strays",
+  "path": "shared",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 1.0,
+  "clear": 0.0,
+  "clear_of_answered": null,
+  "wrong_sign": null,
+  "holds_truth": null,
+  "why_refused": [
+   [
+    "Rows with the same 'Ship to' nearly always got the launch together or missed it together, so they lo",
+    300
+   ]
+  ]
+ },
+ {
+  "case": "should refuse: branches, 0 strays",
+  "path": "shared",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 1.0,
+  "clear": 0.0,
+  "clear_of_answered": null,
+  "wrong_sign": null,
+  "holds_truth": null,
+  "why_refused": [
+   [
+    "Nearly everybody with the same 'branch' either got the launch or didn't, so it went to whole groups ",
+    300
+   ]
+  ]
+ },
+ {
+  "case": "should refuse: branches, 1 strays",
+  "path": "shared",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 1.0,
+  "clear": 0.0,
+  "clear_of_answered": null,
+  "wrong_sign": null,
+  "holds_truth": null,
+  "why_refused": [
+   [
+    "Nearly everybody with the same 'branch' either got the launch or didn't, so it went to whole groups ",
+    300
+   ]
+  ]
+ },
+ {
+  "case": "should refuse: branches, 40 strays",
+  "path": "shared",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 1.0,
+  "clear": 0.0,
+  "clear_of_answered": null,
+  "wrong_sign": null,
+  "holds_truth": null,
+  "why_refused": [
+   [
+    "Nearly everybody with the same 'branch' either got the launch or didn't, so it went to whole groups ",
+    300
+   ]
+  ]
+ },
+ {
+  "case": "random, columns that repeat, 300 people",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.03666666666666667,
+  "clear_of_answered": 0.03666666666666667,
+  "wrong_sign": null,
+  "holds_truth": 0.9666666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "random, columns that repeat, 3,000 people",
+  "path": "random",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.05333333333333334,
+  "clear_of_answered": 0.05333333333333334,
+  "wrong_sign": null,
+  "holds_truth": 0.9466666666666667,
+  "why_refused": []
+ },
+ {
+  "case": "rule, joined_window, 1,200 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.00666666666666671,
+  "clear": 0.03666666666666667,
+  "clear_of_answered": 0.03691275167785235,
+  "wrong_sign": null,
+  "holds_truth": 0.9630872483221476,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "rule, joined_window, 6,000 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.04,
+  "clear_of_answered": 0.04,
+  "wrong_sign": null,
+  "holds_truth": 0.9633333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "rule, big_spenders, 700 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.010000000000000009,
+  "clear": 0.03666666666666667,
+  "clear_of_answered": 0.037037037037037035,
+  "wrong_sign": null,
+  "holds_truth": 0.9629629629629629,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    2
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "rule, big_spenders, 5,000 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.06,
+  "clear_of_answered": 0.06,
+  "wrong_sign": null,
+  "holds_truth": 0.95,
+  "why_refused": []
+ },
+ {
+  "case": "rule, heavy_or_new, 2,500 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.01666666666666672,
+  "clear": 0.04666666666666667,
+  "clear_of_answered": 0.04745762711864407,
+  "wrong_sign": null,
+  "holds_truth": 0.9593220338983051,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    4
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "rule, heavy_or_new, 7,000 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.06,
+  "clear_of_answered": 0.06,
+  "wrong_sign": null,
+  "holds_truth": 0.94,
+  "why_refused": []
+ },
+ {
+  "case": "rule, spend_and_region, 2,500 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0033333333333332993,
+  "clear": 0.056666666666666664,
+  "clear_of_answered": 0.056856187290969896,
+  "wrong_sign": null,
+  "holds_truth": 0.9464882943143813,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "rule, spend_and_region, 7,000 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.043333333333333335,
+  "clear_of_answered": 0.043333333333333335,
+  "wrong_sign": null,
+  "holds_truth": 0.96,
+  "why_refused": []
+ },
+ {
+  "case": "rule, against, 1,200 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.020000000000000018,
+  "clear": 0.03333333333333333,
+  "clear_of_answered": 0.034013605442176874,
+  "wrong_sign": null,
+  "holds_truth": 0.9693877551020408,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    4
+   ],
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "rule, against, 5,000 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.05,
+  "clear_of_answered": 0.05,
+  "wrong_sign": null,
+  "holds_truth": 0.9533333333333334,
+  "why_refused": []
+ },
+ {
+  "case": "rule, smooth, 600 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.06999999999999995,
+  "clear": 0.03,
+  "clear_of_answered": 0.03225806451612903,
+  "wrong_sign": null,
+  "holds_truth": 0.974910394265233,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    16
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    5
+   ]
+  ]
+ },
+ {
+  "case": "rule, smooth, 1,200 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.030000000000000027,
+  "clear": 0.03333333333333333,
+  "clear_of_answered": 0.03436426116838488,
+  "wrong_sign": null,
+  "holds_truth": 0.9725085910652921,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    6
+   ],
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    3
+   ]
+  ]
+ },
+ {
+  "case": "rule, smooth, 5,000 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.00666666666666671,
+  "clear": 0.04,
+  "clear_of_answered": 0.040268456375838924,
+  "wrong_sign": null,
+  "holds_truth": 0.9630872483221476,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    2
+   ]
+  ]
+ },
+ {
+  "case": "rule, joined_window, yes/no, 4,000 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 0.016666666666666666,
+  "clear_of_answered": 0.016666666666666666,
+  "wrong_sign": null,
+  "holds_truth": 0.9833333333333333,
+  "why_refused": []
+ },
+ {
+  "case": "rule, spend_and_region, yes/no, 4,000 people",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0033333333333332993,
+  "clear": 0.03666666666666667,
+  "clear_of_answered": 0.03678929765886288,
+  "wrong_sign": null,
+  "holds_truth": 0.9732441471571907,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "rule, joined_window, 2,500 people, real effect",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0033333333333332993,
+  "clear": 0.9966666666666667,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9732441471571907,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "rule, big_spenders, 2,500 people, real effect",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0,
+  "clear": 1.0,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.97,
+  "why_refused": []
+ },
+ {
+  "case": "rule, spend_and_region, 2,500 people, real effect",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.00666666666666671,
+  "clear": 0.9933333333333333,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9429530201342282,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ],
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "rule, smooth, 2,500 people, real effect",
+  "path": "rule",
+  "runs": 300,
+  "real_effect": true,
+  "refused": 0.0033333333333332993,
+  "clear": 0.9966666666666667,
+  "clear_of_answered": 1.0,
+  "wrong_sign": 0.0,
+  "holds_truth": 0.9698996655518395,
+  "why_refused": [
+   [
+    "The two groups were too different before the launch to compare fairly.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "known limit: together, three_together, 3,000 people",
+  "path": "limit",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0033333333333332993,
+  "clear": 0.04666666666666667,
+  "clear_of_answered": 0.046822742474916385,
+  "wrong_sign": null,
+  "holds_truth": 0.959866220735786,
+  "why_refused": [
+   [
+    "Two ways of comparing the groups gave clearly different answers, so neither can be trusted.",
+    1
+   ]
+  ]
+ },
+ {
+  "case": "known limit: everybody, steady, 40 weeks, a sale lifts it 40%, no comparison",
+  "path": "limit",
+  "runs": 300,
+  "real_effect": false,
+  "refused": 0.0,
+  "clear": 1.0,
+  "clear_of_answered": 1.0,
+  "wrong_sign": null,
+  "holds_truth": 0.0,
+  "why_refused": []
+ }
+]

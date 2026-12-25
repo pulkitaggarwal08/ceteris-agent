@@ -12,20 +12,26 @@
   they name a factor the data lacks, and asks when they name none.
 
 ## Some clear answers are false by chance
-- **What to expect:** in simulations where nothing had happened, `/check` still gave a clear answer in 0 to 7% of files of 38 made-up kinds,
-  depending on the kind of launch. That is what a 95% range allows.
-- **Where it is worse:** when customers were picked and a few of them spend most of the money, 9.7%. The limit set in
-  advance was 8%, so this is a miss.
-- **Shapes it can't follow:** if who got the launch depended on something in waves, or on two things acting together, it
-  refused 99% of the time, and the 1% it answered were wrong. That was with strong versions of both. **A later independent
-  check found that milder versions of two things acting together usually get through: a clear, false answer in 19 to 58%
-  of files.** An example is a launch that went mostly to pro customers in one country. A fix is being worked on.
+- **What to expect:** in simulations where nothing had happened, `/check` still gave a clear answer in 0 to 7% of files
+  for 73 of 75 made-up kinds. That is about what a 95% range allows.
+- **Where it is worse:** two kinds went over the limit of 8% that was set in advance.
+  - Customers were picked and a few of them spend most of the money: 10%.
+  - The odds of being picked go up, down and up again as a number rises: 9.7%.
+- **Rules it can follow:** a launch picked by a rule on one or two traits, such as pro customers in one country, or
+  people who joined one to four months ago and pay. An earlier version got these badly wrong, so the method was changed
+  and tested again on rules it had not seen ([results](../evals/results/wrong-answers-2026-12-25.md)).
+- **What it needs from you:** the traits that decided it. If one of them isn't named, or isn't in the file, the answer
+  can be wrong and no check will notice. Three traits acting together were tried in only one made-up case.
+- **When nearly all the top spenders got it and hardly anybody else did:** it refuses, even if the launch worked, because
+  there is almost nobody to compare them with.
+- **Leaving blanks out:** the answer is then only about customers with a value. If people have a blank because of the
+  launch, that answer is misleading.
 
 ## When everybody got the launch, it can't say why the number moved
 - **What it says:** whether the number moved more than it usually does. Nobody went without the launch, so nothing in
   the data separates the launch from a sale, a holiday or a price change in the same weeks.
 - **A shared shock fools it:** in simulations where a sale lifts sales by 40% from launch day, it called a change in
-  all 300 files. With a second number the sale also touched, in none (`evals/wrong_answers/`).
+  all 300 files. With a second number the sale also touched, in 2 of 300 (`evals/wrong_answers/`).
 - **One freak day can carry it:** a single day at 8 times the usual number was called a rise in 48 to 100% of made-up
   files, and the page doesn't say that one day did it. Look at the chart.
 - **It believes you about the last day:** if a half-finished week is called finished, it looks like a fall.

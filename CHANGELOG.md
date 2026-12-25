@@ -37,8 +37,8 @@
   - the headline for a launch everybody got says what the number did against its trend.
   The test that shows it is `evals/wrong_answers/`.
 - **A second round of the same, fixed before release (ADR-063):**
-  - a launch picked on two things together, such as pro customers in one country, is now compared on both together.
-    Before this, it usually got a false clear answer;
+  - a launch picked on two things together, such as pro customers in one country, used to get a false clear answer in 19 to
+    58% of made-up files. Ceteris now learns the rule people were picked by and compares like with like: 2 to 6%;
   - one customer in several rows, or whole stores that got it together, is noticed from the rows themselves, whatever
     the column is called and even with a few exceptions. The page also asks;
   - store numbers up to 20 and customers who never spent anything are compared as what they are;
