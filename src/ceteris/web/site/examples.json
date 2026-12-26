@@ -5,7 +5,7 @@
     "truth": "This example is made up, so we know the right answer: we built it with a real effect of 5 points.",
     "answers": {
       "how": "targeted", "change": "got_reminders", "got_it": "yes", "result": "renewal",
-      "decided_by": ["plan"], "traits": ["visits_before", "signup_month"], "known_before": true
+      "decided_by": ["plan"], "traits": ["visits_before", "signup_month"], "known_before": true, "each": "own"
     }
   },
   "everybody": {

@@ -195,6 +195,35 @@ def test_the_made_up_examples_are_ready_and_counted_apart(site, capsys):
     assert log.count('"example": true') == 2 and log.count('"example": false') == 2
 
 
+# What the page sends when somebody opens an example and presses the button, copied from a browser.
+PAGE_SENDS = {
+    "picked": {
+        "change": "got_reminders", "result": "renewal", "how": "targeted", "got_it": "yes", "didnt": "", "result_yes": "",
+        "decided_by": ["plan"], "decided_by_other": "", "traits": ["visits_before", "signup_month"], "known_before": True,
+        "before": "", "before_that": "", "group": "", "test_on": "", "drop_rows": False, "each": "own", "blank_result": "",
+    },
+    "everybody": {
+        "how": "everybody", "when": "day", "number": "orders", "launched": "2026-08-10", "compare": "", "happened": "",
+        "finished": True,
+    },
+}  # fmt: skip
+
+
+def test_the_page_gets_the_ready_answer_for_each_example(site):
+    """On the free server an example worked out afresh takes 18 seconds, and it is most people's first click."""
+    h, _ = site
+    h.checker.warm().result()
+    assert set(PAGE_SENDS) == set(h.checker.examples)
+    for name, answers in PAGE_SENDS.items():
+        assert h.checker._ready_answer(name, json.dumps(answers).encode()), name
+    # A question added to the page has to be added here too, or the example may quietly become slow again.
+    script = (SITE / "check.js").read_text()
+    body = script[script.index("  function answers(") :]
+    body = body[: body.index("\n  }\n")]
+    asked = set(re.findall(r"(?:[{,]|^)\s*(\w+)(?=:)", body, re.M))
+    assert asked == {k for a in PAGE_SENDS.values() for k in a}
+
+
 def test_the_home_page_quotes_what_the_example_really_says(site):
     e = site[0].checker.examples["picked"]
     out = check.answer(json.dumps(e["answers"]).encode(), site[0].checker.example_files["picked"])

@@ -56,18 +56,18 @@ def main(base: str) -> int:
     status, _, t = ask(base + "/healthz")
     say(status == 200, f"first reply, including any wake-up: {status}", t)
 
-    def run(name: str, answers: dict, csv: bytes, expect: str) -> None:
+    def run(name: str, answers: dict, csv: bytes, expect: str, within: float = 180) -> None:
         status, body, t = ask(base + "/check/columns", csv)
         say(status == 200, f"{name}: file opened: {status}", t)
         status, body, t = ask(base + "/check/run", json.dumps(answers).encode() + b"\n" + csv)
         got = json.loads(body) if body[:1] == b"{" else {}
         words = got.get("headline") or got.get("detail") or str(body[:80])
-        say(status == 200 and expect in words, f"{name}: {status} {words}", t)
+        say(status == 200 and expect in words and t < within, f"{name}: {status} {words}", t)
 
     examples = json.loads((SITE / "examples.json").read_text())
     for name, expect in (("picked", "5.7 points"), ("everybody", "about 10%")):
         e = examples[name]
-        run(f"example {name}", e["answers"], (SITE / e["file"]).read_bytes(), expect)
+        run(f"example {name}", e["answers"], (SITE / e["file"]).read_bytes(), expect, within=5)
     big = big_file()
     traits = ["seats", "spend_before", "plan", "country", "channel"]
     answers = {"how": "targeted", "change": "got_it", "got_it": "1", "result": "spend", "decided_by": ["seats"],
